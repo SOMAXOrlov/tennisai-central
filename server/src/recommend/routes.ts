@@ -54,6 +54,8 @@ const boolParam = z
 const stringsQuery = z
   .object({
     racketItemId: z.string().min(1).optional(),
+    /** String for this event; omitted = the player's next entered one. */
+    tournamentId: z.string().min(1).optional(),
     breaksOften: boolParam,
     wantsArmComfort: boolParam,
     wantsMoreSpin: boolParam,
@@ -92,6 +94,7 @@ recommendRouter.get(
       { breaksOften: q.breaksOften, wantsArmComfort: q.wantsArmComfort, wantsMoreSpin: q.wantsMoreSpin, priority: q.priority },
       now,
       q.racketItemId,
+      q.tournamentId,
     );
     if (loaded.kind === "no_racket") {
       throw new HttpError(404, "Add a racket to your equipment first — string advice starts from the frame.");
@@ -99,9 +102,10 @@ recommendRouter.get(
     if (loaded.kind === "racket_not_found") {
       throw new HttpError(404, "That racket is not in this player's equipment.");
     }
+    if (loaded.kind === "tournament_not_found") throw new HttpError(404, "Tournament not found.");
 
     const out = recommendStrings(loaded.input);
-    return ok(res, envelope(now, { racketItemId: loaded.racketItemId, ...out }));
+    return ok(res, envelope(now, { racketItemId: loaded.racketItemId, racketName: loaded.racketName, ...out }));
   }),
 );
 
