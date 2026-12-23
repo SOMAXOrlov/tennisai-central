@@ -2404,17 +2404,10 @@
     "metaLine": "{players} · {created}",
     "noPlayersYet": "No players yet",
     "morePlayers": "+{count} more",
-    "manage": "Manage Team",
-    "roster": "Team Roster",
     "rosterEmpty": "No players in this team yet.",
     "remove": "Remove",
-    "addPlayers": "Add Connected Players",
-    "addPlayersHint": "Only players with accepted connections",
-    "searchPlaceholder": "Search connected players…",
     "noConnected": "No connected players yet.",
     "noMatch": "No matching players found.",
-    "allInTeam": "All connected players are already in this team.",
-    "add": "Add",
     "nameLabel": "Team Name",
     "namePlaceholder": "e.g. Junior Elite Squad",
     "saving": "Saving…",
@@ -3624,12 +3617,12 @@
       "created": "Team created",
       "updated": "Team updated",
       "deleted": "Team deleted",
-      "playerAdded": "Player added to the team",
+      "playersAdded": "{count, plural, one {1 player} other {# players}} added to the team",
       "playerRemoved": "Player removed from the team",
       "createFailed": "Couldn't create the team",
       "updateFailed": "Couldn't update the team",
       "deleteFailed": "Couldn't delete the team",
-      "addPlayerFailed": "Couldn't add the player",
+      "addPlayersFailed": "Couldn't add the players",
       "removePlayerFailed": "Couldn't remove the player"
     },
     "plan": {
@@ -4093,6 +4086,89 @@
       "checkInFirst": "First check-in on file. With a second one we can set them side by side.",
       "checkInEnergy": "Energy in your last {count} check-ins, oldest first: {levels}.",
       "checkInStreak": "{weeks} weeks in a row with a check-in."
+    }
+  },
+  "coachTeam": {
+    "open": "Open team",
+    "teamless": "{count, plural, one {1 player is} other {# players are}} not in any team yet: {names}",
+    "loadError": "Couldn't load this team's numbers.",
+    "notFound": {
+      "title": "This is not one of your teams",
+      "description": "The team may have been deleted, or it belongs to another coach."
+    },
+    "add": {
+      "open": "Add players",
+      "title": "Add players to {team}",
+      "description": "Your own players. Pick as many as you need.",
+      "already": "Already in this team",
+      "inTeams": "In {teams}",
+      "submit": "{count, plural, one {Add 1 player} other {Add # players}}",
+      "loadError": "Couldn't load your players."
+    },
+    "remove": {
+      "label": "Remove {name} from the team",
+      "title": "Take {name} out of {team}?",
+      "body": "They stay your player and nothing they logged is deleted. You can add them back at any time."
+    },
+    "glance": {
+      "label": "The last 28 days",
+      "sessions": "Team sessions, 28 days",
+      "attendance": "Turned up",
+      "registers": "register taken in {registers} of {sessions}",
+      "matches": "Matches, 28 days",
+      "quiet": "Nothing logged for a week",
+      "quietCount": "{count} of {total}",
+      "quietNone": "Nobody"
+    },
+    "members": {
+      "title": "Players",
+      "description": "The last 28 days. Sessions are the ones you ran.",
+      "sessions": "Sessions with you",
+      "attendance": "Turned up",
+      "matches": "Matches",
+      "strings": "Strings"
+    },
+    "sort": {
+      "label": "Sort by",
+      "lastLogged": "Quiet longest",
+      "name": "Name",
+      "sessions": "Fewest sessions",
+      "strings": "Strings due"
+    },
+    "strings": {
+      "due": "{count, plural, one {Due in 1 racket} other {Due in # rackets}}",
+      "ok": "Not due",
+      "okPartly": "{count, plural, one {Not due; 1 racket unknown} other {Not due; # rackets unknown}}",
+      "unknown": "Not enough logged to say",
+      "none": "None logged"
+    },
+    "count": {
+      "none": "None recorded",
+      "notMarked": "Not marked",
+      "attended": "{attended} of {marked}",
+      "record": "{won} won, {lost} lost",
+      "noResult": "{count} without a result"
+    },
+    "compare": {
+      "current": "Last 28 days",
+      "previous": "28 days before",
+      "notEnough": "Not enough data yet",
+      "nothingBefore": "Not enough data yet to compare: nothing is recorded for the 28 days before these."
+    },
+    "progress": {
+      "title": "Group progress",
+      "description": "How much the group trained and played. Only sessions planned for this team count, and only today's players.",
+      "empty": "Not enough data yet. Plan a session for this team or have a player log a match, and it will show here.",
+      "sessions": "Team sessions"
+    },
+    "player": {
+      "title": "Change over time",
+      "description": "Sessions you ran, the player's own feedback and their matches.",
+      "empty": "Not enough data yet: no session with {name} and no match of theirs in the last 56 days.",
+      "feeling": "Felt good or great",
+      "goodOrGreat": "{good} of {answers} answers",
+      "energy": "Average energy",
+      "energyMean": "{mean} of 5, from {answers} answers"
     }
   },
   "quickMatch": {

@@ -2404,17 +2404,10 @@
     "metaLine": "{players} · {created}",
     "noPlayersYet": "Todavía sin jugadores",
     "morePlayers": "+{count} más",
-    "manage": "Gestionar el equipo",
-    "roster": "Plantilla del equipo",
     "rosterEmpty": "Este equipo todavía no tiene jugadores.",
     "remove": "Quitar",
-    "addPlayers": "Añadir jugadores conectados",
-    "addPlayersHint": "Solo jugadores con la conexión aceptada",
-    "searchPlaceholder": "Buscar jugadores conectados…",
     "noConnected": "Todavía no hay jugadores conectados.",
     "noMatch": "Ningún jugador coincide con la búsqueda.",
-    "allInTeam": "Todos tus jugadores conectados ya están en este equipo.",
-    "add": "Añadir",
     "nameLabel": "Nombre del equipo",
     "namePlaceholder": "Ej.: Grupo júnior de competición",
     "saving": "Guardando…",
@@ -3624,12 +3617,12 @@
       "created": "Equipo creado",
       "updated": "Equipo actualizado",
       "deleted": "Equipo eliminado",
-      "playerAdded": "Jugador añadido al equipo",
+      "playersAdded": "{count, plural, one {1 jugador añadido} other {# jugadores añadidos}} al equipo",
       "playerRemoved": "Jugador quitado del equipo",
       "createFailed": "No se ha podido crear el equipo",
       "updateFailed": "No se ha podido actualizar el equipo",
       "deleteFailed": "No se ha podido eliminar el equipo",
-      "addPlayerFailed": "No se ha podido añadir al jugador",
+      "addPlayersFailed": "No se ha podido añadir a los jugadores",
       "removePlayerFailed": "No se ha podido quitar al jugador"
     },
     "plan": {
@@ -4093,6 +4086,89 @@
       "checkInFirst": "Primera valoración registrada. Con la segunda podremos ponerlas una al lado de otra.",
       "checkInEnergy": "Energía en tus últimas {count} valoraciones, de la más antigua a la más reciente: {levels}.",
       "checkInStreak": "{weeks} semanas seguidas con una valoración."
+    }
+  },
+  "coachTeam": {
+    "open": "Abrir equipo",
+    "teamless": "{count, plural, one {1 jugador todavía no está} other {# jugadores todavía no están}} en ningún equipo: {names}",
+    "loadError": "No se pudieron cargar los datos de este equipo.",
+    "notFound": {
+      "title": "Este equipo no es tuyo",
+      "description": "Puede que se haya eliminado o que sea de otro entrenador."
+    },
+    "add": {
+      "open": "Añadir jugadores",
+      "title": "Añadir jugadores a {team}",
+      "description": "Tus propios jugadores. Elige todos los que necesites.",
+      "already": "Ya está en este equipo",
+      "inTeams": "En {teams}",
+      "submit": "{count, plural, one {Añadir 1 jugador} other {Añadir # jugadores}}",
+      "loadError": "No se pudieron cargar tus jugadores."
+    },
+    "remove": {
+      "label": "Quitar a {name} del equipo",
+      "title": "¿Quitar a {name} de {team}?",
+      "body": "Sigue siendo tu jugador y no se borra nada de lo que ha registrado. Puedes volver a añadirlo cuando quieras."
+    },
+    "glance": {
+      "label": "Los últimos 28 días",
+      "sessions": "Sesiones de equipo, 28 días",
+      "attendance": "Asistencia",
+      "registers": "lista pasada en {registers} de {sessions}",
+      "matches": "Partidos, 28 días",
+      "quiet": "Una semana sin registrar nada",
+      "quietCount": "{count} de {total}",
+      "quietNone": "Nadie"
+    },
+    "members": {
+      "title": "Jugadores",
+      "description": "Los últimos 28 días. Las sesiones son las que has dirigido tú.",
+      "sessions": "Sesiones contigo",
+      "attendance": "Asistencia",
+      "matches": "Partidos",
+      "strings": "Cordaje"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "lastLogged": "Más tiempo sin registrar",
+      "name": "Nombre",
+      "sessions": "Menos sesiones",
+      "strings": "Cordaje pendiente"
+    },
+    "strings": {
+      "due": "{count, plural, one {Toca encordar 1 raqueta} other {Toca encordar # raquetas}}",
+      "ok": "Todavía no toca",
+      "okPartly": "{count, plural, one {Todavía no toca; 1 raqueta sin datos} other {Todavía no toca; # raquetas sin datos}}",
+      "unknown": "Faltan datos para saberlo",
+      "none": "Nada registrado"
+    },
+    "count": {
+      "none": "Nada registrado",
+      "notMarked": "Sin marcar",
+      "attended": "{attended} de {marked}",
+      "record": "{won, plural, one {1 ganado} other {# ganados}}, {lost, plural, one {1 perdido} other {# perdidos}}",
+      "noResult": "{count} sin resultado"
+    },
+    "compare": {
+      "current": "Últimos 28 días",
+      "previous": "28 días anteriores",
+      "notEnough": "Aún faltan datos",
+      "nothingBefore": "Aún faltan datos para comparar: no hay nada registrado en los 28 días anteriores."
+    },
+    "progress": {
+      "title": "Progreso del grupo",
+      "description": "Cuánto ha entrenado y competido el grupo. Solo cuentan las sesiones creadas para este equipo y los jugadores que tiene hoy.",
+      "empty": "Aún faltan datos. Crea una sesión para este equipo o pide a un jugador que registre un partido y aparecerá aquí.",
+      "sessions": "Sesiones de equipo"
+    },
+    "player": {
+      "title": "Evolución",
+      "description": "Las sesiones que has dirigido, la valoración del jugador y sus partidos.",
+      "empty": "Aún faltan datos: ninguna sesión con {name} ni partidos suyos en los últimos 56 días.",
+      "feeling": "Se sintió bien o genial",
+      "goodOrGreat": "{good} de {answers} respuestas",
+      "energy": "Energía media",
+      "energyMean": "{mean} de 5, en {answers} respuestas"
     }
   },
   "quickMatch": {

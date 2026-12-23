@@ -207,6 +207,26 @@ describe("POST /api/ai/training-advice — access", () => {
 
 // ── Configuration ───────────────────────────────────────────────────────────
 
+describe("POST /api/ai/training-advice — for a team", () => {
+  it("leaves out a member whose link has ended instead of refusing the whole team", async () => {
+    asRole("coach");
+    db.team.findUnique.mockResolvedValue({ id: "team-1", coachId: COACH, members: [{ playerId: PLAYER }, { playerId: "gone" }] });
+    db.coachAssignment.findUnique.mockImplementation(async ({ where }: { where: { coachId_playerId: { playerId: string } } }) =>
+      ({ status: where.coachId_playerId.playerId === "gone" ? "ended" : "active" }),
+    );
+    db.connectionRequest.findFirst.mockResolvedValue(null);
+    db.guardianship.findUnique.mockResolvedValue(null);
+    db.training.findMany.mockResolvedValue([]);
+
+    const res = await request(app).post("/api/ai/training-advice").set("Authorization", bearer(COACH)).send({ playerIds: [], teamId: "team-1" });
+
+    // 409: allowed, and there was simply no session to advise from.
+    expect(res.status).toBe(409);
+    expect(JSON.stringify(db.training.findMany.mock.calls)).toContain(PLAYER);
+    expect(JSON.stringify(db.training.findMany.mock.calls)).not.toContain("gone");
+  });
+});
+
 describe("GET /api/ai/status", () => {
   it("reports configured state without leaking the key or model", async () => {
     const res = await request(app).get("/api/ai/status").set("Authorization", bearer(COACH));

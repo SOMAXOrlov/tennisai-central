@@ -55,6 +55,7 @@ const TournamentsPage = lazy(() => import("./pages/TournamentsPage"));
 const TournamentDetailPage = lazy(() => import("./pages/TournamentDetailPage"));
 const ConnectionsPage = lazy(() => import("./pages/ConnectionsPage"));
 const TeamsPage = lazy(() => import("./pages/TeamsPage"));
+const TeamPage = lazy(() => import("./pages/TeamPage"));
 const FinancePage = lazy(() => import("./pages/FinancePage"));
 const EquipmentPage = lazy(() => import("./pages/EquipmentPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
@@ -181,6 +182,7 @@ const App = () => (
                 <Route path="/players" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><PlayersPage /></Page></RouteGuard>} />
                 <Route path="/players/:playerId" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><PlayerFilePage /></Page></RouteGuard>} />
                 <Route path="/teams" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><TeamsPage /></Page></RouteGuard>} />
+                <Route path="/teams/:teamId" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><TeamPage /></Page></RouteGuard>} />
                 <Route path="/trainings" element={<RouteGuard allowedRoles={["coach", "player"]} showDenied><Page><TrainingsPage /></Page></RouteGuard>} />
                 <Route path="/session-builder" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><SessionBuilderPage /></Page></RouteGuard>} />
                 {/* Saved Session-Builder plans, readable by the coach who created them

@@ -235,7 +235,7 @@ export interface TeamActionsMenuProps {
   team: Team;
   /**
    * What "Manage team" does. On the Teams page that is opening the roster in
-   * place; elsewhere it falls back to navigating to /teams?team=<id>.
+   * place; elsewhere it falls back to navigating to /teams/<id>.
    */
   onManage?: (team: Team) => void;
   compact?: boolean;

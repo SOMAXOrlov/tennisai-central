@@ -151,6 +151,19 @@ describe("PlayerFilePage", () => {
     expect(document.body.textContent).not.toMatch(/0 days|€0|0%/);
   });
 
+  it("change over time: this 28 days beside the 28 before, and no average over too few answers", () => {
+    const felt = (id: string, days: number, energyLevel: number) =>
+      session({ id, startDate: daysAgo(days), endDate: daysAgo(days), playerSessionFeedback: { feeling: "good", energyLevel, tags: [], submittedAt: daysAgo(days), submittedBy: "p1" } });
+    trainings = loaded([felt("a", 2, 3), felt("b", 5, 4), felt("c", 9, 5), felt("d", 40, 1)]);
+    matches = loaded([{ id: "m1", playerId: "p1", date: daysAgo(35), surface: "clay", format: "best_of_3", result: "loss", scoreSets: [] } as unknown as MatchView]);
+    open();
+    const cells = (name: string) => within(section(en.coachTeam.player.title).getByRole("row", { name: new RegExp(`^${name}`) })).getAllByRole("cell").map((c) => c.textContent);
+    expect(cells(en.coachTeam.members.sessions)).toEqual(["3", "1"]);
+    expect(cells(en.coachTeam.player.energy)).toEqual(["4.0 of 5, from 3 answers", en.coachTeam.compare.notEnough]);
+    expect(cells(en.coachTeam.members.attendance)).toEqual([en.coachTeam.compare.notEnough, en.coachTeam.compare.notEnough]);
+    expect(cells(en.coachTeam.members.matches)).toEqual([en.coachTeam.count.none, "0 won, 1 lost"]);
+  });
+
   it("does not show a team-mate's feedback as this player's", () => {
     trainings = loaded([session({ playerIds: ["p1", "p2"], playerSessionFeedback: { feeling: "awful", energyLevel: 1, tags: [], submittedAt: daysAgo(3), submittedBy: "p2" } })]);
     open();

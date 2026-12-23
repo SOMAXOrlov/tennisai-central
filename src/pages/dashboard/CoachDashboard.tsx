@@ -255,7 +255,7 @@ export default function CoachDashboard() {
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                     {team.players.length} players
                   </span>
-                  {/* No onManage here: the menu navigates to /teams?team=<id>. */}
+                  {/* No onManage here: the menu navigates to /teams/<id>. */}
                   <TeamActionsMenu team={team} compact />
                 </div>
               </div>

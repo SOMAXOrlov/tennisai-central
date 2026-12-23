@@ -260,6 +260,20 @@ describe("POST /api/sessions/propose — the happy path", () => {
     expect(created.data).toMatchObject({ teamId: "team-1", playerId: null });
     expect((created.data.constraints as { playerIds: string[] }).playerIds).toEqual([PLAYER, "player-2"]);
   });
+
+  it("leaves out a team member whose link has ended instead of refusing the whole team", async () => {
+    db.team.findUnique.mockResolvedValue({ id: "team-1", coachId: COACH, members: [{ playerId: PLAYER }, { playerId: "gone" }] });
+    db.coachAssignment.findUnique.mockImplementation(async ({ where }: { where: { coachId_playerId: { playerId: string } } }) =>
+      ({ status: where.coachId_playerId.playerId === "gone" ? "ended" : "active" }),
+    );
+    const res = await request(app)
+      .post(PROPOSE)
+      .set("Authorization", bearer(COACH))
+      .send(proposeBody({ playerIds: undefined, teamId: "team-1" }));
+    expect(res.status).toBe(201);
+    const created = firstCallArg<{ data: { constraints: { playerIds: string[] } } }>(db.generatedSession.create);
+    expect(created.data.constraints.playerIds).toEqual([PLAYER]);
+  });
 });
 
 describe("POST /api/sessions/:id/save", () => {

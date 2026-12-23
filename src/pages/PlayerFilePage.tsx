@@ -19,6 +19,7 @@ import { PlayerActionsMenu } from "@/components/coach/EntityActionsMenu";
 import { LastLogged } from "@/components/players/LastLogged";
 import { FileGlance } from "@/components/players/file/FileGlance";
 import { BagSection, MatchesSection, SessionsSection, SpendingSection, StringsSection } from "@/components/players/file/sections";
+import { ProgressSection } from "@/components/players/file/ProgressSection";
 import { useCoachPlayers } from "@/hooks/api/coach";
 import { mergeRoster } from "@/lib/roster/playerFile";
 import { useConnections } from "@/store/ConnectionStore";
@@ -68,6 +69,11 @@ export default function PlayerFilePage() {
       </div>
 
       <FileGlance player={player} now={now} />
+
+      <ProgressSection player={player} now={now} />
+      {/* TREND SLOT: the reusable stats-over-time component from
+          feat/match-records-stats goes here at merge, for player.id. Nothing
+          is rendered until then. */}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <SessionsSection player={player} now={now} />

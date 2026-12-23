@@ -30,8 +30,9 @@ export function teamCalendarHref(teamId: string): string {
   return `/calendar?team=${encodeURIComponent(teamId)}`;
 }
 
+/** The team's own page: who is in it and how the group is doing. */
 export function teamManageHref(teamId: string): string {
-  return `/teams?team=${encodeURIComponent(teamId)}`;
+  return `/teams/${encodeURIComponent(teamId)}`;
 }
 
 /**
