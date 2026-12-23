@@ -59,6 +59,7 @@ const FinancePage = lazy(() => import("./pages/FinancePage"));
 const EquipmentPage = lazy(() => import("./pages/EquipmentPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const NotificationSettingsPage = lazy(() => import("./pages/NotificationSettingsPage"));
+const ChildPage = lazy(() => import("./pages/ChildPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const PlayersPage = lazy(() => import("./pages/PlayersPage"));
@@ -162,6 +163,9 @@ const App = () => (
                 {/* No /settings route: the page was an empty "coming soon" stub in every
                     role's nav. Account details live in Profile, alert preferences in
                     Notifications, and the theme switch is in the sidebar. */}
+
+                {/* Parent only */}
+                <Route path="/child" element={<RouteGuard allowedRoles={["observer"]} showDenied><Page><ChildPage /></Page></RouteGuard>} />
 
                 {/* Player only */}
                 <Route path="/stats" element={<RouteGuard allowedRoles={["player"]} showDenied><Page><StatsPage /></Page></RouteGuard>} />

@@ -73,6 +73,9 @@ function RequestRow({
           <X className="h-3.5 w-3.5" /> {t("connections.reject")}
         </Button>
       </div>
+      {request.fromUserRole === "observer" && (
+        <p className="w-full text-xs text-muted-foreground">{t("parent.approveNotice")}</p>
+      )}
     </div>
   );
 }

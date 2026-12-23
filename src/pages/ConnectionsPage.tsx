@@ -75,6 +75,9 @@ export function RequestRow({
           {isSent ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownLeft className="h-3 w-3" />}
           <span>{isSent ? t("connections.sentOn", { date: formatDate(req.createdAt) }) : t("connections.receivedOn", { date: formatDate(req.createdAt) })}</span>
         </div>
+        {canDecide && req.fromUserRole === "observer" && req.toUserRole === "player" && (
+          <p className="mt-1 text-xs text-muted-foreground">{t("parent.approveNotice")}</p>
+        )}
       </div>
       <TooltipProvider delayDuration={150}>
         <div className="flex items-center gap-2">

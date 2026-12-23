@@ -55,6 +55,8 @@ export const navItems: NavItem[] = [
   // No /profile entry: the account menu at the bottom of the sidebar owns it,
   // where the avatar already implies "this is you".
 
+  { to: "/child", labelKey: "parent.nav", icon: <User className="h-4 w-4" />, roles: ["observer"] },
+
   // Player nav
   { to: "/calendar", labelKey: "dashboard.nav.calendar", icon: <Calendar className="h-4 w-4" />, roles: ["player", "coach", "observer"] },
   { to: "/tournaments", labelKey: "dashboard.nav.tournaments", icon: <Trophy className="h-4 w-4" />, roles: ["player", "coach", "observer", "admin"] },
