@@ -36,7 +36,7 @@
     "player": {
       "completeProfile": {
         "label": "Complete your profile",
-        "description": "Answer the short questionnaire so your coach knows your level, hand and goals.",
+        "description": "Set your playing level and preferred surface.",
         "action": "Profile"
       },
       "connectCoach": {
@@ -268,7 +268,7 @@
   "quick": {
     "trigger": "Quick actions",
     "title": "Quick actions",
-    "description": "Two taps, courtside.",
+    "description": "Log it in a few taps.",
     "back": "Back",
     "menu": {
       "logTraining": {
@@ -1684,6 +1684,63 @@
     "nothing": "Nothing to show."
   },
   "onboarding": {
+    "ownAnswer": "…or write your own answer",
+    "player": {
+      "title": "Set up your player profile",
+      "playingLevel": {
+        "prompt": "What's your current playing level?",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced",
+        "competitive_tournament": "Competitive / tournament"
+      },
+      "dominantHand": {
+        "prompt": "Which is your dominant hand?",
+        "right": "Right",
+        "left": "Left"
+      },
+      "backhand": {
+        "prompt": "What backhand do you play?",
+        "one_handed": "One-handed",
+        "two_handed": "Two-handed"
+      },
+      "preferredSurface": {
+        "prompt": "Which surface do you prefer?",
+        "hard": "Hard",
+        "clay": "Clay",
+        "grass": "Grass",
+        "indoor": "Indoor"
+      },
+      "strengths": {
+        "prompt": "What are your biggest strengths? (pick any)",
+        "serve": "Serve",
+        "forehand": "Forehand",
+        "backhand": "Backhand",
+        "movement": "Movement",
+        "net_play": "Net play",
+        "fitness": "Fitness",
+        "mental_game": "Mental game"
+      },
+      "improve": {
+        "prompt": "What do you most want to improve?",
+        "serve": "Serve",
+        "forehand": "Forehand",
+        "backhand": "Backhand",
+        "movement": "Movement",
+        "net_play": "Net play",
+        "fitness": "Fitness",
+        "consistency": "Consistency",
+        "mental_game": "Mental game"
+      },
+      "goal": {
+        "prompt": "What's your main goal this season?",
+        "improve_ranking": "Improve ranking",
+        "win_a_tournament": "Win a tournament",
+        "build_consistency": "Build consistency",
+        "return_from_injury": "Return from injury",
+        "have_fun_stay_fit": "Have fun & stay fit"
+      }
+    },
     "intro": "Answer a few quick questions — pick an option or write your own. You can change these later.",
     "progress": "Question {step} of {total}",
     "addOwn": "Add your own…",
@@ -3697,6 +3754,100 @@
       "addFailed": "Couldn't record the stringing",
       "updateFailed": "Couldn't update the stringing",
       "removeFailed": "Couldn't remove the stringing"
+    }
+  },
+  "quickEntry": {
+    "menu": {
+      "string": {
+        "title": "Log a string job",
+        "description": "Racket, string, tension."
+      },
+      "expense": {
+        "title": "Add an expense",
+        "description": "Amount and what it was for."
+      }
+    },
+    "saving": "Saving…",
+    "retry": "Try again",
+    "draft": {
+      "restored": "This is what you typed last time. It is not saved yet.",
+      "discard": "Start fresh"
+    },
+    "visibility": {
+      "expense": "Your coach can see this expense.",
+      "string": "Your coach can see your string jobs."
+    },
+    "expense": {
+      "amount": "Amount",
+      "currency": "Currency",
+      "category": "What for",
+      "date": "Date",
+      "tournament": "Tournament",
+      "submit": "Save expense",
+      "errors": {
+        "amount": "Enter an amount above 0.",
+        "category": "Pick what it was for.",
+        "save": "Could not save the expense. Your input is still here. Try again."
+      }
+    },
+    "string": {
+      "racket": "Racket",
+      "string": "String",
+      "same": "Same as last: {name}",
+      "other": "Another string",
+      "otherName": "String name (optional)",
+      "tension": "Tension (kg)",
+      "crosses": "Crosses tension (kg)",
+      "looser": "{label}: 0.5 kg lower",
+      "tighter": "{label}: 0.5 kg higher",
+      "date": "Strung on",
+      "submit": "Save string job",
+      "loading": "Loading your rackets…",
+      "loadFailed": "Could not load your rackets and string history.",
+      "noRacket": "Add a racket first, then string jobs take a few seconds.",
+      "addRacket": "Add a racket",
+      "errors": {
+        "racket": "Pick a racket.",
+        "save": "Could not save the string job. Your input is still here. Try again."
+      }
+    }
+  },
+  "quickSaved": {
+    "title": "Saved",
+    "saved": "Saved",
+    "loading": "Checking what changed…",
+    "failed": "Your entry is saved. We could not load what it changed.",
+    "nothing": "Your entry is saved.",
+    "done": "Done",
+    "why": "We marked the old set as changed. If something else happened, tap it.",
+    "reason": {
+      "broke": "It broke",
+      "dead": "It went dead",
+      "other": "Something else"
+    },
+    "retireFailed": "The new job is saved, but the old set is still marked as in the racket. Retire it on the Equipment page. Do not save this job again.",
+    "msg": {
+      "matchFirst": "First match on file. With a second result on {surface} we can show your record there.",
+      "matchCount": "{count} matches on file.",
+      "surfaceRecord": "{surface}: you won {wins} of {total} matches with a result.",
+      "surfaceUnlock": "{more, plural, one {One more result} other {# more results}} on {surface} and we can show your record there.",
+      "matchStreak": "{weeks} weeks in a row with a match on file.",
+      "expenseFirst": "First expense on file. The next one starts a monthly total.",
+      "thisMonth": "{total} recorded this month.",
+      "otherMonth": "{total} recorded in {month}.",
+      "tournamentTotal": "{total} recorded for {name} so far.",
+      "budgetLine": "{category} this season: {spent} of the {planned} planned.",
+      "noBudget": "Set a season budget on Finance to see spending against your plan.",
+      "stringFirst": "First string job on file for this racket. At the next one we can show how long this set stayed in.",
+      "lifeHours": "The old set had about {hours} h of scheduled training. Yours usually come out after about {usual} h.",
+      "lifeDays": "The old set was in for {days, plural, one {# day} other {# days}}. Yours usually stay in for {usual}.",
+      "lifeUnlock": "The old set was in for {days, plural, one {# day} other {# days}}. After {more, plural, one {one more finished set} other {# more finished sets}} we can show how long yours usually last.",
+      "sessionFirst": "First session on file with {name}.",
+      "sessionsThisWeek": "{count, plural, one {# session} other {# sessions}} with {name} this week.",
+      "sessionStreak": "{weeks} weeks in a row with a session with {name}.",
+      "tournamentToday": "{name} starts today.",
+      "tournamentTomorrow": "{name} starts tomorrow.",
+      "tournamentDays": "{days} days to {name}."
     }
   }
 }

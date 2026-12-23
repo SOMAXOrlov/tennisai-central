@@ -12,7 +12,7 @@
 // ============================================================
 
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, ClipboardList, Dumbbell, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList, Dumbbell, Receipt, Wrench, Zap } from "lucide-react";
 import { useAuth } from "@/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,9 @@ import { useT } from "@/lib/i18n";
 import { quickActionsFor, type QuickActionId } from "@/components/mobile/quickActionsModel";
 import { QuickLogTraining } from "@/components/mobile/QuickLogTraining";
 import { QuickMatchScore } from "@/components/mobile/QuickMatchScore";
+import { QuickExpense } from "@/components/mobile/QuickExpense";
+import { QuickStringJob } from "@/components/mobile/QuickStringJob";
+import { QuickSaved, type QuickSaveResult } from "@/components/mobile/QuickSaved";
 
 const ACTION_META: Record<QuickActionId, { icon: ReactNode; titleKey: string; descriptionKey: string }> = {
   "log-training": {
@@ -39,6 +42,16 @@ const ACTION_META: Record<QuickActionId, { icon: ReactNode; titleKey: string; de
     titleKey: "quick.menu.matchScore.title",
     descriptionKey: "quick.menu.matchScore.description",
   },
+  "string-job": {
+    icon: <Wrench className="h-5 w-5" />,
+    titleKey: "quickEntry.menu.string.title",
+    descriptionKey: "quickEntry.menu.string.description",
+  },
+  expense: {
+    icon: <Receipt className="h-5 w-5" />,
+    titleKey: "quickEntry.menu.expense.title",
+    descriptionKey: "quickEntry.menu.expense.description",
+  },
 };
 
 export function QuickActions({ className }: { className?: string }) {
@@ -46,6 +59,7 @@ export function QuickActions({ className }: { className?: string }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<QuickActionId | null>(null);
+  const [saved, setSaved] = useState<QuickSaveResult | null>(null);
 
   const actions = user ? quickActionsFor(user.role) : [];
   // No trigger for a role with nothing to do here (admin): an icon that opens
@@ -54,9 +68,12 @@ export function QuickActions({ className }: { className?: string }) {
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
-    // Reopening always starts at the list. A half-typed form from an hour ago
-    // resurfacing under a different thumb is a trap, not a convenience.
-    if (!next) setActive(null);
+    // Reopening always starts at the list, never inside an old form. The two
+    // forms that keep a draft say so when they bring it back.
+    if (!next) {
+      setActive(null);
+      setSaved(null);
+    }
   };
   const close = () => handleOpenChange(false);
   const meta = active ? ACTION_META[active] : null;
@@ -76,13 +93,16 @@ export function QuickActions({ className }: { className?: string }) {
                 variant="ghost"
                 size="icon"
                 className="-ml-2 h-9 w-9 shrink-0"
-                onClick={() => setActive(null)}
+                onClick={() => {
+                  setActive(null);
+                  setSaved(null);
+                }}
                 aria-label={t("quick.back")}
               >
                 <ChevronLeft className="h-5 w-5" />
               </Button>
               <div className="min-w-0">
-                <DrawerTitle>{t(meta.titleKey)}</DrawerTitle>
+                <DrawerTitle>{saved ? t("quickSaved.title") : t(meta.titleKey)}</DrawerTitle>
                 <DrawerDescription className="mt-1">{t(meta.descriptionKey)}</DrawerDescription>
               </div>
             </div>
@@ -120,10 +140,24 @@ export function QuickActions({ className }: { className?: string }) {
               );
             })}
           </ul>
+        ) : saved ? (
+          <QuickSaved result={saved} onDone={close} />
         ) : active === "log-training" ? (
-          <QuickLogTraining coach={user} onDone={close} />
+          <QuickLogTraining
+            coach={user}
+            onDone={close}
+            onSaved={(training, name) => setSaved({ kind: "training", training, name })}
+          />
+        ) : active === "match-score" ? (
+          <QuickMatchScore onSaved={(match) => setSaved({ kind: "match", match })} />
+        ) : active === "expense" ? (
+          <QuickExpense playerId={user.id} onSaved={(entry) => setSaved({ kind: "expense", playerId: user.id, entry })} />
         ) : (
-          <QuickMatchScore onDone={close} />
+          <QuickStringJob
+            playerId={user.id}
+            onDone={close}
+            onSaved={(job) => setSaved({ kind: "string", playerId: user.id, job })}
+          />
         )}
       </DrawerContent>
     </Drawer>

@@ -34,6 +34,7 @@ import { ReadOnlyBanner, ReadOnlyBadge, ErrorState, EmptyState } from "@/compone
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { DashboardCard } from "@/components/dashboard/DashboardCard";
 import { PlayerFilterSelect } from "@/components/PlayerFilterSelect";
+import { CoachVisibilityNote } from "@/components/CoachVisibilityNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -116,6 +117,7 @@ function EntryDialog({
   onSubmit: (data: FinanceEntryInput) => void;
 }) {
   const { t } = useT();
+  const { user } = useAuth();
   // Seeded once per mount. The callers give the dialog a `key` (the kind
   // being added, or the id being edited), so a different subject remounts
   // it — and a parent re-render, such as a refetch or a failed save flipping
@@ -176,6 +178,8 @@ function EntryDialog({
               <Input id="finance-date" type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} />
             </div>
           </div>
+          {/* Income is not shown to the coach, so the note is for costs only. */}
+          {user?.role === "player" && form.kind === "expense" && <CoachVisibilityNote what="expense" />}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
