@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CoachVisibilityNote } from "@/components/CoachVisibilityNote";
+import { QuickCheckInExtras } from "@/components/mobile/QuickCheckInExtras";
 import { QuickChip, QuickFormError, QuickSheetFooter } from "@/components/mobile/QuickSheetParts";
 import type { SavedStringJob } from "@/components/mobile/QuickStringJob";
 import { useMatches } from "@/hooks/api/matches";
@@ -21,6 +22,7 @@ import {
 import { useT } from "@/lib/i18n";
 import {
   type ChangeLine,
+  checkInChanges,
   expenseChanges,
   matchChanges,
   stringChanges,
@@ -32,7 +34,8 @@ export type QuickSaveResult =
   | { kind: "match"; match: Match }
   | { kind: "expense"; playerId: string; entry: FinanceEntry }
   | { kind: "string"; playerId: string; job: SavedStringJob }
-  | { kind: "training"; training: TrainingSession; name: string };
+  | { kind: "training"; training: TrainingSession; name: string }
+  | { kind: "checkin"; playerId: string; training: TrainingSession };
 
 interface Source {
   isFetching?: boolean;
@@ -185,6 +188,24 @@ function TrainingSaved({ training, name, onDone }: { training: TrainingSession; 
   return <Panel sources={[trainings]} primary={trainings} lines={lines} onDone={onDone} />;
 }
 
+function CheckInSaved({ playerId, training, onDone }: { playerId: string; training: TrainingSession; onDone: () => void }) {
+  const trainings = useTrainings();
+  const tournaments = usePlayerTournaments();
+  const lines = checkInChanges({
+    now: new Date(),
+    playerId,
+    saved: training,
+    trainings: trainings.data,
+    tournaments: tournaments.data,
+  });
+  return (
+    <Panel sources={[trainings, tournaments]} primary={trainings} lines={lines} onDone={onDone}>
+      <QuickCheckInExtras training={training} />
+      <CoachVisibilityNote what="checkin" />
+    </Panel>
+  );
+}
+
 export function QuickSaved({ result, onDone }: { result: QuickSaveResult; onDone: () => void }) {
   switch (result.kind) {
     case "match":
@@ -193,6 +214,8 @@ export function QuickSaved({ result, onDone }: { result: QuickSaveResult; onDone
       return <ExpenseSaved playerId={result.playerId} entry={result.entry} onDone={onDone} />;
     case "string":
       return <StringSaved playerId={result.playerId} job={result.job} onDone={onDone} />;
+    case "checkin":
+      return <CheckInSaved playerId={result.playerId} training={result.training} onDone={onDone} />;
     case "training":
       return <TrainingSaved training={result.training} name={result.name} onDone={onDone} />;
   }

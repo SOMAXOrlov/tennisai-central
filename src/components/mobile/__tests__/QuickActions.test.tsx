@@ -89,12 +89,12 @@ describe("the list (tap one)", () => {
     expect(within(sheet).queryByRole("button", { name: /match score/i })).not.toBeInTheDocument();
   });
 
-  it("offers a player three actions: score, string job, expense", async () => {
+  it("offers a player four actions: check-in, score, string job, expense", async () => {
     auth.role = "player";
     render(<QuickActions />);
     const { sheet } = await openSheet();
 
-    expect(within(sheet).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(sheet).getAllByRole("listitem")).toHaveLength(4);
     expect(within(sheet).getByRole("button", { name: /enter a match score/i })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: /log a string job/i })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: /add an expense/i })).toBeInTheDocument();

@@ -1,9 +1,9 @@
-// Said wherever a player records spending or a string job: players enter,
+// Said wherever a player records spending, a string job or a session check-in: players enter,
 // the coach sees it. Nobody should find that out afterwards.
 import { Eye } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
-export function CoachVisibilityNote({ what }: { what: "expense" | "string" }) {
+export function CoachVisibilityNote({ what }: { what: "expense" | "string" | "checkin" }) {
   const { t } = useT();
   return (
     <p className="flex items-start gap-2 text-xs text-muted-foreground">

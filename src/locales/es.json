@@ -4096,7 +4096,8 @@
     },
     "visibility": {
       "expense": "Tu entrenador puede ver este gasto.",
-      "string": "Tu entrenador puede ver tus encordados."
+      "string": "Tu entrenador puede ver tus encordados.",
+      "checkin": "Tu entrenador puede ver esta valoración."
     },
     "expense": {
       "amount": "Importe",
@@ -4168,7 +4169,33 @@
       "sessionStreak": "{weeks} semanas seguidas con una sesión con {name}.",
       "tournamentToday": "{name} empieza hoy.",
       "tournamentTomorrow": "{name} empieza mañana.",
-      "tournamentDays": "Faltan {days} días para {name}."
+      "tournamentDays": "Faltan {days} días para {name}.",
+      "mySessionsThisWeek": "{count, plural, one {# sesión} other {# sesiones}} en tu agenda en lo que va de semana.",
+      "checkInFirst": "Primera valoración registrada. Con la segunda podremos ponerlas una al lado de otra.",
+      "checkInEnergy": "Energía en tus últimas {count} valoraciones, de la más antigua a la más reciente: {levels}.",
+      "checkInStreak": "{weeks} semanas seguidas con una valoración."
     }
+  },
+  "checkIn": {
+    "menu": {
+      "title": "Valorar la sesión",
+      "description": "Energía y qué tal fue."
+    },
+    "loading": "Cargando tus sesiones…",
+    "loadFailed": "No se pudieron cargar tus sesiones.",
+    "none": "No hay ninguna sesión pendiente de valorar. Las sesiones que programe tu entrenador aparecen aquí cuando empiezan.",
+    "taken": "Una sesión en grupo guarda una sola valoración, y un compañero ya ha enviado la suya en una reciente.",
+    "which": "¿Qué sesión?",
+    "feeling": "¿Cómo te has sentido?",
+    "autoSave": "Elige las dos cosas y se guarda.",
+    "submit": "Guardar valoración",
+    "saveFailed": "No se pudo guardar la valoración. Lo que elegiste sigue aquí. Inténtalo de nuevo.",
+    "groupVisibility": "Es una sesión en grupo. Los demás participantes pueden llegar a ver lo que envíes.",
+    "more": "Añade algo más si quieres",
+    "note": "Nota (opcional)",
+    "add": "Añadir a la valoración",
+    "added": "Añadido.",
+    "moreFailed": "Tu valoración está guardada, pero los detalles extra no. Inténtalo de nuevo.",
+    "nudge": "{day}: {title}. Valórala cuando quieras."
   }
 }

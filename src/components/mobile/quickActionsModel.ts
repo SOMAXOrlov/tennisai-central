@@ -17,10 +17,10 @@ import type {
   UserRole,
 } from "@/types";
 
-export type QuickActionId = "log-training" | "match-score" | "expense" | "string-job";
+export type QuickActionId = "log-training" | "session-checkin" | "match-score" | "expense" | "string-job";
 
 /**
- * A coach has one action, a player three.
+ * A coach has one action, a player four.
  *
  * Admins get none: nothing an academy admin does is a courtside moment, and a
  * trigger that opens an empty sheet is worse than no trigger.
@@ -40,7 +40,7 @@ export function quickActionsFor(role: UserRole): QuickActionId[] {
     case "coach":
       return ["log-training"];
     case "player":
-      return ["match-score", "string-job", "expense"];
+      return ["session-checkin", "match-score", "string-job", "expense"];
     default:
       return [];
   }

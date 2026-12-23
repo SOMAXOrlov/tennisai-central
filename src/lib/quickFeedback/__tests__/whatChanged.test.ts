@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expenseChanges, matchChanges, nextTournament, stringChanges, trainingChanges, weekStreak } from "../whatChanged";
+import { checkInChanges, expenseChanges, matchChanges, nextTournament, stringChanges, trainingChanges, weekStreak } from "../whatChanged";
 import type { FinanceEntry, FinanceSummary, Match, PlayerTournament, StringSetup, TrainingSession } from "@/types";
 
 const now = new Date("2026-03-18T12:00:00"); // a Wednesday
@@ -126,5 +126,40 @@ describe("coach's session", () => {
       { code: "sessionsThisWeek", vars: { name: "A", count: 2 } },
       { code: "sessionStreak", vars: { name: "A", weeks: 2 } },
     ]);
+  });
+});
+
+describe("check-in", () => {
+  const said = (energyLevel: number, submittedBy = "p1") => ({
+    playerSessionFeedback: { feeling: "okay" as const, energyLevel, tags: [], submittedAt: "2026-03-01T00:00:00Z", submittedBy },
+  });
+
+  it("counts this week's sessions and says what a second check-in adds", () => {
+    const saved = session("a", "2026-03-17", said(2));
+    const trainings = [saved, session("b", "2026-03-16"), session("x", "2026-03-16", { status: "cancelled" })];
+    expect(checkInChanges({ now, playerId: "p1", saved, trainings })).toEqual([
+      { code: "mySessionsThisWeek", vars: { count: 2 } },
+      { code: "checkInFirst" },
+    ]);
+  });
+
+  it("lists the player's own last five energy values, oldest first, and the weeks in a row", () => {
+    const saved = session("new", "2026-03-18", { startDate: "2026-03-18T09:00:00", ...said(1) });
+    const trainings = [
+      session("f", "2026-02-02", said(5)),
+      session("e", "2026-02-09", said(4)),
+      session("d", "2026-02-16", said(3)),
+      session("c", "2026-02-23", said(2)),
+      session("b", "2026-03-09", said(5)),
+      // A team-mate's answer is not this player's history.
+      session("g", "2026-03-10", { playerIds: ["p1", "p2"], ...said(4, "p2") }),
+    ];
+    const lines = checkInChanges({ now, playerId: "p1", saved, trainings });
+    expect(lines).toContainEqual({ code: "checkInEnergy", vars: { count: 5, levels: "4 · 3 · 2 · 5 · 1" } });
+    expect(lines).toContainEqual({ code: "checkInStreak", vars: { weeks: 2 } });
+  });
+
+  it("says nothing about history that did not load", () => {
+    expect(checkInChanges({ now, playerId: "p1", saved: session("a", "2026-03-17", said(2)) })).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 // Quick actions — the phone header's one button for the things that happen
 // on court: a coach logs the session that just ended, a player enters a score
 // walking off. Tap 1 opens a bottom sheet listing this role's actions (at most
-// three); tap 2 lands in a pre-filled, minimal form inside the same sheet.
+// four); tap 2 lands in a pre-filled, minimal form inside the same sheet.
 //
 // Phone only. The trigger is rendered inside DashboardLayout's `md:hidden`
 // header, so desktop keeps its full pages and dialogs untouched. Every form
@@ -12,7 +12,7 @@
 // ============================================================
 
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, ClipboardList, Dumbbell, Receipt, Wrench, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, ClipboardList, Dumbbell, Receipt, Wrench, Zap } from "lucide-react";
 import { useAuth } from "@/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import { QuickLogTraining } from "@/components/mobile/QuickLogTraining";
 import { QuickMatchScore } from "@/components/mobile/QuickMatchScore";
 import { QuickExpense } from "@/components/mobile/QuickExpense";
 import { QuickStringJob } from "@/components/mobile/QuickStringJob";
+import { QuickSessionCheckIn } from "@/components/mobile/QuickSessionCheckIn";
 import { QuickSaved, type QuickSaveResult } from "@/components/mobile/QuickSaved";
 
 const ACTION_META: Record<QuickActionId, { icon: ReactNode; titleKey: string; descriptionKey: string }> = {
@@ -36,6 +37,11 @@ const ACTION_META: Record<QuickActionId, { icon: ReactNode; titleKey: string; de
     icon: <Dumbbell className="h-5 w-5" />,
     titleKey: "quick.menu.logTraining.title",
     descriptionKey: "quick.menu.logTraining.description",
+  },
+  "session-checkin": {
+    icon: <ClipboardCheck className="h-5 w-5" />,
+    titleKey: "checkIn.menu.title",
+    descriptionKey: "checkIn.menu.description",
   },
   "match-score": {
     icon: <ClipboardList className="h-5 w-5" />,
@@ -147,6 +153,11 @@ export function QuickActions({ className }: { className?: string }) {
             coach={user}
             onDone={close}
             onSaved={(training, name) => setSaved({ kind: "training", training, name })}
+          />
+        ) : active === "session-checkin" ? (
+          <QuickSessionCheckIn
+            playerId={user.id}
+            onSaved={(training) => setSaved({ kind: "checkin", playerId: user.id, training })}
           />
         ) : active === "match-score" ? (
           <QuickMatchScore onSaved={(match) => setSaved({ kind: "match", match })} />
