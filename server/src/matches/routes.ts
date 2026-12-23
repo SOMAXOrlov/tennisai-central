@@ -19,6 +19,7 @@ import { Prisma, type Match, type Opponent } from "@prisma/client";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { assertCanActOnPlayer } from "../authz";
+import { roleOf } from "../parent/access";
 import {
   computeAggregateStats,
   computeMatchStats,
@@ -409,12 +410,14 @@ async function resolvePlayerId(userId: string, requested?: string): Promise<stri
  * (`createdById` OR `playerId`) extended with the relationship check.
  */
 async function mayAccess(match: Pick<Match, "playerId" | "createdBy">, userId: string): Promise<boolean> {
-  if (match.playerId === userId || match.createdBy === userId) return true;
+  if (match.playerId === userId) return true;
   try {
     await assertCanActOnPlayer(userId, match.playerId);
     return true;
   } catch {
-    return false;
+    // Having written a record keeps it readable — except for a parent, whose
+    // access ends with the link.
+    return match.createdBy === userId && (await roleOf(userId)) !== "observer";
   }
 }
 
@@ -459,6 +462,15 @@ async function assertUsableRacket(racketItemId: string, playerId: string): Promi
   if (item.category !== "racket") throw new HttpError(400, "That equipment item is not a racket");
 }
 
+/**
+ * A parent gets the result and the numbers, not the free text written between
+ * sets — that is the player's and the coach's, like match issues.
+ */
+async function forViewer<T extends ReturnType<typeof present>>(viewerId: string, rows: T[]) {
+  if (rows.every((r) => r.playerId === viewerId) || (await roleOf(viewerId)) !== "observer") return rows;
+  return rows.map((r) => ({ ...r, notesBySet: undefined, momentumChanges: undefined, conditions: undefined }));
+}
+
 // ── Routes ─────────────────────────────────────────────────────────────────
 
 // GET /api/matches?playerId=&limit= — newest first. Defaults to own matches.
@@ -478,7 +490,7 @@ matchesRouter.get(
       }),
       loadSetupHistory(playerId),
     ]);
-    return ok(res, rows.map((m) => present(m, setups)));
+    return ok(res, await forViewer(userId, rows.map((m) => present(m, setups))));
   }),
 );
 
@@ -512,7 +524,8 @@ matchesRouter.get(
   "/:id",
   asyncHandler(async (req: AuthedRequest, res) => {
     const match = await accessibleMatch(req.params.id, req.userId!, "read");
-    return ok(res, present(match, await loadSetupHistory(match.playerId)));
+    const [shown] = await forViewer(req.userId!, [present(match, await loadSetupHistory(match.playerId))]);
+    return ok(res, shown);
   }),
 );
 
