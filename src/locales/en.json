@@ -2058,6 +2058,87 @@
       "fillAria": "{name}: {left} of {total} metres left"
     }
   },
+  "coachFile": {
+    "open": "Player file",
+    "openFor": "Open the file of {name}",
+    "back": "All players",
+    "playerNotice": "Your coach can see your expenses, but not your income.",
+    "notLinked": {
+      "title": "This player is not linked to you",
+      "description": "You can open the file of a player connected or assigned to you. The link may have ended."
+    },
+    "lastLogged": {
+      "line": "Last logged {when}, {date} · {what}",
+      "never": "Nothing logged yet",
+      "loading": "Checking when they last logged…",
+      "error": "Couldn't check when they last logged",
+      "kind": {
+        "session_feedback": "session feedback",
+        "match": "match",
+        "match_note": "match note",
+        "expense": "expense",
+        "equipment": "equipment",
+        "stringing": "string job"
+      }
+    },
+    "glance": {
+      "label": "At a glance",
+      "unavailable": "Couldn't load",
+      "session": "Last session",
+      "match": "Last match",
+      "strings": "Oldest strings",
+      "spending": "Spent in {season}",
+      "noSession": "None yet",
+      "noMatch": "None logged",
+      "noStrings": "None logged",
+      "noSpending": "None logged"
+    },
+    "days": "{count, plural, one {# day} other {# days}}",
+    "sessions": {
+      "title": "Recent sessions",
+      "description": "Sessions you ran with this player.",
+      "empty": "No past session with {name} yet.",
+      "noFeedback": "No feedback from {name}",
+      "energy": "energy {level}/5",
+      "all": "All sessions"
+    },
+    "matches": {
+      "title": "Recent matches",
+      "empty": "{name} has no match logged yet."
+    },
+    "strings": {
+      "title": "Rackets and strings",
+      "empty": "{name} has not added a racket yet.",
+      "ageToday": "Strung today",
+      "age": "{count, plural, one {# day} other {# days}} on these strings",
+      "hours": "{hours} h played",
+      "hoursUnknown": "hours played not logged"
+    },
+    "bag": {
+      "title": "Rest of the bag",
+      "empty": "No shoes, strings or other gear added yet.",
+      "conditionUnknown": "condition not logged",
+      "since": "since {date}"
+    },
+    "spending": {
+      "title": "Spending",
+      "description": "Expenses only, read-only. Income is not shown to you.",
+      "empty": "No expense logged for {name} yet.",
+      "season": "{season} so far",
+      "noneThisSeason": "No expense dated {season}.",
+      "showAll": "Show all {count}",
+      "showLess": "Show fewer",
+      "openFromFinance": "See this player's expenses"
+    },
+    "loadError": {
+      "player": "Couldn't load this player.",
+      "sessions": "Couldn't load the sessions.",
+      "matches": "Couldn't load the matches.",
+      "strings": "Couldn't load the string history.",
+      "equipment": "Couldn't load the equipment.",
+      "spending": "Couldn't load the expenses."
+    }
+  },
   "finance": {
     "title": "Finance",
     "subtitle": "Money in and out for the season: costs, prize money and support, against a budget.",
@@ -2162,7 +2243,7 @@
     },
     "insights": {
       "description": "What the ledger says: what each tournament really cost, what an hour of training costs, and how this window compares with the one before.",
-      "aggregateNote": "As a coach you see cost per tournament and per training hour for this player, never the ledger itself.",
+      "aggregateNote": "Cost per tournament and per training hour for this player. Their expense entries are in the player file; their income is never shown to you.",
       "window": {
         "label": "Window",
         "month": "Last 30 days",
@@ -2205,7 +2286,7 @@
       },
       "grantsTitle": "Who has access",
       "eligibleTitle": "Can be given access",
-      "eligibleDescription": "Parents connected to you. Coaches are not listed: a connected coach sees cost per tournament and per training hour only.",
+      "eligibleDescription": "Parents connected to you. Coaches are not listed: your coach sees your expenses, read-only, and never your income.",
       "grant": "Grant",
       "remove": "Remove",
       "changeLevel": "Change access for {name}",
@@ -2225,7 +2306,7 @@
     "drawer": {
       "title": "Costs",
       "costPerHour": "Cost per training hour",
-      "note": "Aggregates over the last six months. The ledger itself stays with the player."
+      "note": "Aggregates over the last six months. Income is never shown to a coach."
     }
   },
   "playerDetail": {

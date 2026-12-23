@@ -9,6 +9,11 @@
 
 import { t } from "@/lib/i18n";
 
+/** The coach's one page on a player. */
+export function playerFileHref(playerId: string): string {
+  return `/players/${encodeURIComponent(playerId)}`;
+}
+
 export function playerScheduleHref(playerId: string): string {
   return `/trainings?player=${encodeURIComponent(playerId)}`;
 }

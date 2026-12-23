@@ -76,10 +76,10 @@ export const FINANCE_INCOME_CATEGORIES: FinanceIncomeCategory[] = ["prize_money"
 
 /**
  * What the current user may do with a player's finances, as the server says.
- * owner: the player. full / add / view: granted by the player. aggregate: a
- * connected coach, who sees cost per tournament and per training hour only.
+ * owner: the player. full / add / view: granted by the player. expenses: a
+ * linked coach, who reads expense entries and never income.
  */
-export type FinanceAccessLevel = "owner" | "full" | "add" | "view" | "aggregate";
+export type FinanceAccessLevel = "owner" | "full" | "add" | "view" | "expenses";
 export type FinanceGrantLevel = "view" | "add" | "full";
 
 export type EquipmentCategory = "racket" | "string" | "shoes" | "balls" | "accessories";
@@ -203,6 +203,19 @@ export interface ConnectedPlayer {
   lastName: string;
   avatarUrl?: string;
   connectedSince: string;
+}
+
+/** What a player last logged themselves. Mirrors server/src/coach/lastLogged.ts. */
+export type LoggedKind = "session_feedback" | "match" | "match_note" | "expense" | "equipment" | "stringing";
+
+/** One player as GET /coach/players lists them. */
+export interface CoachPlayer {
+  id: string;
+  playerPublicId: string;
+  firstName: string;
+  lastName: string;
+  /** Null: the player has logged nothing yet. */
+  lastLogged: { at: string; kind: LoggedKind } | null;
 }
 
 // --- Teams ---
@@ -394,6 +407,27 @@ export interface FinanceSummary {
   season?: { label: string; start: string; end: string };
   perCurrency?: FinanceCurrencyBlock[];
   budget?: FinanceBudgetSummary | null;
+}
+
+/** One cost, as a linked coach reads it. */
+export interface PlayerExpense {
+  id: string;
+  category: FinanceExpenseCategory;
+  description: string;
+  amount: number;
+  currency: string;
+  /** "yyyy-MM-dd". */
+  date: string;
+  tournament?: { id: string; name: string };
+}
+
+/** GET /players/:id/finance/expenses — costs only; income is never in here. */
+export interface PlayerExpenses {
+  season: { label: string; start: string; end: string };
+  /** The season's costs, one block per currency, never converted. */
+  totals: Array<{ currency: string; entries: number; total: number; byCategory: Record<string, number> }>;
+  /** Every cost on record, newest first. */
+  entries: PlayerExpense[];
 }
 
 export interface FinanceAccessGrant {

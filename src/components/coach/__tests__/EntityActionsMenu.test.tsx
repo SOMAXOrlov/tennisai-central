@@ -62,6 +62,16 @@ describe("PlayerActionsMenu", () => {
     expect(screen.getByRole("menuitem", { name: /equipment/i })).toBeInTheDocument();
   });
 
+  it("Player file navigates to the coach's page on this player", async () => {
+    const user = userEvent.setup();
+    mount(<PlayerActionsMenu player={ALICE} />);
+
+    await user.click(screen.getByRole("button", { name: "Actions for Alice Adams" }));
+    await user.click(await screen.findByRole("menuitem", { name: /player file/i }));
+
+    expect(screen.getByTestId("loc")).toHaveTextContent("/players/p1");
+  });
+
   it("Schedule navigates to the trainings list scoped to this player", async () => {
     const user = userEvent.setup();
     mount(<PlayerActionsMenu player={ALICE} />);
