@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Prisma, TrainingPlan, TrainingDrill } from "@prisma/client";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
-import { requireRole, assertAssignedPlayer } from "../authz";
+import { requireRole, assertAssignedPlayer, JOINED_MEMBERSHIP } from "../authz";
 import { visibleDrillWhere } from "../library/visibility";
 
 export const trainingPlansRouter = Router();
@@ -153,7 +153,7 @@ export async function assertLibraryDrillsUsable(
   if (ids.length === 0) return;
 
   const memberships = await prisma.academyMembership.findMany({
-    where: { userId },
+    where: { userId, ...JOINED_MEMBERSHIP },
     select: { academyId: true },
   });
   const academyIds = memberships.map((m) => m.academyId);

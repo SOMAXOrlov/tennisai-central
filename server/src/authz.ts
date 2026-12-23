@@ -215,11 +215,33 @@ export async function assertCanViewPlayerPhoto(
   await assertGuardianOf(actorId, targetPlayerId);
 }
 
+/**
+ * AcademyMembership.role values for an invitation nobody has accepted yet. The
+ * row exists, the person is NOT a member: every query that reads memberships to
+ * grant something must add `JOINED_MEMBERSHIP`.
+ */
+export const INVITED_ROLES = ["invited_coach", "invited_player"] as const;
+export const JOINED_MEMBERSHIP = { role: { notIn: [...INVITED_ROLES] as string[] } };
+
+/**
+ * Academy management is authorised by the membership role in THAT academy, not
+ * by the global User.role. An unknown academy gets the same 403.
+ */
+export async function assertAcademyAdmin(userId: string, academyId: string): Promise<void> {
+  const membership = await prisma.academyMembership.findUnique({
+    where: { academyId_userId: { academyId, userId } },
+    select: { role: true },
+  });
+  if (membership?.role !== "admin") {
+    throw new HttpError(403, "Only an admin of this academy can do this");
+  }
+}
+
 /** Two users must share at least one academy. Throws 403 otherwise. */
 export async function assertSameAcademy(userIdA: string, userIdB: string): Promise<void> {
   const [a, b] = await Promise.all([
-    prisma.academyMembership.findMany({ where: { userId: userIdA }, select: { academyId: true } }),
-    prisma.academyMembership.findMany({ where: { userId: userIdB }, select: { academyId: true } }),
+    prisma.academyMembership.findMany({ where: { userId: userIdA, ...JOINED_MEMBERSHIP }, select: { academyId: true } }),
+    prisma.academyMembership.findMany({ where: { userId: userIdB, ...JOINED_MEMBERSHIP }, select: { academyId: true } }),
   ]);
   const academiesOfA = new Set(a.map((m) => m.academyId));
   if (!b.some((m) => academiesOfA.has(m.academyId))) {
@@ -319,7 +341,7 @@ export async function readablePlayerIds(userId: string): Promise<string[]> {
   }
   // admin → players in the same academy
   const myAcademies = await prisma.academyMembership.findMany({
-    where: { userId },
+    where: { userId, ...JOINED_MEMBERSHIP },
     select: { academyId: true },
   });
   const members = await prisma.academyMembership.findMany({

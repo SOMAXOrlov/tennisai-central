@@ -74,6 +74,7 @@ export function categoryForType(type: string): CategoryFlag {
     // Connection requests live in the same bucket: the notification-settings UI
     // labels `requestApprovals` "Connection Requests", so a user who turns that
     // toggle off must stop getting connection mail/push too.
+    case "academy_invitation":
     case "connection_request_created":
     case "connection_request_approved":
     case "connection_request_rejected":
