@@ -100,3 +100,26 @@ describe("GET /api/coach/players", () => {
     expect(res.body.data.map((p: { lastLogged: unknown }) => p.lastLogged)).toEqual([null, null]);
   });
 });
+
+describe("last logged counts every player's own check-in on a shared session", () => {
+  it("reads each entry inside the one column", async () => {
+    linkedToBoth();
+    db.training.findMany.mockResolvedValue([
+      {
+        participants: [{ playerId: "p1" }, { playerId: "p2" }],
+        playerSessionFeedback: {
+          byPlayer: {
+            p1: { feeling: "good", submittedAt: at("21").toISOString() },
+            p2: { feeling: "bad", submittedAt: at("22").toISOString() },
+          },
+        },
+      },
+    ]);
+
+    const res = await get();
+    expect(res.body.data.map((p: { id: string; lastLogged: { at: string } }) => [p.id, p.lastLogged.at])).toEqual([
+      ["p2", at("22").toISOString()],
+      ["p1", at("21").toISOString()],
+    ]);
+  });
+});

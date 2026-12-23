@@ -85,6 +85,7 @@ function sessionRow(over: Record<string, unknown> = {}) {
     endDate: new Date("2026-06-01T10:30:00.000Z"),
     review: { rating: 4, workedOn: "Toss consistency", nextSteps: "Add pressure" },
     playerSessionFeedback: { feeling: "good", energyLevel: 4, tags: ["Good pace"], note: "" },
+    participants: [{ playerId: PLAYER }],
     ...over,
   };
 }
@@ -338,7 +339,7 @@ describe("POST /api/ai/training-advice — output", () => {
       userId: COACH,
       reportType: "training_plan",
       status: "success",
-      promptVersion: "training-advice/1",
+      promptVersion: "training-advice/2",
     });
     expect(db.aiUsageCounter.upsert).toHaveBeenCalled();
   });
@@ -467,5 +468,28 @@ describe("POST /api/ai/match-prep — notifications", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.prep.tacticalAdjustments).toEqual(["Take the ball early"]);
+  });
+});
+
+// ── Whose check-ins reach the model ─────────────────────────────────────────
+describe("training advice carries only the advised players' check-ins", () => {
+  it("leaves a team-mate's answers out of the evidence", async () => {
+    const { loadTrainingRows } = await import("../ai/trainingAdvice");
+    db.training.findMany.mockResolvedValue([
+      sessionRow({
+        participants: [{ playerId: PLAYER }, { playerId: "team-mate" }],
+        playerSessionFeedback: {
+          byPlayer: {
+            [PLAYER]: { feeling: "okay", energyLevel: 2, tags: [] },
+            "team-mate": { feeling: "awful", energyLevel: 1, tags: [], note: "TEAM-MATE-NOTE" },
+          },
+        },
+      }),
+    ]);
+
+    const rows = await loadTrainingRows(prisma, COACH, [PLAYER]);
+
+    expect(rows[0].checkIns).toEqual([{ player: 0, feeling: "okay", energyLevel: 2, tags: [] }]);
+    expect(JSON.stringify(rows)).not.toContain("TEAM-MATE-NOTE");
   });
 });
