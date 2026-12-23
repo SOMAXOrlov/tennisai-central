@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import type { ConnectionRequest, RelationshipStatus, ConnectedPlayer, UserRole } from "@/types";
 import { DIRECTORY, type DirectoryEntry } from "@/mock/directory";
 import { connectionsApi, isMockMode } from "@/api/endpoints/connections";
+import { academiesApi } from "@/api/endpoints/academies";
 
 // ─── Types ───
 
@@ -36,6 +37,8 @@ interface ConnectionStore {
   updateStatus: (id: string, status: RelationshipStatus) => ApprovalResult;
   /** Revoke an active relationship */
   revokeRelationship: (id: string) => ApprovalResult;
+  /** Reload from the server — e.g. after an academy changes who coaches whom. */
+  refresh?: () => void;
 }
 
 const ConnectionContext = createContext<ConnectionStore | null>(null);
@@ -116,6 +119,11 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     isMockMode() ? [...buildSeedRequests(), ...mockConnectionRequests] : [],
   );
 
+  // Players an academy assigned to this coach. They need no direct connection,
+  // so they cannot be derived from the requests above.
+  const [assignedPlayers, setAssignedPlayers] = useState<ConnectedPlayer[]>([]);
+  const isCoach = user?.role === "coach";
+
   // Real mode: the server is authoritative. Load on mount and after every
   // mutation to reconcile ids/status. No-op in mock mode (tests unaffected).
   const refetch = useCallback(() => {
@@ -126,7 +134,17 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       .catch(() => {
         /* leave current state; a later action will retry */
       });
-  }, []);
+    if (!isCoach) {
+      setAssignedPlayers([]);
+      return;
+    }
+    academiesApi
+      .assignedPlayers()
+      .then((res) => setAssignedPlayers(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {
+        /* as above */
+      });
+  }, [isCoach]);
 
   useEffect(() => {
     if (isMockMode() || !user) return;
@@ -247,8 +265,12 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
   );
 
   const connectedPlayers = useMemo<ConnectedPlayer[]>(
-    () => deriveConnectedPlayers(requests, userId),
-    [requests, userId],
+    () => {
+      const connected = deriveConnectedPlayers(requests, userId);
+      const known = new Set(connected.map((p) => p.id));
+      return [...connected, ...(isCoach ? assignedPlayers.filter((p) => !known.has(p.id)) : [])];
+    },
+    [requests, userId, assignedPlayers, isCoach],
   );
 
   const value = useMemo<ConnectionStore>(

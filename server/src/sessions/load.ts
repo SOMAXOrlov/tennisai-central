@@ -11,6 +11,7 @@
 // itself never reaches the assembler, so no proposal can ever quote it.
 // ============================================================================
 
+import { JOINED_MEMBERSHIP } from "../academies/membership";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { ageYearsAt, mentionsPain, normalisePlayingLevel } from "../recommend/profileFacts";
 import { visibleDrillWhere } from "../library/visibility";
@@ -71,7 +72,7 @@ export function toLibraryDrill(row: DrillRow): LibraryDrill {
 }
 
 export async function loadAcademyIds(prisma: PrismaClient, userId: string): Promise<string[]> {
-  const memberships = await prisma.academyMembership.findMany({ where: { userId }, select: { academyId: true } });
+  const memberships = await prisma.academyMembership.findMany({ where: { userId, ...JOINED_MEMBERSHIP }, select: { academyId: true } });
   return memberships.map((m) => m.academyId);
 }
 

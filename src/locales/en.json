@@ -82,15 +82,15 @@
     "admin": {
       "setUpAcademy": {
         "label": "Set up your academy",
-        "description": "Name your academy and describe its size in the profile questionnaire.",
-        "action": "Profile"
+        "description": "Create it, then invite your coaches and players.",
+        "action": "Academy"
       }
     }
   },
   "empty": {
     "admin": {
-      "title": "No admin tools yet",
-      "description": "This page will hold user management, relationship oversight and system alerts. Until then, the admin dashboard has the live overview.",
+      "title": "No system alerts tool yet",
+      "description": "System alerts are not built. Members and coach assignments are on the Academy pages.",
       "action": "Open the admin dashboard"
     },
     "calendar": {
@@ -982,7 +982,7 @@
           }
         },
         "note": "Sign-up and onboarding ask no health or medical question, and the app has no field for one. Two columns for injury restrictions and physical limitations do exist in the database and are read by the session and string builders, but nothing in the app writes to them. Free-text boxes — a session goal, a coach's review, a note on a match — are stored exactly as typed, so whatever a person chooses to write in one is held too.",
-        "dormant": "Several tables in the database are reserved and empty. Nothing in the app writes to private coach notes, scouting reports, game plans, post-match reports, session templates, coach preferences, drill reviews or the plan tier, so the product holds none of that today. They are named here because they are in the schema, a backup would carry them, and one of them — a coach's private note about a player — is an open question at the foot of this page. Separately, the guardianship, coach-assignment and academy-membership tables are read by the authorisation checks but are filled only by the synthetic demo data; the links the app really creates are the connection requests between accounts and the guardian-consent record on a junior's own account."
+        "dormant": "Several tables in the database are reserved and empty. Nothing in the app writes to private coach notes, scouting reports, game plans, post-match reports, session templates, coach preferences, drill reviews or the plan tier, so the product holds none of that today. They are named here because they are in the schema, a backup would carry them, and one of them — a coach's private note about a player — is an open question at the foot of this page. Separately, the guardianship table is read by the authorisation checks but is filled only by the synthetic demo data. Academy memberships are created when an academy admin creates an academy or invites someone they are connected with and that person accepts; coach assignments are created when the admin then gives a member coach a member player. An assigned coach has the same access to that player's record as a connected coach. Leaving the academy ends the assignments made through it, and revoking a connection ends an assignment between the same two people."
       },
       "purpose": {
         "heading": "Why we collect it",
@@ -1215,8 +1215,7 @@
       "trainingRequests": "Training requests",
       "connections": "Connections",
       "notifications": "Notifications",
-      "adminUsers": "Users",
-      "adminRelationships": "Relationships",
+      "academy": "Academy",
       "adminAlerts": "System Alerts",
       "collapse": "Hide menu",
       "close": "Close menu",
@@ -1803,10 +1802,10 @@
     "dialog": {
       "title": "New Connection Request",
       "help": {
-        "coach": "Enter a Player ID (e.g. TAI-P-001) to request a connection.",
+        "coach": "Enter a Player ID (e.g. TAI-P-001) or a Coach ID (e.g. TAI-C-001) to request a connection.",
         "player": "Enter a Coach ID (e.g. TAI-C-001) or Parent ID (e.g. TAI-F-001) to connect.",
         "observer": "Enter a Player ID (e.g. TAI-P-001) to follow their progress.",
-        "admin": "Enter a public ID to connect."
+        "admin": "Enter a Player ID (e.g. TAI-P-001) or a Coach ID (e.g. TAI-C-001) to request a connection."
       },
       "sentTitle": "Request Sent!",
       "sentBody": "Your connection request to {name} has been sent. They'll be notified and can approve or decline.",
@@ -3833,6 +3832,116 @@
       "addFailed": "Couldn't record the stringing",
       "updateFailed": "Couldn't update the stringing",
       "removeFailed": "Couldn't remove the stringing"
+    }
+  },
+  "academy": {
+    "title": "Academy",
+    "subtitle": "Who belongs, and who coaches whom.",
+    "loadError": "Couldn't load the academy.",
+    "tabs": {
+      "label": "Academy sections",
+      "overview": "Overview",
+      "members": "Members",
+      "assignments": "Assignments"
+    },
+    "role": {
+      "admin": "Academy admin",
+      "coach": "Coach",
+      "player": "Player",
+      "observer": "Parent"
+    },
+    "create": {
+      "title": "Create your academy",
+      "description": "You become its admin. You can then invite people you are connected with.",
+      "nameLabel": "Academy name",
+      "submit": "Create academy"
+    },
+    "invitation": {
+      "title": "Invitation to {name}",
+      "from": "Run by {names}",
+      "consent": {
+        "player": "If you accept, the people who run this academy can assign its coaches to you. An assigned coach can see your trainings, matches, equipment and spending, and can add to your schedule. You can leave at any time.",
+        "coach": "If you accept, the people who run this academy can see that you belong to it and assign players to you. You can leave at any time."
+      },
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "overview": {
+      "admins": "Run by",
+      "myCoaches": "Your coaches here",
+      "myPlayers": "Your players here"
+    },
+    "leave": {
+      "action": "Leave",
+      "title": "Leave {name}?",
+      "body": "Coach assignments made through this academy end. Direct connections stay until you revoke them in Connections."
+    },
+    "empty": {
+      "title": "You are not in an academy",
+      "description": "An academy can invite you once you are connected with the person who runs it. Invitations appear here.",
+      "action": "Open connections"
+    },
+    "notAdmin": {
+      "title": "You do not run an academy",
+      "description": "These screens are for academy admins.",
+      "action": "Go to the academy page"
+    },
+    "invite": {
+      "title": "Invite someone",
+      "description": "Only your own active connections. They join when they accept.",
+      "none": "You have no connection left to invite.",
+      "connect": "Connect with someone new",
+      "choose": "Choose a connection",
+      "option": "{name} ({role})",
+      "submit": "Send invitation"
+    },
+    "members": {
+      "title": "Academy members",
+      "listTitle": "Members and invitations",
+      "alone": "Only you so far. Invite a coach or a player above.",
+      "pending": "Invitation pending",
+      "makeAdmin": "Make admin",
+      "makeCoach": "Remove admin rights",
+      "onlyAdmin": "Only admin",
+      "remove": "Remove",
+      "withdraw": "Withdraw",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Their coach assignments made through this academy end. Direct connections are not affected.",
+      "withdrawTitle": "Withdraw the invitation to {name}?",
+      "withdrawBody": "They will no longer be able to accept it."
+    },
+    "assignments": {
+      "title": "Coach assignments",
+      "help": "An assigned coach can see that player's record. A player can have at most three coaches, counting direct connections.",
+      "noCoach": "No coach assigned.",
+      "choose": "Choose a coach",
+      "chooseFor": "Choose a coach for {player}",
+      "assign": "Assign",
+      "end": "End",
+      "endTitle": "End {coach}'s assignment to {player}?",
+      "endBody": "Access through this assignment stops. A direct connection between them, if there is one, is not affected.",
+      "emptyTitle": "Nothing to assign yet",
+      "emptyDescription": "Assignments need at least one coach and one player who have accepted their invitation."
+    },
+    "toast": {
+      "created": "Academy created",
+      "createFailed": "Couldn't create the academy",
+      "joined": "You joined the academy",
+      "acceptFailed": "Couldn't accept. Check you are still connected with the academy.",
+      "declined": "Invitation declined",
+      "declineFailed": "Couldn't decline the invitation",
+      "left": "You left the academy",
+      "leaveFailed": "Couldn't leave. An academy must keep at least one admin.",
+      "invited": "Invitation sent",
+      "inviteFailed": "Couldn't send the invitation",
+      "roleChanged": "Role updated",
+      "roleFailed": "Couldn't change the role. They may already run another academy.",
+      "removed": "Removed",
+      "removeFailed": "Couldn't remove them",
+      "assigned": "Coach assigned",
+      "assignFailed": "Couldn't assign. The player may already have three coaches.",
+      "unassigned": "Assignment ended",
+      "unassignFailed": "Couldn't end the assignment"
     }
   },
   "parent": {

@@ -94,7 +94,7 @@ Seventeen pull requests, #18 through #35, merged into `main`.
 
 ## 5. Known gaps, recorded rather than hidden
 
-- The admin checklist has one item rather than two: creating an academy and assigning coaches have no interface yet.
+- The admin checklist has one item (create the academy). Inviting members and assigning coaches have screens, but have not been tried against a real database or seen in a browser. The admin dashboard's figures and tables are still sample data.
 - Parents are read-only. "Confirm attendance" is not built: the register is the coach's. A linked parent reads the child's trainings through `/api/parent` (2026-12-23).
 - A parent of a child below the age of consent is recognised by the guardian email on the child's account. Nothing writes a `Guardianship` row, so such a parent still cannot see the child's photo.
 - The tournament fit engine cannot use distance, because no profile field stores a home location.

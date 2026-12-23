@@ -101,6 +101,7 @@ const DELEGATES = [
   "pushSubscription",
   "coachAssignment",
   "guardianship",
+  "academy",
   "academyMembership",
   "aiGeneration",
   "aiUsageCounter",

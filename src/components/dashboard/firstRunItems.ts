@@ -132,24 +132,19 @@ export function observerItems(t: Translate, f: ObserverFacts): GetStartedItem[] 
 }
 
 export interface AdminFacts {
-  profileComplete: boolean;
+  /** The account runs an academy. */
+  hasAcademy: boolean;
 }
 
-/**
- * One item, on purpose. "Create an academy" and "assign coaches" have no UI
- * and no client-readable data yet (the admin's /connections is scoped to their
- * own rows), and a checklist step that can never be completed — or that links
- * nowhere — is worse than no step.
- */
 export function adminItems(t: Translate, f: AdminFacts): GetStartedItem[] {
   return [
     {
       id: "set-up-academy",
       label: t("firstRun.admin.setUpAcademy.label"),
       description: t("firstRun.admin.setUpAcademy.description"),
-      to: "/profile",
+      to: "/academy",
       actionLabel: t("firstRun.admin.setUpAcademy.action"),
-      done: f.profileComplete,
+      done: f.hasAcademy,
     },
   ];
 }

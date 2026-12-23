@@ -31,6 +31,7 @@ import { trainingPlansRouter } from "./trainingPlans/routes";
 import { sessionsRouter } from "./sessions/routes";
 import { matchesRouter } from "./matches/routes";
 import { matchIssuesRouter } from "./matches/issues.routes";
+import { academiesRouter } from "./academies/routes";
 import { opponentsRouter } from "./opponents/routes";
 import { aiRouter } from "./ai/routes";
 import { conditionsRouter } from "./conditions/routes";
@@ -131,6 +132,7 @@ app.use("/api/matches", matchesRouter);
 // every route carries its own requireAuth.
 app.use("/api", matchIssuesRouter);
 app.use("/api/opponents", opponentsRouter);
+app.use("/api/academies", academiesRouter);
 // Profile photos. Mounted at "/api" because they span /me/photo and
 // /players/:id/photo, and BEFORE profileRouter so /api/me/photo reaches its own
 // handler rather than falling through /api/me. Every route carries its own

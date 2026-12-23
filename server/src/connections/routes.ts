@@ -74,13 +74,28 @@ async function assertCoachCapacity(
     },
   });
 
-  if (active >= MAX_COACHES_PER_PLAYER) {
+  // Coaches an academy assigned without a direct connection count too.
+  const assignedOnly =
+    (await prisma.coachAssignment.count({
+      where: {
+        playerId: player.id,
+        status: "active",
+        coachId: { not: coach.id },
+        coach: {
+          sentConnections: { none: { toUserId: player.id, status: "active" } },
+          receivedConnections: { none: { fromUserId: player.id, status: "active" } },
+        },
+      },
+    })) ?? 0;
+  const total = active + assignedOnly;
+
+  if (total >= MAX_COACHES_PER_PLAYER) {
     // Named from the reader's side: a player is told about their own limit, a
     // coach is told about the player they tried to add.
     throw new HttpError(
       409,
       `A player can work with at most ${MAX_COACHES_PER_PLAYER} coaches, and ` +
-        `${fullName(player)} already has ${active}. ` +
+        `${fullName(player)} already has ${total}. ` +
         `One of those connections has to end before another can start.`,
     );
   }
@@ -252,6 +267,19 @@ connectionsRouter.delete(
     await prisma.connectionRequest.update({
       where: { id: req.params.id },
       data: { status: "revoked" },
+    });
+    // Ending a connection ends any coach assignment between the same two, so
+    // "remove this coach" cannot leave their access behind.
+    const { fromUserId, toUserId } = existing;
+    await prisma.coachAssignment.updateMany({
+      where: {
+        status: "active",
+        OR: [
+          { coachId: fromUserId, playerId: toUserId },
+          { coachId: toUserId, playerId: fromUserId },
+        ],
+      },
+      data: { status: "ended" },
     });
     return ok(res, null, "Relationship revoked");
   }),
