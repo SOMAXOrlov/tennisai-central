@@ -22,6 +22,14 @@ export function useAcademy(academyId: string | undefined) {
   });
 }
 
+export function useAcademyLoad(academyId: string | undefined) {
+  return useQuery({
+    queryKey: [...academiesKey, "load", academyId],
+    queryFn: async () => (await academiesApi.load(academyId!)).data,
+    enabled: Boolean(academyId),
+  });
+}
+
 /**
  * One wrapper for every academy write: refresh the academy queries and the
  * coach's player list, and say what happened in the reader's language.

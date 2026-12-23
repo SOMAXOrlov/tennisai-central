@@ -1,7 +1,7 @@
 // Academies (server/src/academies). Live only when an API base is configured;
 // offline, reads are honestly empty and writes refuse.
 import type { ApiResponse, ConnectedPlayer } from "@/types";
-import type { AcademyDetail, MyAcademies } from "@/types/academies";
+import type { AcademyDetail, AcademyLoad, MyAcademies } from "@/types/academies";
 import { apiClient } from "@/api/client";
 
 const LIVE_API = Boolean(import.meta.env.VITE_API_BASE_URL);
@@ -21,6 +21,10 @@ export const academiesApi = {
   async get(academyId: string): Promise<ApiResponse<AcademyDetail>> {
     if (!LIVE_API) throw new Error("Academies need the live API.");
     return apiClient.get(at(academyId));
+  },
+  async load(academyId: string): Promise<ApiResponse<AcademyLoad>> {
+    if (!LIVE_API) throw new Error("Academies need the live API.");
+    return apiClient.get(`${at(academyId)}/load`);
   },
   async assignedPlayers(): Promise<ApiResponse<ConnectedPlayer[]>> {
     if (!LIVE_API) return { data: [] };

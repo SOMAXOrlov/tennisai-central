@@ -982,7 +982,7 @@
           }
         },
         "note": "Ni el registro ni la incorporación preguntan nada sobre salud o cuestiones médicas, y la aplicación no tiene ningún campo para ello. En la base de datos existen dos columnas para restricciones por lesión y limitaciones físicas, que leen el constructor de sesiones y el de cordajes, pero nada en la aplicación escribe en ellas. Los campos de texto libre —el objetivo de una sesión, la revisión de un entrenador, una nota sobre un partido— se guardan tal como se escriben, de modo que también se conserva lo que una persona decida escribir en ellos.",
-        "dormant": "Varias tablas de la base de datos están reservadas y vacías. Nada en la aplicación escribe en las notas privadas del entrenador, los informes de scouting, los planes de partido, los informes posteriores al partido, las plantillas de sesión, las preferencias del entrenador, las valoraciones de ejercicios ni el tipo de plan, de modo que hoy el producto no conserva nada de eso. Se mencionan aquí porque están en el esquema, una copia de seguridad las arrastraría y una de ellas —la nota privada de un entrenador sobre un jugador— es una cuestión abierta al pie de esta página. Por otra parte, la tabla de tutela la leen las comprobaciones de autorización, pero solo la rellenan los datos de demostración sintéticos. Las pertenencias a una academia se crean cuando un administrador crea una academia o invita a alguien con quien tiene conexión y esa persona acepta; las asignaciones de entrenador se crean cuando el administrador asigna después un entrenador miembro a un jugador miembro. Un entrenador asignado tiene el mismo acceso a la ficha de ese jugador que un entrenador conectado. Salir de la academia finaliza las asignaciones hechas a través de ella, y revocar una conexión finaliza la asignación entre esas dos personas."
+        "dormant": "Varias tablas de la base de datos están reservadas y vacías. Nada en la aplicación escribe en las notas privadas del entrenador, los informes de scouting, los planes de partido, los informes posteriores al partido, las plantillas de sesión, las preferencias del entrenador, las valoraciones de ejercicios ni el tipo de plan, de modo que hoy el producto no conserva nada de eso. Se mencionan aquí porque están en el esquema, una copia de seguridad las arrastraría y una de ellas —la nota privada de un entrenador sobre un jugador— es una cuestión abierta al pie de esta página. Por otra parte, la tabla de tutela la leen las comprobaciones de autorización, pero solo la rellenan los datos de demostración sintéticos. Las pertenencias a una academia se crean cuando un administrador crea una academia o invita a alguien con quien tiene conexión y esa persona acepta; las asignaciones de entrenador se crean cuando el administrador asigna después un entrenador miembro a un jugador miembro. Un entrenador asignado tiene el mismo acceso a la ficha de ese jugador que un entrenador conectado. Salir de la academia finaliza las asignaciones hechas a través de ella, y revocar una conexión finaliza la asignación entre esas dos personas. El administrador de una academia ve además, por cada entrenador de la academia, el número de jugadores asignados y el número y las horas totales de sesiones con jugadores de la academia; no ve títulos, notas, lugares ni resultados."
       },
       "purpose": {
         "heading": "Para qué lo recogemos",
@@ -1371,74 +1371,7 @@
     "admin": {
       "header": {
         "title": "Panel de administración",
-        "subtitle": "Resumen de la plataforma y herramientas de gestión."
-      },
-      "previewBanner": {
-        "strong": "Vista previa — datos de ejemplo.",
-        "text": "Las cifras de usuarios, torneos y alertas que aparecen abajo son marcadores ilustrativos, no datos reales de la plataforma."
-      },
-      "userCounts": {
-        "total": "Usuarios totales",
-        "totalTrend": "+{count} esta semana",
-        "players": "Jugadores",
-        "coaches": "Entrenadores",
-        "observers": "Familiares",
-        "admins": "Administradores"
-      },
-      "relationships": {
-        "title": "Relaciones",
-        "description": "Todas las conexiones entre roles de la plataforma",
-        "active": "Activas",
-        "pending": "Pendientes",
-        "rejected": "Rechazadas",
-        "revoked": "Revocadas"
-      },
-      "systemAlerts": {
-        "title": "Alertas del sistema",
-        "unresolved": "{count} sin resolver",
-        "resolved": "Resuelta",
-        "resolve": "Resolver"
-      },
-      "recentRegistrations": {
-        "title": "Registros recientes",
-        "description": "Usuarios más nuevos en la plataforma",
-        "searchPlaceholder": "Buscar usuarios…",
-        "columnUser": "Usuario",
-        "columnRole": "Rol",
-        "columnStatus": "Estado",
-        "columnRegistered": "Registrado",
-        "columnActions": "Acciones",
-        "noResults": "No se encontraron usuarios que coincidan con “{query}”"
-      },
-      "tournamentManagement": {
-        "title": "Gestión de torneos",
-        "description": "{count, plural, one {# torneo} other {# torneos}}",
-        "columnTournament": "Torneo",
-        "columnLocation": "Ubicación",
-        "columnDate": "Fecha",
-        "columnParticipants": "Participantes",
-        "columnStatus": "Estado",
-        "columnActions": "Acciones"
-      },
-      "sampleAlerts": {
-        "latencyTitle": "Latencia alta en la API",
-        "latencyMessage": "El tiempo medio de respuesta superó los 2 s en la última hora.",
-        "emailTitle": "Fallos en el envío de correos",
-        "emailMessage": "12 correos de verificación rebotaron en las últimas 24 horas.",
-        "maintenanceTitle": "Mantenimiento programado",
-        "maintenanceMessage": "Mantenimiento de la base de datos previsto para el 12 de marzo, 02:00–04:00 UTC.",
-        "signupsTitle": "Pico de registros inusual",
-        "signupsMessage": "Un 50 % más de registros desde un mismo rango de IP."
-      },
-      "userStatus": {
-        "active": "Activo",
-        "pending": "Pendiente",
-        "suspended": "Suspendido"
-      },
-      "tournamentStatus": {
-        "upcoming": "Próximo",
-        "completed": "Finalizado",
-        "cancelled": "Cancelado"
+        "subtitle": "Su academia de un vistazo."
       }
     }
   },
@@ -3842,7 +3775,7 @@
       "label": "Secciones de la academia",
       "overview": "Resumen",
       "members": "Miembros",
-      "assignments": "Asignaciones"
+      "structure": "Estructura"
     },
     "role": {
       "admin": "Administrador de la academia",
@@ -3860,8 +3793,8 @@
       "title": "Invitación a {name}",
       "from": "Dirigida por {names}",
       "consent": {
-        "player": "Si aceptas, quienes dirigen esta academia pueden asignarte sus entrenadores. Un entrenador asignado puede ver tus entrenamientos, partidos, material y gastos, y añadir cosas a tu agenda. Puedes salir cuando quieras.",
-        "coach": "Si aceptas, quienes dirigen esta academia verán que perteneces a ella y podrán asignarte jugadores. Puedes salir cuando quieras."
+        "player": "Si aceptas, quienes dirigen esta academia pueden asignarte sus entrenadores. Un entrenador asignado puede ver tus entrenamientos, partidos, material y gastos, y añadir cosas a tu agenda. Quienes la dirigen ven además cuántas sesiones y horas tiene cada uno de sus entrenadores con los jugadores de la academia, no lo que ocurre en ellas. Puedes salir cuando quieras.",
+        "coach": "Si aceptas, quienes dirigen esta academia verán que perteneces a ella y podrán asignarte jugadores. También verán cuántas sesiones y horas entrenas con los jugadores de la academia, no lo que ocurre en ellas, y nada de tu trabajo fuera de ella. Puedes salir cuando quieras."
       },
       "accept": "Aceptar",
       "decline": "Rechazar"
@@ -3910,19 +3843,6 @@
       "withdrawTitle": "¿Retirar la invitación a {name}?",
       "withdrawBody": "Ya no podrá aceptarla."
     },
-    "assignments": {
-      "title": "Asignaciones de entrenadores",
-      "help": "Un entrenador asignado puede ver la ficha de ese jugador. Un jugador puede tener como máximo tres entrenadores, contando las conexiones directas.",
-      "noCoach": "Sin entrenador asignado.",
-      "choose": "Elija un entrenador",
-      "chooseFor": "Elija un entrenador para {player}",
-      "assign": "Asignar",
-      "end": "Finalizar",
-      "endTitle": "¿Finalizar la asignación de {coach} con {player}?",
-      "endBody": "Se corta el acceso dado por esta asignación. Si tienen una conexión directa, no cambia.",
-      "emptyTitle": "Todavía no hay nada que asignar",
-      "emptyDescription": "Para asignar hace falta al menos un entrenador y un jugador que hayan aceptado la invitación."
-    },
     "toast": {
       "created": "Academia creada",
       "createFailed": "No se ha podido crear la academia",
@@ -3941,7 +3861,56 @@
       "assigned": "Entrenador asignado",
       "assignFailed": "No se ha podido asignar. Puede que el jugador ya tenga tres entrenadores.",
       "unassigned": "Asignación finalizada",
-      "unassignFailed": "No se ha podido finalizar la asignación"
+      "unassignFailed": "No se ha podido finalizar la asignación",
+      "moved": "Jugador cambiado de entrenador",
+      "moveFailed": "No se pudo completar el cambio. Revisa los entrenadores del jugador: puede tener como máximo tres."
+    },
+    "structure": {
+      "title": "Estructura de la academia",
+      "help": "Un entrenador asignado puede ver la ficha de ese jugador. Un jugador puede tener como máximo tres entrenadores, contando las conexiones directas.",
+      "unassignedTitle": "Sin entrenador de la academia ({count})",
+      "allAssigned": "Todos los jugadores tienen un entrenador de la academia.",
+      "noPlayerMembers": "Todavía no se ha unido ningún jugador.",
+      "noCoaches": "Todavía no se ha unido ningún entrenador.",
+      "noPlayers": "Sin jugadores asignados.",
+      "choose": "Elige un entrenador",
+      "chooseFor": "Elige un entrenador para {player}",
+      "assign": "Asignar",
+      "addPlayer": "Añadir un jugador",
+      "addPlayerFor": "Añadir un jugador a {coach}",
+      "move": "Cambiar",
+      "movePlaceholder": "Pasar a otro entrenador",
+      "moveFor": "Pasar a {player} a otro entrenador",
+      "moveTitle": "¿Pasar a {player} con {coach}?",
+      "moveBody": "{coach} podrá ver la ficha de {player}. La asignación de {previous} termina. Si existe una conexión directa, no cambia.",
+      "end": "Finalizar",
+      "endTitle": "¿Finalizar la asignación de {coach} a {player}?",
+      "endBody": "El acceso que daba esta asignación termina. Si existe una conexión directa entre ellos, no cambia.",
+      "emptyTitle": "Todavía no hay entrenadores ni jugadores",
+      "emptyDescription": "Los entrenadores y jugadores aparecen aquí cuando aceptan su invitación."
+    },
+    "load": {
+      "title": "Carga de los entrenadores",
+      "players": "Jugadores asignados",
+      "last7": "Últimos 7 días",
+      "last28": "Últimos 28 días",
+      "next7": "Próximos 7 días",
+      "value": "{sessions, plural, one {# sesión} other {# sesiones}} · {hours} h",
+      "average": "Media de la academia: {value}",
+      "spreadPlayers": "Jugadores asignados por entrenador: de {min} a {max}, media {average}.",
+      "spreadPast": "Horas por entrenador, últimos 28 días: de {min} a {max}, media {average}.",
+      "spreadNext": "Horas programadas por entrenador, próximos 7 días: de {min} a {max}, media {average}.",
+      "method": "Cuenta los entrenamientos y las entradas de entrenamiento del calendario que incluyen a un jugador de esta academia y no están cancelados. No incluye el trabajo con personas ajenas a la academia. La misma franja cuenta una vez y las horas solapadas cuentan una vez.",
+      "loading": "Cargando la carga de trabajo…",
+      "error": "No se pudo cargar la carga de los entrenadores."
+    },
+    "dashboard": {
+      "coaches": "Entrenadores",
+      "players": "Jugadores",
+      "unassigned": "Sin entrenador de la academia",
+      "pending": "Invitaciones pendientes",
+      "openStructure": "Abrir la estructura",
+      "noAcademy": "Crea tu academia para ver aquí sus entrenadores, jugadores y carga."
     }
   },
   "parent": {

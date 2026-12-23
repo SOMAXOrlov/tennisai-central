@@ -982,7 +982,7 @@
           }
         },
         "note": "Sign-up and onboarding ask no health or medical question, and the app has no field for one. Two columns for injury restrictions and physical limitations do exist in the database and are read by the session and string builders, but nothing in the app writes to them. Free-text boxes — a session goal, a coach's review, a note on a match — are stored exactly as typed, so whatever a person chooses to write in one is held too.",
-        "dormant": "Several tables in the database are reserved and empty. Nothing in the app writes to private coach notes, scouting reports, game plans, post-match reports, session templates, coach preferences, drill reviews or the plan tier, so the product holds none of that today. They are named here because they are in the schema, a backup would carry them, and one of them — a coach's private note about a player — is an open question at the foot of this page. Separately, the guardianship table is read by the authorisation checks but is filled only by the synthetic demo data. Academy memberships are created when an academy admin creates an academy or invites someone they are connected with and that person accepts; coach assignments are created when the admin then gives a member coach a member player. An assigned coach has the same access to that player's record as a connected coach. Leaving the academy ends the assignments made through it, and revoking a connection ends an assignment between the same two people."
+        "dormant": "Several tables in the database are reserved and empty. Nothing in the app writes to private coach notes, scouting reports, game plans, post-match reports, session templates, coach preferences, drill reviews or the plan tier, so the product holds none of that today. They are named here because they are in the schema, a backup would carry them, and one of them — a coach's private note about a player — is an open question at the foot of this page. Separately, the guardianship table is read by the authorisation checks but is filled only by the synthetic demo data. Academy memberships are created when an academy admin creates an academy or invites someone they are connected with and that person accepts; coach assignments are created when the admin then gives a member coach a member player. An assigned coach has the same access to that player's record as a connected coach. Leaving the academy ends the assignments made through it, and revoking a connection ends an assignment between the same two people. An academy admin also sees, for each of the academy's coaches, the number of players assigned and the number and total hours of sessions with the academy's players; not titles, notes, places or results."
       },
       "purpose": {
         "heading": "Why we collect it",
@@ -1371,74 +1371,7 @@
     "admin": {
       "header": {
         "title": "Admin Dashboard",
-        "subtitle": "Platform overview and management tools."
-      },
-      "previewBanner": {
-        "strong": "Preview — sample data.",
-        "text": "The user, tournament and alert figures below are illustrative placeholders, not live platform data."
-      },
-      "userCounts": {
-        "total": "Total Users",
-        "totalTrend": "+{count} this week",
-        "players": "Players",
-        "coaches": "Coaches",
-        "observers": "Observers",
-        "admins": "Admins"
-      },
-      "relationships": {
-        "title": "Relationships",
-        "description": "All role connections across the platform",
-        "active": "Active",
-        "pending": "Pending",
-        "rejected": "Rejected",
-        "revoked": "Revoked"
-      },
-      "systemAlerts": {
-        "title": "System Alerts",
-        "unresolved": "{count} unresolved",
-        "resolved": "Resolved",
-        "resolve": "Resolve"
-      },
-      "recentRegistrations": {
-        "title": "Recent Registrations",
-        "description": "Newest users on the platform",
-        "searchPlaceholder": "Search users...",
-        "columnUser": "User",
-        "columnRole": "Role",
-        "columnStatus": "Status",
-        "columnRegistered": "Registered",
-        "columnActions": "Actions",
-        "noResults": "No users found matching \"{query}\""
-      },
-      "tournamentManagement": {
-        "title": "Tournament Management",
-        "description": "{count, plural, one {# tournament} other {# tournaments}}",
-        "columnTournament": "Tournament",
-        "columnLocation": "Location",
-        "columnDate": "Date",
-        "columnParticipants": "Participants",
-        "columnStatus": "Status",
-        "columnActions": "Actions"
-      },
-      "sampleAlerts": {
-        "latencyTitle": "High API Latency",
-        "latencyMessage": "Average response time exceeded 2s in the last hour.",
-        "emailTitle": "Failed Email Delivery",
-        "emailMessage": "12 verification emails bounced in the last 24 hours.",
-        "maintenanceTitle": "Scheduled Maintenance",
-        "maintenanceMessage": "Database maintenance planned for March 12, 02:00–04:00 UTC.",
-        "signupsTitle": "Unusual Signup Spike",
-        "signupsMessage": "50% increase in registrations detected from a single IP range."
-      },
-      "userStatus": {
-        "active": "Active",
-        "pending": "Pending",
-        "suspended": "Suspended"
-      },
-      "tournamentStatus": {
-        "upcoming": "Upcoming",
-        "completed": "Completed",
-        "cancelled": "Cancelled"
+        "subtitle": "Your academy at a glance."
       }
     }
   },
@@ -3842,7 +3775,7 @@
       "label": "Academy sections",
       "overview": "Overview",
       "members": "Members",
-      "assignments": "Assignments"
+      "structure": "Structure"
     },
     "role": {
       "admin": "Academy admin",
@@ -3860,8 +3793,8 @@
       "title": "Invitation to {name}",
       "from": "Run by {names}",
       "consent": {
-        "player": "If you accept, the people who run this academy can assign its coaches to you. An assigned coach can see your trainings, matches, equipment and spending, and can add to your schedule. You can leave at any time.",
-        "coach": "If you accept, the people who run this academy can see that you belong to it and assign players to you. You can leave at any time."
+        "player": "If you accept, the people who run this academy can assign its coaches to you. An assigned coach can see your trainings, matches, equipment and spending, and can add to your schedule. The people who run it also see how many sessions and hours each of its coaches has with the academy's players, not what happens in them. You can leave at any time.",
+        "coach": "If you accept, the people who run this academy can see that you belong to it and assign players to you. They also see how many sessions and hours you coach with the academy's players, not what happens in them, and nothing about your work outside it. You can leave at any time."
       },
       "accept": "Accept",
       "decline": "Decline"
@@ -3910,19 +3843,6 @@
       "withdrawTitle": "Withdraw the invitation to {name}?",
       "withdrawBody": "They will no longer be able to accept it."
     },
-    "assignments": {
-      "title": "Coach assignments",
-      "help": "An assigned coach can see that player's record. A player can have at most three coaches, counting direct connections.",
-      "noCoach": "No coach assigned.",
-      "choose": "Choose a coach",
-      "chooseFor": "Choose a coach for {player}",
-      "assign": "Assign",
-      "end": "End",
-      "endTitle": "End {coach}'s assignment to {player}?",
-      "endBody": "Access through this assignment stops. A direct connection between them, if there is one, is not affected.",
-      "emptyTitle": "Nothing to assign yet",
-      "emptyDescription": "Assignments need at least one coach and one player who have accepted their invitation."
-    },
     "toast": {
       "created": "Academy created",
       "createFailed": "Couldn't create the academy",
@@ -3941,7 +3861,56 @@
       "assigned": "Coach assigned",
       "assignFailed": "Couldn't assign. The player may already have three coaches.",
       "unassigned": "Assignment ended",
-      "unassignFailed": "Couldn't end the assignment"
+      "unassignFailed": "Couldn't end the assignment",
+      "moved": "Player moved",
+      "moveFailed": "Couldn't complete the move. Check the player's coaches: a player can have at most three."
+    },
+    "structure": {
+      "title": "Academy structure",
+      "help": "An assigned coach can see that player's record. A player can have at most three coaches, counting direct connections.",
+      "unassignedTitle": "No academy coach ({count})",
+      "allAssigned": "Every player has an academy coach.",
+      "noPlayerMembers": "No player has joined yet.",
+      "noCoaches": "No coach has joined yet.",
+      "noPlayers": "No players assigned.",
+      "choose": "Choose a coach",
+      "chooseFor": "Choose a coach for {player}",
+      "assign": "Assign",
+      "addPlayer": "Add a player",
+      "addPlayerFor": "Add a player to {coach}",
+      "move": "Move",
+      "movePlaceholder": "Move to another coach",
+      "moveFor": "Move {player} to another coach",
+      "moveTitle": "Move {player} to {coach}?",
+      "moveBody": "{coach} will be able to see {player}'s record. {previous}'s assignment ends. A direct connection, if there is one, is not affected.",
+      "end": "End",
+      "endTitle": "End {coach}'s assignment to {player}?",
+      "endBody": "Access through this assignment stops. A direct connection between them, if there is one, is not affected.",
+      "emptyTitle": "No coaches or players yet",
+      "emptyDescription": "Coaches and players appear here once they accept their invitation."
+    },
+    "load": {
+      "title": "Coach load",
+      "players": "Assigned players",
+      "last7": "Last 7 days",
+      "last28": "Last 28 days",
+      "next7": "Next 7 days",
+      "value": "{sessions, plural, one {# session} other {# sessions}} · {hours} h",
+      "average": "Academy average: {value}",
+      "spreadPlayers": "Assigned players per coach: {min} to {max}, average {average}.",
+      "spreadPast": "Hours per coach, last 28 days: {min} to {max}, average {average}.",
+      "spreadNext": "Hours scheduled per coach, next 7 days: {min} to {max}, average {average}.",
+      "method": "Counts trainings and training calendar entries that include a player of this academy and are not cancelled. Work with people outside the academy is not included. The same time slot counts once, and overlapping hours count once.",
+      "loading": "Loading load figures…",
+      "error": "Couldn't load the coach load."
+    },
+    "dashboard": {
+      "coaches": "Coaches",
+      "players": "Players",
+      "unassigned": "Without an academy coach",
+      "pending": "Pending invitations",
+      "openStructure": "Open structure",
+      "noAcademy": "Create your academy to see its coaches, players and load here."
     }
   },
   "parent": {

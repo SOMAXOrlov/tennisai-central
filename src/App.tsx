@@ -63,7 +63,7 @@ const ChildPage = lazy(() => import("./pages/ChildPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const AcademyPage = lazy(() => import("./pages/academy/AcademyPage"));
 const AcademyMembersPage = lazy(() => import("./pages/academy/MembersPage"));
-const AcademyAssignmentsPage = lazy(() => import("./pages/academy/AssignmentsPage"));
+const AcademyStructurePage = lazy(() => import("./pages/academy/StructurePage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const PlayersPage = lazy(() => import("./pages/PlayersPage"));
 const PlayerFilePage = lazy(() => import("./pages/PlayerFilePage"));
@@ -197,12 +197,13 @@ const App = () => (
                     belong to one (or, for the two admin screens, never run one). */}
                 <Route path="/academy" element={<RouteGuard allowedRoles={["player", "coach", "admin"]} showDenied><Page><AcademyPage /></Page></RouteGuard>} />
                 <Route path="/academy/members" element={<RouteGuard allowedRoles={["coach", "admin"]} showDenied><Page><AcademyMembersPage /></Page></RouteGuard>} />
-                <Route path="/academy/assignments" element={<RouteGuard allowedRoles={["coach", "admin"]} showDenied><Page><AcademyAssignmentsPage /></Page></RouteGuard>} />
+                <Route path="/academy/structure" element={<RouteGuard allowedRoles={["coach", "admin"]} showDenied><Page><AcademyStructurePage /></Page></RouteGuard>} />
+                <Route path="/academy/assignments" element={<Navigate to="/academy/structure" replace />} />
 
                 {/* Admin — the old addresses lead to the academy screens. */}
                 <Route path="/admin" element={<Navigate to="/academy" replace />} />
                 <Route path="/admin/users" element={<Navigate to="/academy/members" replace />} />
-                <Route path="/admin/relationships" element={<Navigate to="/academy/assignments" replace />} />
+                <Route path="/admin/relationships" element={<Navigate to="/academy/structure" replace />} />
                 <Route path="/admin/alerts" element={<RouteGuard allowedRoles={["admin"]} showDenied><Page><AdminPage /></Page></RouteGuard>} />
               </Route>
 
