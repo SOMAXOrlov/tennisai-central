@@ -39,6 +39,8 @@ import { startTournamentSchedule } from "./tournaments/schedule";
 import { errorHandler } from "./http";
 import { healthRouter } from "./health";
 import { verifyMailTransport } from "./email/mailer";
+import { parentRouter } from "./parent/routes";
+import { parentReadOnly } from "./parent/readOnly";
 
 const app = express();
 
@@ -95,6 +97,8 @@ app.use("/api/health", healthRouter);
 
 // Coarse per-client throttle across every API router (mounted before them).
 app.use("/api", apiLimiter);
+// Parent accounts may not write to a player's records. Before every router.
+app.use("/api", parentReadOnly);
 
 // Machine-to-machine calendar ingest. Its own router because it authenticates
 // with a shared token, NOT a user session (see tournaments/feedRoutes.ts) — and
@@ -105,6 +109,7 @@ app.use("/api", apiLimiter);
 app.use("/api/feed", feedRouter);
 
 app.use("/api/auth", authLimiter, authRouter);
+app.use("/api/parent", parentRouter);
 app.use("/api/trainings", trainingsRouter);
 app.use("/api/tournaments", tournamentsRouter);
 app.use("/api/player-tournaments", playerTournamentsRouter);

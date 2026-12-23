@@ -73,11 +73,6 @@
         "description": "Envíe una solicitud con el ID público de su hijo o hija, o apruebe la que le haya enviado.",
         "action": "Conexiones"
       },
-      "reviewConsent": {
-        "label": "Revise el consentimiento",
-        "description": "Lea cómo se tratan los datos de su hijo o hija y a qué ha dado su consentimiento.",
-        "action": "Política de privacidad"
-      },
       "seeWeek": {
         "label": "Vea la semana",
         "description": "Las sesiones y torneos de su hijo o hija aparecen en el calendario cuando su entrenador los programa.",
@@ -828,6 +823,10 @@
       "coach": {
         "title": "Entrenador",
         "desc": "Construye una sesión a partir de un foco, revísala después con lo trabajado y lo siguiente, y filtra el calendario por un jugador o un equipo."
+      },
+      "parent": {
+        "title": "Padre o madre",
+        "desc": "Siga la semana, los entrenamientos, los resultados y los torneos de su hijo o hija, en modo de solo lectura, una vez vinculadas las dos cuentas."
       }
     },
     "access": {
@@ -1352,8 +1351,7 @@
         "title": "Jugadores conectados",
         "description": "{count, plural, one {# jugador que sigue} other {# jugadores que sigue}}",
         "empty": "Aún no hay jugadores conectados. Envíe una solicitud para empezar a seguir a un jugador.",
-        "sendRequest": "Enviar solicitud",
-        "connectedSince": "Conectado desde {date}"
+        "sendRequest": "Enviar solicitud"
       },
       "schedule": {
         "title": "Agenda del jugador",
@@ -3484,8 +3482,8 @@
           "description": "Gestiona jugadores, equipos y entrenamientos"
         },
         "observer": {
-          "label": "Familiar",
-          "description": "Sigue el progreso de un jugador (solo lectura)"
+          "label": "Padre o madre",
+          "description": "Siga a su hijo o hija (solo lectura)"
         }
       },
       "guardian": {
@@ -3835,6 +3833,61 @@
       "addFailed": "No se ha podido registrar el encordado",
       "updateFailed": "No se ha podido actualizar el encordado",
       "removeFailed": "No se ha podido eliminar el encordado"
+    }
+  },
+  "parent": {
+    "nav": "Mi hijo o hija",
+    "picker": "Elija a su hijo o hija",
+    "open": "Ver su semana, entrenamientos y resultados",
+    "loadError": "No se han podido cargar los datos de su hijo o hija.",
+    "showMore": "Ver más",
+    "none": {
+      "title": "Todavía no hay ningún hijo o hija vinculado",
+      "description": "Envíe una solicitud con el ID de jugador de su hijo o hija, o apruebe la que le haya enviado. Su semana aparecerá aquí cuando el vínculo esté activo. Si aún no tiene edad para dar su propio consentimiento, regístrese con el mismo correo con el que aprobó su cuenta.",
+      "action": "Conexiones"
+    },
+    "notReadable": "Conectado, pero no disponible para usted: {names}. A un menor que aún no puede dar su propio consentimiento solo puede seguirlo el padre, madre o tutor que aprobó su cuenta, con ese mismo correo.",
+    "approveNotice": "Si apruebas, esta persona podrá ver tu calendario, entrenamientos, partidos y torneos. Aprueba solo a tu padre, madre o tutor. Puedes terminar el vínculo en Conexiones.",
+    "signup": {
+      "hint": "Las cuentas de padre o madre son para mayores de {age} años.",
+      "tooYoung": "Debe tener {age} años o más para crear una cuenta de padre o madre."
+    },
+    "week": {
+      "title": "Próximos 7 días",
+      "empty": "No hay nada programado en los próximos 7 días.",
+      "error": "No se ha podido cargar la semana."
+    },
+    "trainings": {
+      "title": "Entrenamientos",
+      "upcoming": "Próximos",
+      "past": "Anteriores",
+      "noUpcoming": "No hay entrenamientos próximos.",
+      "noPast": "Todavía no hay entrenamientos anteriores.",
+      "error": "No se han podido cargar los entrenamientos.",
+      "group": "Sesión en grupo",
+      "cancelled": "Cancelado",
+      "attendance": {
+        "present": "Asistió",
+        "absent": "No asistió",
+        "late": "Llegó tarde",
+        "excused": "Ausencia justificada"
+      }
+    },
+    "matches": {
+      "title": "Partidos y resultados",
+      "empty": "Todavía no hay partidos registrados.",
+      "error": "No se han podido cargar los partidos.",
+      "versus": "contra {name}",
+      "noOpponent": "Rival no registrado",
+      "result": {
+        "win": "Victoria",
+        "loss": "Derrota"
+      }
+    },
+    "tournaments": {
+      "title": "Torneos",
+      "empty": "Todavía no está inscrito en ningún torneo.",
+      "error": "No se han podido cargar los torneos."
     }
   },
   "stringVenue": {

@@ -73,11 +73,6 @@
         "description": "Send a request with your child's public ID, or approve the one they sent you.",
         "action": "Connections"
       },
-      "reviewConsent": {
-        "label": "Review consent",
-        "description": "Read how your child's data is handled and what you have consented to.",
-        "action": "Privacy policy"
-      },
       "seeWeek": {
         "label": "See the week",
         "description": "Your child's sessions and tournaments appear on the calendar once their coach has scheduled them.",
@@ -828,6 +823,10 @@
       "coach": {
         "title": "Coach",
         "desc": "Build a session from a focus, review it afterwards with what was worked on and what comes next, and filter the calendar down to one player or one team."
+      },
+      "parent": {
+        "title": "Parent",
+        "desc": "Follow your child's week, trainings, match results and tournaments, read-only, once the two accounts are linked."
       }
     },
     "access": {
@@ -1352,8 +1351,7 @@
         "title": "Connected Players",
         "description": "{count, plural, one {# player you follow} other {# players you follow}}",
         "empty": "No connected players yet. Send a request to start following a player.",
-        "sendRequest": "Send Request",
-        "connectedSince": "Connected since {date}"
+        "sendRequest": "Send Request"
       },
       "schedule": {
         "title": "Player Schedule",
@@ -3484,8 +3482,8 @@
           "description": "Manage players, teams, and training"
         },
         "observer": {
-          "label": "Observer",
-          "description": "Follow a player's progress (read-only)"
+          "label": "Parent",
+          "description": "Follow your child (read-only)"
         }
       },
       "guardian": {
@@ -3835,6 +3833,61 @@
       "addFailed": "Couldn't record the stringing",
       "updateFailed": "Couldn't update the stringing",
       "removeFailed": "Couldn't remove the stringing"
+    }
+  },
+  "parent": {
+    "nav": "My child",
+    "picker": "Choose a child",
+    "open": "See their week, trainings and results",
+    "loadError": "Couldn't load your child's details.",
+    "showMore": "Show more",
+    "none": {
+      "title": "No child linked yet",
+      "description": "Send a request with your child's player ID, or approve the one they sent you. Their week appears here once the link is active. If your child is too young to consent on their own, sign up with the same email address you used to approve their account.",
+      "action": "Connections"
+    },
+    "notReadable": "Connected, but not available to you: {names}. A child too young to consent on their own can only be followed by the parent or guardian who approved their account, using that email address.",
+    "approveNotice": "If you approve, this parent can see your calendar, trainings, matches and tournaments. Only approve your own parent or guardian. You can end the link on Connections.",
+    "signup": {
+      "hint": "Parent accounts are for adults aged {age} or over.",
+      "tooYoung": "You must be {age} or over to create a parent account."
+    },
+    "week": {
+      "title": "Next 7 days",
+      "empty": "Nothing scheduled in the next 7 days.",
+      "error": "Couldn't load the week."
+    },
+    "trainings": {
+      "title": "Trainings",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "noUpcoming": "No upcoming trainings.",
+      "noPast": "No past trainings yet.",
+      "error": "Couldn't load the trainings.",
+      "group": "Group session",
+      "cancelled": "Cancelled",
+      "attendance": {
+        "present": "Present",
+        "absent": "Absent",
+        "late": "Late",
+        "excused": "Excused"
+      }
+    },
+    "matches": {
+      "title": "Matches and results",
+      "empty": "No matches logged yet.",
+      "error": "Couldn't load the matches.",
+      "versus": "vs {name}",
+      "noOpponent": "Opponent not recorded",
+      "result": {
+        "win": "Win",
+        "loss": "Loss"
+      }
+    },
+    "tournaments": {
+      "title": "Tournaments",
+      "empty": "Not entered in any tournament yet.",
+      "error": "Couldn't load the tournaments."
     }
   },
   "stringVenue": {

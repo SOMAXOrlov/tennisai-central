@@ -122,21 +122,16 @@ describe("coach checklist", () => {
 });
 
 describe("observer (parent) checklist", () => {
-  it("derives link-child and see-week; consent review is the one manual step and says why", () => {
+  it("derives both ticks from the facts, with nothing self-confirmed", () => {
     const items = observerItems(t, { linkedPlayerCount: 0, eventCount: 0 });
     expect(items.map((i) => [i.id, i.done, i.to])).toEqual([
       ["link-child", false, "/connections"],
-      ["review-consent", false, "/privacy"],
-      ["see-week", false, "/calendar"],
+      ["see-week", false, "/child"],
     ]);
-    const consent = items.find((i) => i.id === "review-consent")!;
-    expect(consent.manual).toBeDefined();
-    expect(consent.manual!.reason).toMatch(/server-side/i);
-    // The derived ones are not manual.
-    expect(items.filter((i) => i.id !== "review-consent").every((i) => i.manual === undefined)).toBe(true);
+    expect(items.every((i) => i.manual === undefined)).toBe(true);
 
     const linked = observerItems(t, { linkedPlayerCount: 1, eventCount: 4 });
-    expect(linked.map((i) => i.done)).toEqual([true, false, true]);
+    expect(linked.map((i) => i.done)).toEqual([true, true]);
   });
 });
 

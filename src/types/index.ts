@@ -896,3 +896,31 @@ export interface SignUpRequest {
   organization?: string;
   relationToPlayer?: string;
 }
+
+// ── Parent view ────────────────────────────────────────────
+/** A child this parent may read, as decided by the server. */
+export interface LinkedChild {
+  id: string;
+  publicId: string;
+  firstName: string;
+  lastName: string;
+}
+
+/** A training as a parent sees it: no other participants, no coach notes. */
+export interface ParentTraining {
+  id: string;
+  title: string;
+  trainingType: TrainingType;
+  status: string;
+  startDate: string;
+  endDate: string;
+  location?: string;
+  intensity?: "low" | "medium" | "high";
+  isGroup: boolean;
+  /** Present only for a one-to-one session. */
+  goal?: string;
+  description?: string;
+  /** The child's own mark; absent until the coach takes the register. */
+  attendance?: AttendanceStatus;
+  coachName?: string;
+}

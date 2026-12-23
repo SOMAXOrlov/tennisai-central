@@ -13,6 +13,7 @@
 import type { RequestHandler } from "express";
 import { prisma } from "./db";
 import { HttpError, type AuthedRequest } from "./http";
+import { mayParentReadChild, parentReadableChildIds, roleOf } from "./parent/access";
 
 export type Role = "player" | "coach" | "observer" | "admin";
 
@@ -84,7 +85,9 @@ export async function assertGuardianOf(guardianId: string, juniorPlayerId: strin
  * membership, …). Allowed when:
  *   - the actor IS the target (acting on their own records), OR
  *   - an ACTIVE CoachAssignment(coachId=actor, playerId=target) exists, OR
- *   - an ACTIVE ConnectionRequest links the two in EITHER direction, OR
+ *   - an ACTIVE ConnectionRequest links the two in EITHER direction (for a
+ *     parent/observer actor the connection alone is not enough: it must pass
+ *     mayParentReadChild), OR
  *   - a CONSENTED Guardianship(guardianId=actor, juniorPlayerId=target) exists.
  * Throws 403 otherwise. Connection lookup mirrors trainingPlans `assertCanPlanFor`.
  */
@@ -109,7 +112,10 @@ export async function assertCanActOnPlayer(actorId: string, targetPlayerId: stri
     },
     select: { id: true },
   });
-  if (connection) return;
+  if (connection) {
+    if ((await roleOf(actorId)) !== "observer") return;
+    if (await mayParentReadChild(actorId, targetPlayerId)) return;
+  }
 
   // 3) Consented guardianship (observer/parent acting for a junior).
   const guardianship = await prisma.guardianship.findUnique({
@@ -267,7 +273,7 @@ export async function coachIdsOfPlayer(playerId: string): Promise<string[]> {
  * Resolve every player id the current user is allowed to READ:
  *  - player: themselves
  *  - coach: themselves + actively-assigned players
- *  - observer (parent): consented juniors
+ *  - observer (parent): linked children (see parent/access.ts)
  *  - admin: same-academy players
  * Used to scope analytics reads without leaking cross-user data.
  */
@@ -310,13 +316,7 @@ export async function readablePlayerIds(userId: string): Promise<string[]> {
 
     return [userId, ...players.map((p) => p.id)];
   }
-  if (role === "observer") {
-    const links = await prisma.guardianship.findMany({
-      where: { guardianId: userId, parentalConsent: true },
-      select: { juniorPlayerId: true },
-    });
-    return links.map((l) => l.juniorPlayerId);
-  }
+  if (role === "observer") return parentReadableChildIds(userId);
   // admin → players in the same academy
   const myAcademies = await prisma.academyMembership.findMany({
     where: { userId },
