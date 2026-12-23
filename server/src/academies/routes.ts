@@ -18,7 +18,8 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { assertAcademyAdmin, getRole } from "../authz";
-import { INVITED_ROLES, JOINED_MEMBERSHIP } from "./membership";
+import { COACHING_ROLES, INVITED_ROLES, JOINED_MEMBERSHIP } from "./membership";
+import { academyCoachLoad } from "./load";
 import { MAX_COACHES_PER_PLAYER } from "../connections/routes";
 import { createAndDeliverNotification, type DeliverInput } from "../notifications/deliver";
 
@@ -26,10 +27,9 @@ export const academiesRouter = Router();
 academiesRouter.use(requireAuth);
 
 const PERSON = { id: true, publicId: true, firstName: true, lastName: true, role: true } as const;
-/** Membership roles that may be given players to coach. */
-const COACHING_ROLES = ["admin", "coach"];
 const SERIALIZABLE = { isolationLevel: "Serializable" } as const;
 
+const academyParams = z.object({ id: z.string().min(1).max(64) });
 const createSchema = z.object({ name: z.string().trim().min(2).max(80) });
 const inviteSchema = z.object({ userId: z.string().min(1) });
 const roleSchema = z.object({ role: z.enum(["admin", "coach"]) });
@@ -189,6 +189,17 @@ academiesRouter.get(
         since: a.createdAt.toISOString(),
       })),
     });
+  }),
+);
+
+// ── GET /api/academies/:id/load — how much each coach is doing (admin only) ──
+// Counts and hours only; see load.ts for what counts and why.
+academiesRouter.get(
+  "/:id/load",
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const { id } = academyParams.parse(req.params);
+    await assertAcademyAdmin(req.userId!, id);
+    return ok(res, await academyCoachLoad(id, new Date()));
   }),
 );
 

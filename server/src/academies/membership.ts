@@ -7,3 +7,5 @@
  */
 export const INVITED_ROLES = ["invited_coach", "invited_player"] as const;
 export const JOINED_MEMBERSHIP = { role: { notIn: [...INVITED_ROLES] as string[] } };
+/** Membership roles that may be given players to coach. */
+export const COACHING_ROLES: readonly string[] = ["admin", "coach"];
