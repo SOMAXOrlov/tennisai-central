@@ -12,13 +12,13 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { AcademyDetail } from "@/types/academies";
 
-/** Overview / members / assignments — only for someone who runs an academy. */
+/** Overview / members / structure — only for someone who runs an academy. */
 export function AcademyTabs() {
   const { t } = useT();
   const tabs = [
     ["/academy", t("academy.tabs.overview")],
     ["/academy/members", t("academy.tabs.members")],
-    ["/academy/assignments", t("academy.tabs.assignments")],
+    ["/academy/structure", t("academy.tabs.structure")],
   ];
   return (
     <nav className="flex flex-wrap gap-1 border-b border-border" aria-label={t("academy.tabs.label")}>
@@ -41,19 +41,25 @@ export function AcademyTabs() {
   );
 }
 
-/** A destructive action that asks first. */
-export function ConfirmButton({ label, title, body, onConfirm, disabled }: {
+/** An action that asks first. Red only when it takes something away. */
+export function ConfirmButton({ label, title, body, onConfirm, disabled, destructive = true }: {
   label: string;
   title: string;
   body: string;
   onConfirm: () => void;
   disabled?: boolean;
+  destructive?: boolean;
 }) {
   const { t } = useT();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="sm" disabled={disabled} className="text-destructive hover:text-destructive">
+        <Button
+          variant={destructive ? "ghost" : "outline"}
+          size="sm"
+          disabled={disabled}
+          className={destructive ? "text-destructive hover:text-destructive" : undefined}
+        >
           {label}
         </Button>
       </AlertDialogTrigger>
@@ -64,7 +70,10 @@ export function ConfirmButton({ label, title, body, onConfirm, disabled }: {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={onConfirm}>
+          <AlertDialogAction
+            className={buttonVariants({ variant: destructive ? "destructive" : "default" })}
+            onClick={onConfirm}
+          >
             {label}
           </AlertDialogAction>
         </AlertDialogFooter>

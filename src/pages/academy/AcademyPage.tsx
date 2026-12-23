@@ -102,7 +102,7 @@ function Membership({ academy, userId }: { academy: AcademySummary; userId: stri
             <Link to="/academy/members"><Users className="h-4 w-4" /> {t("academy.tabs.members")}</Link>
           </Button>
           <Button asChild variant="outline" className="gap-1.5">
-            <Link to="/academy/assignments"><Link2 className="h-4 w-4" /> {t("academy.tabs.assignments")}</Link>
+            <Link to="/academy/structure"><Link2 className="h-4 w-4" /> {t("academy.tabs.structure")}</Link>
           </Button>
         </div>
       )}

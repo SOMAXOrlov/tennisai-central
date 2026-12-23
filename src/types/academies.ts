@@ -45,3 +45,21 @@ export interface AcademyDetail {
   members: AcademyMember[];
   assignments: Array<{ coachId: string; playerId: string; since: string }>;
 }
+
+export interface LoadVolume {
+  sessions: number;
+  hours: number;
+}
+
+export interface LoadFigures {
+  assignedPlayers: number;
+  last7: LoadVolume;
+  last28: LoadVolume;
+  next7: LoadVolume;
+}
+
+export interface AcademyLoad {
+  coaches: Array<LoadFigures & { coachId: string }>;
+  /** Null when the academy has no coach. */
+  average: LoadFigures | null;
+}
