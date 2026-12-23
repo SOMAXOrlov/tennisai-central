@@ -100,6 +100,7 @@ export type NotificationType =
   | "connection_request_created"
   | "connection_request_approved"
   | "connection_request_rejected"
+  | "player_adult_linked"
   // server/src/academies/routes.ts
   | "academy_invitation"
   | "academy_assignment"
