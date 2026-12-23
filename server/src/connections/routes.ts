@@ -101,6 +101,24 @@ async function assertCoachCapacity(
   }
 }
 
+/**
+ * Who may ask whom. The same matrix as the client's (src/mock/directory.ts),
+ * enforced here because the client's copy stops nobody with a token: without it
+ * an adult who signs up as a "player" can link to a child as a peer.
+ */
+const MAY_REQUEST: Record<string, readonly string[]> = {
+  player: ["coach", "observer"],
+  coach: ["player", "coach"],
+  observer: ["player"],
+  admin: ["player", "coach"],
+};
+
+function assertMayConnect(from: Pick<User, "role">, to: Pick<User, "role">): void {
+  if (!MAY_REQUEST[from.role]?.includes(to.role)) {
+    throw new HttpError(403, "These two kinds of account cannot be connected.");
+  }
+}
+
 const sendSchema = z.object({
   toUserId: z.string().min(1),
   toPublicId: z.string().optional(), // accepted; the server resolves by id
@@ -163,6 +181,7 @@ connectionsRouter.post(
     // letting someone wait on a request that could never be approved.
     const sender = await prisma.user.findUnique({ where: { id: fromUserId } });
     if (!sender) throw new HttpError(401, "Not authenticated");
+    assertMayConnect(sender, target);
     await assertCoachCapacity(sender, target);
 
     // Block if an active or pending relationship exists in EITHER direction.
@@ -227,6 +246,7 @@ connectionsRouter.patch(
     // each have a pending request while the player has none active, and only
     // approval turns one into a relationship.
     if (status === "active") {
+      assertMayConnect(existing.fromUser, existing.toUser);
       await assertCoachCapacity(existing.fromUser, existing.toUser);
     }
     const updated = await prisma.connectionRequest.update({
@@ -264,23 +284,34 @@ connectionsRouter.delete(
     if (existing.fromUserId !== req.userId && existing.toUserId !== req.userId) {
       throw new HttpError(403, "You are not part of this relationship.");
     }
-    await prisma.connectionRequest.update({
-      where: { id: req.params.id },
-      data: { status: "revoked" },
-    });
-    // Ending a connection ends any coach assignment between the same two, so
-    // "remove this coach" cannot leave their access behind.
+    // Ending a connection ends any coach assignment and any finance grant
+    // between the same two, so "remove this person" cannot leave their access
+    // behind. All or nothing: a half-ended link still lets somebody in.
     const { fromUserId, toUserId } = existing;
-    await prisma.coachAssignment.updateMany({
-      where: {
-        status: "active",
-        OR: [
-          { coachId: fromUserId, playerId: toUserId },
-          { coachId: toUserId, playerId: fromUserId },
-        ],
-      },
-      data: { status: "ended" },
-    });
+    await prisma.$transaction([
+      prisma.connectionRequest.update({
+        where: { id: req.params.id },
+        data: { status: "revoked" },
+      }),
+      prisma.coachAssignment.updateMany({
+        where: {
+          status: "active",
+          OR: [
+            { coachId: fromUserId, playerId: toUserId },
+            { coachId: toUserId, playerId: fromUserId },
+          ],
+        },
+        data: { status: "ended" },
+      }),
+      prisma.financeAccessGrant.deleteMany({
+        where: {
+          OR: [
+            { playerId: fromUserId, granteeId: toUserId },
+            { playerId: toUserId, granteeId: fromUserId },
+          ],
+        },
+      }),
+    ]);
     return ok(res, null, "Relationship revoked");
   }),
 );

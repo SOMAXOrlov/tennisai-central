@@ -41,6 +41,7 @@ interface Account {
   lastName: string;
   publicId: string;
   email: string;
+  emailVerified: boolean;
   dateOfBirth: string | null;
   guardianConsentRequired: boolean;
   guardianConsentAt: Date | null;
@@ -56,6 +57,7 @@ function account(id: string, role: string, extra: Partial<Account> = {}): Accoun
     lastName: "Test",
     publicId: `TAI-${id}`,
     email: `${id}@example.com`,
+    emailVerified: true,
     dateOfBirth: role === "player" ? `${year - 15}-01-01` : "1980-01-01",
     guardianConsentRequired: false,
     guardianConsentAt: null,

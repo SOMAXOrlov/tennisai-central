@@ -80,7 +80,9 @@ beforeEach(() => {
   connections = [["headA", "newCoach"]];
   assignments = [];
 
-  db.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(db));
+  db.$transaction.mockImplementation((work: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
+    typeof work === "function" ? work(db) : Promise.all(work),
+  );
   db.user.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
     USERS[where.id] ? person(where.id) : null,
   );

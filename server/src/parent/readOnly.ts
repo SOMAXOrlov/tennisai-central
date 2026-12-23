@@ -10,7 +10,7 @@
 // ============================================================================
 
 import type { RequestHandler } from "express";
-import { verifyToken } from "../auth/jwt";
+import { bearerFrom, verifyToken } from "../auth/jwt";
 import { HttpError } from "../http";
 import { roleOf } from "./access";
 
@@ -32,9 +32,9 @@ export const PARENT_WRITABLE: readonly RegExp[] = [
 export const parentReadOnly: RequestHandler = async (req, _res, next) => {
   try {
     if (SAFE_METHODS.has(req.method)) return next();
-    const [scheme, token] = (req.headers.authorization ?? "").split(" ");
-    if (scheme !== "Bearer" || !token) return next();
-    const userId = verifyToken(token);
+    // Must read the header exactly as `requireAuth` does: a header this guard
+    // cannot parse but requireAuth can ("Bearer", two spaces) walks past it.
+    const userId = verifyToken(bearerFrom(req.headers.authorization));
     if (!userId) return next(); // the route's own requireAuth answers 401
     if ((await roleOf(userId)) !== "observer") return next();
     if (PARENT_WRITABLE.some((p) => p.test(req.path))) return next();

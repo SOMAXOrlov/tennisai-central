@@ -26,6 +26,7 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { assertCanActOnPlayer } from "../authz";
+import { resolveFinanceAccess } from "../finance/access";
 import { currentSetOf, restringStatus, type RestringStatus } from "../recommend/restringDue";
 import { notifyIfRestringDue, REMINDER_SELECT, type ReminderRow } from "./restringReminder";
 
@@ -287,9 +288,15 @@ stringSetupsRouter.get(
       include: { mains: PRODUCT_SUMMARY, crosses: PRODUCT_SUMMARY },
     });
     const statuses = restringStatuses(rows as SetupRow[]);
+    // What a job cost is money, and money follows the finance rules: a parent
+    // sees it only when the player granted them access.
+    const seesCost = (await resolveFinanceAccess(req.userId!, req.params.playerId)) !== null;
     return ok(
       res,
-      (rows as SetupRow[]).map((r) => ({ ...present(r), restring: statuses.get(r.id) })),
+      (rows as SetupRow[]).map((r) => ({
+        ...present(seesCost ? r : { ...r, costEur: null }),
+        restring: statuses.get(r.id),
+      })),
     );
   }),
 );

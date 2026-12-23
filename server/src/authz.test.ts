@@ -155,6 +155,7 @@ describe("assertCanActOnPlayer", () => {
   it("allows via an active connection when there is no assignment", async () => {
     asMock(prisma.coachAssignment.findUnique).mockResolvedValue(null);
     asMock(prisma.connectionRequest.findFirst).mockResolvedValue({ id: "conn-1" });
+    asMock(prisma.user.findUnique).mockImplementation(async ({ where }) => ({ role: where.id === "u1" ? "coach" : "player" }));
     await expect(assertCanActOnPlayer("u1", "u2")).resolves.toBeUndefined();
     expect(asMock(prisma.guardianship.findUnique)).not.toHaveBeenCalled();
   });

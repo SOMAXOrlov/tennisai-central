@@ -237,7 +237,7 @@ sessionsRouter.get(
     if (row.coachId !== me) {
       const role = await getRole(me);
       if (role !== "admin") throw new HttpError(403, "You do not own this session");
-      await assertSameAcademy(me, row.coachId);
+      await assertSameAcademy(me, row.coachId, { aRuns: true });
     }
     return ok(res, present(row));
   }),

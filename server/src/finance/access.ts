@@ -36,6 +36,7 @@
 
 import { prisma } from "../db";
 import { HttpError } from "../http";
+import { mayParentReadChild } from "../parent/access";
 
 export const GRANT_LEVELS = ["view", "add", "full"] as const;
 export type GrantLevel = (typeof GRANT_LEVELS)[number];
@@ -80,7 +81,9 @@ export async function resolveFinanceAccess(actorId: string, playerId: string): P
     where: { playerId_granteeId: { playerId, granteeId: actorId } },
     select: { level: true },
   });
-  if (grant && isGrantLevel(grant.level)) return grant.level;
+  // A grant is given over a link and is worth nothing without it. The row can
+  // outlive the link, so the link is asked for every time.
+  if (grant && isGrantLevel(grant.level) && (await mayParentReadChild(actorId, playerId))) return grant.level;
 
   // A coach — actively assigned or connected, the same two links
   // readablePlayerIds uses — reads expenses. Resolved on every request, so it
@@ -90,7 +93,8 @@ export async function resolveFinanceAccess(actorId: string, playerId: string): P
     select: { status: true },
   });
   const linked = assignment?.status === "active" || (await activeConnection(actorId, playerId));
-  if (linked && (await roleOf(actorId)) === "coach") return "expenses";
+  // Of a PLAYER: a coach is also connected to colleagues, whose money is theirs.
+  if (linked && (await roleOf(actorId)) === "coach" && (await roleOf(playerId)) === "player") return "expenses";
 
   return null;
 }

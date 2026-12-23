@@ -25,6 +25,7 @@ import type { FinanceBudget, FinanceEntry } from "@prisma/client";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { createNotification } from "../notifications/routes";
+import { mayParentReadChild } from "../parent/access";
 import { RECOMMENDER_VERSION } from "../recommend/types";
 import { analyseMoney } from "../recommend/money";
 import { loadMoneyInput } from "../recommend/load";
@@ -171,7 +172,9 @@ async function ledgerAudience(playerId: string, actorId: string): Promise<string
     where: { playerId, level: "full" },
     select: { granteeId: true },
   });
-  const ids = new Set<string>([playerId, ...(grants ?? []).map((g) => g.granteeId)]);
+  const ids = new Set<string>([playerId]);
+  // The messages carry amounts, so a grant whose link has ended hears nothing.
+  for (const g of grants ?? []) if (await mayParentReadChild(g.granteeId, playerId)) ids.add(g.granteeId);
   ids.delete(actorId);
   return [...ids];
 }

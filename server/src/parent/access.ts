@@ -10,7 +10,7 @@
 //   2. an ACTIVE ConnectionRequest joins the two, in either direction — AND,
 //      when the child is still below the age of digital consent, the parent's
 //      account is the guardian who approved the child's account (same email,
-//      consent recorded). A child too young to consent for themselves cannot
+//      proven to be theirs, and consent recorded). A child too young to consent for themselves cannot
 //      hand their record to an adult by tapping "approve".
 //
 // Nothing here is about money: finance access stays with the player's grants
@@ -50,7 +50,7 @@ export async function mayParentReadChild(parentId: string, childId: string): Pro
   if (parentId === childId) return false;
   const parent = await prisma.user.findUnique({
     where: { id: parentId },
-    select: { role: true, email: true },
+    select: { role: true, email: true, emailVerified: true },
   });
   if (parent?.role !== "observer") return false;
 
@@ -84,8 +84,11 @@ export async function mayParentReadChild(parentId: string, childId: string): Pro
   });
   if (child?.role !== "player") return false;
   if (!stillNeedsGuardian(child)) return true;
+  // An address is only typed in (PATCH /me/profile accepts any free one), so it
+  // identifies the guardian only once it is verified.
   return (
     child.guardianConsentAt != null &&
+    parent.emailVerified === true &&
     child.guardianEmail?.trim().toLowerCase() === parent.email?.trim().toLowerCase()
   );
 }
