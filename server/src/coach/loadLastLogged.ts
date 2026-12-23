@@ -7,6 +7,7 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
+import { signedCheckIns } from "../trainings/sessionFeedback";
 import { latestPerPlayer, type LastLogged, type LoggedFact } from "./lastLogged";
 
 export async function loadLastLogged(ids: string[], now: Date): Promise<Map<string, LastLogged>> {
@@ -15,7 +16,7 @@ export async function loadLastLogged(ids: string[], now: Date): Promise<Map<stri
   const [sessions, matches, notes, expenses, items, setups] = await Promise.all([
     prisma.training.findMany({
       where: { participants: { some: mine }, playerSessionFeedback: { not: Prisma.AnyNull } },
-      select: { playerSessionFeedback: true },
+      select: { playerSessionFeedback: true, participants: { select: { playerId: true } } },
     }),
     prisma.match.groupBy({ by: ["playerId", "createdBy"], where: mine, _max: { createdAt: true } }),
     prisma.matchIssue.groupBy({ by: ["authorId"], where: { authorId: { in: ids } }, _max: { createdAt: true } }),
@@ -31,7 +32,7 @@ export async function loadLastLogged(ids: string[], now: Date): Promise<Map<stri
   ]);
 
   const facts: LoggedFact[] = [
-    ...(sessions ?? []).map((s) => feedbackFact(s.playerSessionFeedback)),
+    ...(sessions ?? []).flatMap(feedbackFacts),
     ...(matches ?? []).map((m) => ({
       playerId: m.playerId, authorId: m.createdBy, at: m._max.createdAt, kind: "match" as const,
     })),
@@ -56,18 +57,16 @@ export async function loadLastLogged(ids: string[], now: Date): Promise<Map<stri
   return latestPerPlayer(facts, now);
 }
 
-/**
- * A training holds ONE feedback blob, so on a team session it belongs to
- * whoever submitted last. `submittedBy` / `submittedAt` are stamped by
- * PATCH /trainings/:id/feedback; without them it is nobody's.
- */
-function feedbackFact(blob: Prisma.JsonValue): LoggedFact {
-  const f = (blob && typeof blob === "object" && !Array.isArray(blob) ? blob : {}) as Record<string, unknown>;
-  const by = typeof f.submittedBy === "string" ? f.submittedBy : "";
-  return {
-    playerId: by,
-    authorId: by,
-    at: typeof f.submittedAt === "string" ? new Date(f.submittedAt) : null,
+/** One fact per player who checked in on the session. */
+function feedbackFacts(session: {
+  playerSessionFeedback: Prisma.JsonValue;
+  participants?: { playerId: string }[];
+}): LoggedFact[] {
+  const participantIds = (session.participants ?? []).map((p) => p.playerId);
+  return signedCheckIns(session.playerSessionFeedback, participantIds).map((c) => ({
+    playerId: c.submittedBy!,
+    authorId: c.submittedBy!,
+    at: c.submittedAt ? new Date(c.submittedAt) : null,
     kind: "session_feedback",
-  };
+  }));
 }

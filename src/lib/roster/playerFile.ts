@@ -35,19 +35,21 @@ export function pastSessionsOf(playerId: string, trainings: readonly TrainingSes
     .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
 }
 
+/** Every check-in the server sent for a session that has something to show. */
+export function checkInsOf(session: TrainingSession): PlayerSessionFeedback[] {
+  return (session.sessionCheckIns ?? [])
+    .filter((c) => c.feeling !== undefined && c.energyLevel !== undefined)
+    .map((c) => ({ ...c, tags: c.tags ?? [] }));
+}
+
 /**
- * This player's own word on a session, or null.
- *
- * A session stores one feedback, so on a team session it is whoever answered
- * last. Showing it under another player's name would put words in a
- * teenager's mouth, so it counts only when signed by this player — or
- * unsigned (older rows) on a session nobody else was in.
+ * This player's own word on a session, or null. Showing anyone else's under
+ * their name would put words in a teenager's mouth, so it counts only when
+ * signed by this player, or unsigned on a session nobody else was in.
  */
 export function feedbackBy(playerId: string, session: TrainingSession): PlayerSessionFeedback | null {
-  const feedback = session.playerSessionFeedback;
-  if (!feedback) return null;
-  if (feedback.submittedBy) return feedback.submittedBy === playerId ? feedback : null;
-  return session.playerIds.length === 1 && session.playerIds[0] === playerId ? feedback : null;
+  const alone = session.playerIds.length === 1 && session.playerIds[0] === playerId;
+  return checkInsOf(session).find((c) => (c.submittedBy ? c.submittedBy === playerId : alone)) ?? null;
 }
 
 /** Whole calendar days since the racket was strung, or null for a bad or future date. */

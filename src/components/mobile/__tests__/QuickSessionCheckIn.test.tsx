@@ -50,7 +50,8 @@ beforeEach(() => {
   // What the server does: stamps who and when, and returns the whole session.
   save.mutateAsync.mockReset().mockImplementation(async ({ id, feedback }) => {
     const row = query.data!.find((s) => s.id === id)!;
-    const updated = { ...row, playerSessionFeedback: { ...feedback, submittedBy: "p1" } };
+    const others = (row.sessionCheckIns ?? []).filter((c) => c.submittedBy !== "p1");
+    const updated = { ...row, sessionCheckIns: [...others, { ...feedback, submittedBy: "p1" }] };
     query.data = query.data!.map((s) => (s.id === id ? updated : s));
     return { data: updated };
   });
@@ -104,7 +105,7 @@ describe("check-in sheet", () => {
 
   it("pre-selects the latest session without a check-in", async () => {
     query.data = [
-      session("answered", 0, { playerSessionFeedback: said("p1") }),
+      session("answered", 0, { sessionCheckIns: [said("p1")] }),
       session("older", 3),
       session("latest", 1),
       session("called-off", 0, { status: "cancelled" }),
@@ -131,20 +132,16 @@ describe("check-in sheet", () => {
     await waitFor(() => expect(save.mutateAsync.mock.calls[0][0].id).toBe("older"));
   });
 
-  it("never offers a group session that holds a team-mate's check-in", async () => {
-    query.data = [session("group", 0, { playerIds: ["p1", "p2"], playerSessionFeedback: said("p2") })];
+  it("offers a group session a team-mate has answered, and says nothing about them", async () => {
+    // A coach-shaped response, to show the sheet does not depend on the server's filtering.
+    query.data = [session("group", 0, { playerIds: ["p1", "p2"], sessionCheckIns: [said("p2")] })];
     render(<QuickActions />);
-    const { sheet } = await openCheckIn();
-    expect(within(sheet).getByText(/No session is waiting/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/a team-mate has already sent it/)).toBeInTheDocument();
-    expect(within(sheet).queryByRole("group", { name: "Energy Level" })).not.toBeInTheDocument();
-  });
-
-  it("says a group session's check-in may be seen by the others", async () => {
-    query.data = [session("group", 0, { playerIds: ["p1", "p2"] })];
-    render(<QuickActions />);
-    const { sheet } = await openCheckIn();
-    expect(within(sheet).getByText(/Others in it may be able to see/)).toBeInTheDocument();
+    const { user, sheet } = await openCheckIn();
+    expect(within(sheet).queryByText(/team-mate|Others in it/)).not.toBeInTheDocument();
+    await user.click(energy(sheet, 4));
+    await user.click(within(sheet).getByRole("button", { name: "Good" }));
+    await waitFor(() => expect(save.mutateAsync.mock.calls[0][0].id).toBe("group"));
+    expect(feedbackBy("p2", query.data![0])).toMatchObject({ energyLevel: 3 });
   });
 
   it("keeps both picks when the save fails, says why, and can retry", async () => {
@@ -187,7 +184,7 @@ describe("home screen line", () => {
 
   it.each<[string, TrainingSession[]]>([
     ["the session is more than three days old", [session("a", 5)]],
-    ["the latest one is answered, whatever is behind it", [session("a", 0, { playerSessionFeedback: said("p1") }), session("b", 1)]],
+    ["the latest one is answered, whatever is behind it", [session("a", 0, { sessionCheckIns: [said("p1")] }), session("b", 1)]],
     ["there is no session", []],
   ])("shows nothing when %s", (_why, rows) => {
     query.data = rows;

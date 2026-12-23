@@ -7,7 +7,6 @@
 // both, so neither is filled in for the player.
 // ============================================================
 import { useRef, useState } from "react";
-import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CoachVisibilityNote } from "@/components/CoachVisibilityNote";
 import { QuickChip, QuickFormError, QuickSheetFooter } from "@/components/mobile/QuickSheetParts";
@@ -62,12 +61,11 @@ export function QuickSessionCheckIn({
     );
   }
 
-  const { open, takenByOthers } = checkInCandidates(playerId, trainings.data, new Date());
+  const open = checkInCandidates(playerId, trainings.data, new Date());
   if (open.length === 0) {
     return (
-      <div className="space-y-2 px-4 pb-8 text-sm text-muted-foreground">
+      <div className="px-4 pb-8 text-sm text-muted-foreground">
         <p>{t("checkIn.none")}</p>
-        {takenByOthers > 0 && <p>{t("checkIn.taken")}</p>}
       </div>
     );
   }
@@ -97,6 +95,7 @@ export function QuickSessionCheckIn({
           energyLevel: values.energy,
           tags: [],
           submittedAt: new Date().toISOString(),
+          submittedBy: playerId,
         },
       });
       draft.clear();
@@ -175,12 +174,6 @@ export function QuickSessionCheckIn({
       </div>
 
       <CoachVisibilityNote what="checkin" />
-      {session.playerIds.length > 1 && (
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{t("checkIn.groupVisibility")}</span>
-        </p>
-      )}
       <QuickFormError message={error} />
 
       {energy !== null && feeling !== null ? (

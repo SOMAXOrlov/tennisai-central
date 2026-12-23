@@ -4,8 +4,8 @@
 //
 // "Progress of a group" here is participation: sessions run, who turned up,
 // matches played. It is not a level or a score. Nothing recorded today can
-// support one: a team win rate mostly says who they drew, and a team session
-// stores a single player's feedback, not the group's.
+// support one: a team win rate mostly says who they drew, and check-ins are
+// each player's own word about one session, not a measure of the group.
 //
 // Counts only, never percentages, and never a judgement: the client decides
 // whether there is enough behind a pair of counts to put them side by side.

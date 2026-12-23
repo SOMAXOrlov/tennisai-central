@@ -384,7 +384,8 @@ describe("a member whose link to the coach has ended", () => {
       { playerId: "gone", racketItemId: "r1", id: "s1", strungAt: recent, retiredAt: null, retiredReason: null, hoursPlayed: 3 },
     ]));
     db.training.findMany.mockImplementation(async ({ select }: { select: { participants?: Scoped } }) => {
-      if (!select.participants) return [];
+      // The last-logged read asks who was in a session, not for this team's rows.
+      if (!select.participants?.where) return [];
       const inside = select.participants.where.playerId!.in;
       return [{ startDate: recent, teamId: TEAM, participants: [{ playerId: "p1", attendance: "absent" }, { playerId: "gone", attendance: "present" }].filter((p) => inside.includes(p.playerId)) }];
     });

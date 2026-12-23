@@ -708,12 +708,12 @@ export interface PlayerSessionFeedback {
   energyLevel: number; // 1-5
   tags: PlayerFeedbackTag[];
   note?: string; // max 200 chars, optional
-  submittedAt: string;
+  /** Absent only on some rows saved before this was stamped. */
+  submittedAt?: string;
   /**
    * Who left it. Stamped server-side from the bearer token and never sent by
-   * the client — it exists because the feedback is one blob on the training,
-   * so on a team session the last player to submit is the one on record, and
-   * without a name there is no way to tell whose word it is.
+   * the client. Absent only on an old unsigned check-in from a group session,
+   * which the server sends to the coach and to no player.
    */
   submittedBy?: string;
 }
@@ -832,7 +832,12 @@ export interface TrainingSession {
   notes?: string;
   coachNotes?: string;
   review?: TrainingReview;
-  playerSessionFeedback?: PlayerSessionFeedback;
+  /**
+   * One check-in per player who sent one. The server sends a player only their
+   * own and the session's coach everyone's. Read it through `checkInsOf` /
+   * `feedbackBy` in `src/lib/roster/playerFile.ts`.
+   */
+  sessionCheckIns?: PlayerSessionFeedback[];
   analysis?: TrainingAnalysis;
   createdAt: string;
 }

@@ -166,7 +166,7 @@ model Training {
   notes                 String?
   coachNotes            String?
   review                Json? // TrainingReview
-  playerSessionFeedback Json? // PlayerSessionFeedback
+  playerSessionFeedback Json? // one check-in per player; only trainings/sessionFeedback.ts reads it
   analysis              Json? // TrainingAnalysis
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt

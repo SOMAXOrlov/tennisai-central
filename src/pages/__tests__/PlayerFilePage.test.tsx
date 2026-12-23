@@ -96,7 +96,7 @@ afterEach(cleanup);
 describe("PlayerFilePage", () => {
   it("puts sessions, matches, strings, bag and spending on one page", () => {
     roster = loaded([samRow({ at: daysAgo(2), kind: "expense" })]);
-    trainings = loaded([session({ playerSessionFeedback: { feeling: "good", energyLevel: 4, tags: [], submittedAt: daysAgo(3), submittedBy: "p1" } })]);
+    trainings = loaded([session({ sessionCheckIns: [{ feeling: "good", energyLevel: 4, tags: [], submittedAt: daysAgo(3), submittedBy: "p1" }] })]);
     matches = loaded([{ id: "m1", playerId: "p1", date: "2026-12-01", surface: "clay", format: "best_of_3", result: "win", scoreSets: [{ player: 6, opponent: 4 }], opponentName: "Rival A" } as unknown as MatchView]);
     equipment = loaded([
       { id: "r1", playerId: "p1", category: "racket", name: "Match racket", condition: "Good" },
@@ -158,7 +158,7 @@ describe("PlayerFilePage", () => {
 
   it("change over time: this 28 days beside the 28 before, and no average over too few answers", () => {
     const felt = (id: string, days: number, energyLevel: number) =>
-      session({ id, startDate: daysAgo(days), endDate: daysAgo(days), playerSessionFeedback: { feeling: "good", energyLevel, tags: [], submittedAt: daysAgo(days), submittedBy: "p1" } });
+      session({ id, startDate: daysAgo(days), endDate: daysAgo(days), sessionCheckIns: [{ feeling: "good", energyLevel, tags: [], submittedAt: daysAgo(days), submittedBy: "p1" }] });
     trainings = loaded([felt("a", 2, 3), felt("b", 5, 4), felt("c", 9, 5), felt("d", 40, 1)]);
     matches = loaded([{ id: "m1", playerId: "p1", date: daysAgo(35), surface: "clay", format: "best_of_3", result: "loss", scoreSets: [] } as unknown as MatchView]);
     open();
@@ -170,7 +170,7 @@ describe("PlayerFilePage", () => {
   });
 
   it("does not show a team-mate's feedback as this player's", () => {
-    trainings = loaded([session({ playerIds: ["p1", "p2"], playerSessionFeedback: { feeling: "awful", energyLevel: 1, tags: [], submittedAt: daysAgo(3), submittedBy: "p2" } })]);
+    trainings = loaded([session({ playerIds: ["p1", "p2"], sessionCheckIns: [{ feeling: "awful", energyLevel: 1, tags: [], submittedAt: daysAgo(3), submittedBy: "p2" }] })]);
     open();
     expect(screen.queryByText(/Awful/)).not.toBeInTheDocument();
     expect(section(C.sessions.title).getByText("No feedback from Sam")).toBeInTheDocument();
