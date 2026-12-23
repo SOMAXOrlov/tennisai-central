@@ -17,8 +17,20 @@ Project-scoped Claude Code subagents live in [`.claude/agents/`](../.claude/agen
 | **lawyer** | Opus | GDPR (esp. minors), privacy policy, ToS, consent, DPA — advisory | "privacy policy", "is this GDPR-ok", kids' data / parental consent |
 | **researcher** | Sonnet | Coaching-library content: drill documents in `content/drills/**`, taxonomy, provenance | "add drills for X", "research this pattern", filling a library gap |
 | **reviewer** | Opus | Adversarial review of library content: provenance, overlap/copyright, duplicates, safeguarding | before a drill batch goes to a human for approval; periodic library audit |
+| **tennis-coach** | Opus | The coach's voice: turns the coach's own answers (`docs/coach/`) into requirements; the coach's one-screen file on each player | "what does the coach need", coach overview, before any player-facing feature is specified |
+| **player** | Sonnet | The player's voice (13–17, on a phone): onboarding, 30-second entry flows, the player dashboard and what a player gets back | "too much to fill in", quick entry, onboarding, "why would a player open this" |
+| **string** | Opus | Stringing: the strings engine, venue-conditions adjustment, string log and restring reminders, the string and racket catalogue | "what tension", "string for clay / altitude / cold", restring reminders, catalogue |
 
 \* `db` runs on Opus for schema/architecture reasoning.
+
+Other specialists in `.claude/agents/` not listed above: **api-test**, **auth-recovery**, **match-stats**, **notify**.
+
+## How the coach, player and string agents work together
+1. The coach answers `docs/coach/interview.md`; his answers are saved as `docs/coach/answers.md`.
+2. **tennis-coach** turns them into `docs/coach/brief.md`: what the coach reads, when, and the minimum a player must enter for it.
+3. **player** builds the entry flows from that brief. A field that traces to no line in the brief is not asked for.
+4. **string** owns everything about strings and conditions that either of them shows.
+5. **db**, **security** and **designer** are called in by all three for schema, access rules and look.
 
 ## Stack the team operates on
 - **Frontend:** React 18 · Vite · TypeScript · shadcn/ui + Tailwind · TanStack React Query · React Router. Dev server on **:5180**. Design tokens in `src/index.css` — warm paper/ink base, **matte forest-green accent**, sharp corners, matte (no glow); `destructive` = red (delete only).
