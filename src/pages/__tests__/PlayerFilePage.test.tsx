@@ -34,6 +34,11 @@ vi.mock("@/hooks/api/coach", () => ({
   usePlayerExpenses: (id: string) => { asked(id); return expenses; },
 }));
 vi.mock("@/hooks/api/matches", () => ({ useMatches: (id: string) => { asked(id); return matches; } }));
+// Has its own suite; here it only has to be asked for the right player.
+vi.mock("@/components/stats", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/stats")>()),
+  StatsTrend: ({ playerId }: { playerId: string }) => <div data-testid="trend">{playerId}</div>,
+}));
 vi.mock("@/hooks/api/queries", () => ({
   useTrainings: () => trainings,
   usePlayerTournaments: () => loaded([]),
