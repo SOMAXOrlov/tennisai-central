@@ -23,6 +23,7 @@ import { roleOf } from "../parent/access";
 import {
   computeAggregateStats,
   computeMatchStats,
+  computeMatchTrends,
   DEFAULT_RECENT_COUNT,
   type StatsMatchRow,
 } from "../stats/compute";
@@ -160,6 +161,10 @@ const listQuerySchema = z.object({
 const statsQuerySchema = z.object({
   playerId: z.string().min(1).max(64).optional(),
   recent: z.coerce.number().int().min(1).max(50).optional(),
+});
+
+const trendsQuerySchema = z.object({
+  playerId: z.string().min(1).max(64).optional(),
 });
 
 type CreateInput = z.infer<typeof createSchema>;
@@ -516,6 +521,39 @@ matchesRouter.get(
       { recentCount: query.recent ?? DEFAULT_RECENT_COUNT },
     );
     return ok(res, { playerId, ...stats });
+  }),
+);
+
+// GET /api/matches/stats/trends?playerId= — the same figures over time, each
+// with its sample. Same reader rule as /stats, parents included: the response
+// is counts and percentages only, with no match, opponent, note or free text.
+matchesRouter.get(
+  "/stats/trends",
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const query = trendsQuerySchema.parse(req.query);
+    const playerId = await resolvePlayerId(req.userId!, query.playerId);
+    const rows = await prisma.match.findMany({
+      where: { playerId },
+      select: {
+        id: true,
+        date: true,
+        surface: true,
+        result: true,
+        scoreSets: true,
+        firstServeAttempts: true,
+        firstServesIn: true,
+        firstServePointsWon: true,
+        secondServePlayed: true,
+        secondServePointsWon: true,
+        returnPointsPlayed: true,
+        returnPointsWon: true,
+      },
+    });
+    const trends = computeMatchTrends(
+      rows.map((m) => ({ ...m, scoreSets: readScoreSets(m.scoreSets) })),
+      new Date(),
+    );
+    return ok(res, { playerId, ...trends });
   }),
 );
 
