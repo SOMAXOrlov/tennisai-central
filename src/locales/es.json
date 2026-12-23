@@ -36,7 +36,7 @@
     "player": {
       "completeProfile": {
         "label": "Completa tu perfil",
-        "description": "Responde el breve cuestionario para que tu entrenador conozca tu nivel, tu mano dominante y tus objetivos.",
+        "description": "Indica tu nivel de juego y tu superficie preferida.",
         "action": "Perfil"
       },
       "connectCoach": {
@@ -268,7 +268,7 @@
   "quick": {
     "trigger": "Acciones rápidas",
     "title": "Acciones rápidas",
-    "description": "Dos toques, a pie de pista.",
+    "description": "Anótalo en unos pocos toques.",
     "back": "Atrás",
     "menu": {
       "logTraining": {
@@ -1684,6 +1684,63 @@
     "nothing": "No hay nada que mostrar."
   },
   "onboarding": {
+    "ownAnswer": "…o escribe tu respuesta",
+    "player": {
+      "title": "Crea tu perfil de jugador",
+      "playingLevel": {
+        "prompt": "¿Cuál es tu nivel de juego?",
+        "beginner": "Principiante",
+        "intermediate": "Intermedio",
+        "advanced": "Avanzado",
+        "competitive_tournament": "Competición / torneos"
+      },
+      "dominantHand": {
+        "prompt": "¿Cuál es tu mano dominante?",
+        "right": "Derecha",
+        "left": "Izquierda"
+      },
+      "backhand": {
+        "prompt": "¿Cómo pegas el revés?",
+        "one_handed": "A una mano",
+        "two_handed": "A dos manos"
+      },
+      "preferredSurface": {
+        "prompt": "¿Qué superficie prefieres?",
+        "hard": "Dura",
+        "clay": "Tierra batida",
+        "grass": "Hierba",
+        "indoor": "Indoor"
+      },
+      "strengths": {
+        "prompt": "¿Cuáles son tus puntos fuertes? (elige los que quieras)",
+        "serve": "Saque",
+        "forehand": "Derecha",
+        "backhand": "Revés",
+        "movement": "Movimiento",
+        "net_play": "Juego en la red",
+        "fitness": "Físico",
+        "mental_game": "Mentalidad"
+      },
+      "improve": {
+        "prompt": "¿Qué quieres mejorar más?",
+        "serve": "Saque",
+        "forehand": "Derecha",
+        "backhand": "Revés",
+        "movement": "Movimiento",
+        "net_play": "Juego en la red",
+        "fitness": "Físico",
+        "consistency": "Regularidad",
+        "mental_game": "Mentalidad"
+      },
+      "goal": {
+        "prompt": "¿Cuál es tu objetivo principal esta temporada?",
+        "improve_ranking": "Mejorar el ranking",
+        "win_a_tournament": "Ganar un torneo",
+        "build_consistency": "Ser más regular",
+        "return_from_injury": "Volver tras una lesión",
+        "have_fun_stay_fit": "Divertirme y estar en forma"
+      }
+    },
     "intro": "Responde unas preguntas rápidas: elige una opción o escribe la tuya. Podrás cambiarlas más adelante.",
     "progress": "Pregunta {step} de {total}",
     "addOwn": "Añade la tuya…",
@@ -3697,6 +3754,100 @@
       "addFailed": "No se ha podido registrar el encordado",
       "updateFailed": "No se ha podido actualizar el encordado",
       "removeFailed": "No se ha podido eliminar el encordado"
+    }
+  },
+  "quickEntry": {
+    "menu": {
+      "string": {
+        "title": "Anotar un encordado",
+        "description": "Raqueta, cuerda y tensión."
+      },
+      "expense": {
+        "title": "Añadir un gasto",
+        "description": "Importe y concepto."
+      }
+    },
+    "saving": "Guardando…",
+    "retry": "Reintentar",
+    "draft": {
+      "restored": "Esto es lo que escribiste la última vez. Aún no está guardado.",
+      "discard": "Empezar de cero"
+    },
+    "visibility": {
+      "expense": "Tu entrenador puede ver este gasto.",
+      "string": "Tu entrenador puede ver tus encordados."
+    },
+    "expense": {
+      "amount": "Importe",
+      "currency": "Moneda",
+      "category": "Concepto",
+      "date": "Fecha",
+      "tournament": "Torneo",
+      "submit": "Guardar gasto",
+      "errors": {
+        "amount": "Escribe un importe mayor que 0.",
+        "category": "Elige el concepto.",
+        "save": "No se pudo guardar el gasto. Lo que escribiste sigue aquí. Inténtalo de nuevo."
+      }
+    },
+    "string": {
+      "racket": "Raqueta",
+      "string": "Cuerda",
+      "same": "La misma: {name}",
+      "other": "Otra cuerda",
+      "otherName": "Nombre de la cuerda (opcional)",
+      "tension": "Tensión (kg)",
+      "crosses": "Tensión de las horizontales (kg)",
+      "looser": "{label}: bajar 0,5 kg",
+      "tighter": "{label}: subir 0,5 kg",
+      "date": "Encordada el",
+      "submit": "Guardar encordado",
+      "loading": "Cargando tus raquetas…",
+      "loadFailed": "No se pudieron cargar tus raquetas ni tu historial de cuerdas.",
+      "noRacket": "Añade primero una raqueta; después anotar un encordado son unos segundos.",
+      "addRacket": "Añadir una raqueta",
+      "errors": {
+        "racket": "Elige una raqueta.",
+        "save": "No se pudo guardar el encordado. Lo que escribiste sigue aquí. Inténtalo de nuevo."
+      }
+    }
+  },
+  "quickSaved": {
+    "title": "Guardado",
+    "saved": "Guardado",
+    "loading": "Mirando qué ha cambiado…",
+    "failed": "Tu registro está guardado. No pudimos cargar lo que cambió.",
+    "nothing": "Tu registro está guardado.",
+    "done": "Listo",
+    "why": "Hemos marcado el cordaje anterior como cambiado. Si pasó otra cosa, tócala.",
+    "reason": {
+      "broke": "Se rompió",
+      "dead": "Se quedó muerto",
+      "other": "Otra cosa"
+    },
+    "retireFailed": "El nuevo encordado está guardado, pero el anterior sigue marcado como puesto en la raqueta. Retíralo en la página de Equipamiento. No vuelvas a guardar este encordado.",
+    "msg": {
+      "matchFirst": "Primer partido registrado. Con un segundo resultado en {surface} podremos mostrar tu balance.",
+      "matchCount": "{count} partidos registrados.",
+      "surfaceRecord": "{surface}: has ganado {wins} de {total} partidos con resultado.",
+      "surfaceUnlock": "{more, plural, one {Un resultado más} other {# resultados más}} en {surface} y podremos mostrar tu balance.",
+      "matchStreak": "{weeks} semanas seguidas con un partido registrado.",
+      "expenseFirst": "Primer gasto registrado. Con el siguiente empieza el total del mes.",
+      "thisMonth": "{total} registrados este mes.",
+      "otherMonth": "{total} registrados en {month}.",
+      "tournamentTotal": "{total} registrados para {name} hasta ahora.",
+      "budgetLine": "{category} esta temporada: {spent} de {planned} previstos.",
+      "noBudget": "Define un presupuesto de temporada en Finanzas para ver el gasto frente a tu plan.",
+      "stringFirst": "Primer encordado registrado en esta raqueta. En el siguiente podremos mostrar cuánto duró este.",
+      "lifeHours": "El cordaje anterior tuvo unas {hours} h de entrenamiento programado. Los tuyos suelen salir a las {usual} h.",
+      "lifeDays": "El cordaje anterior estuvo {days, plural, one {# día} other {# días}}. Los tuyos suelen durar {usual}.",
+      "lifeUnlock": "El cordaje anterior estuvo {days, plural, one {# día} other {# días}}. Con {more, plural, one {un cordaje terminado más} other {# cordajes terminados más}} podremos mostrar cuánto suelen durar los tuyos.",
+      "sessionFirst": "Primera sesión registrada con {name}.",
+      "sessionsThisWeek": "{count, plural, one {# sesión} other {# sesiones}} con {name} esta semana.",
+      "sessionStreak": "{weeks} semanas seguidas con una sesión con {name}.",
+      "tournamentToday": "{name} empieza hoy.",
+      "tournamentTomorrow": "{name} empieza mañana.",
+      "tournamentDays": "Faltan {days} días para {name}."
     }
   }
 }

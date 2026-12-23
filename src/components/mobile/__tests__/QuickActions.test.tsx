@@ -29,6 +29,7 @@ const auth = { role: "coach" as UserRole };
 const createTraining = { mutateAsync: vi.fn(), isPending: false };
 const createMatch = { mutateAsync: vi.fn(), isPending: false };
 const createOpponent = { mutateAsync: vi.fn(), isPending: false };
+const matches: Array<Record<string, unknown>> = [];
 const connections = { connectedPlayers: [] as Array<{ id: string; firstName: string; lastName: string }> };
 
 vi.mock("@/auth/AuthContext", () => ({
@@ -40,9 +41,12 @@ vi.mock("@/store/ConnectionStore", () => ({
 vi.mock("@/hooks/api/queries", () => ({
   useTeams: () => ({ data: [] }),
   useCreateTraining: () => createTraining,
+  useTrainings: () => ({ data: [] }),
+  usePlayerTournaments: () => ({ data: [] }),
 }));
 vi.mock("@/hooks/api/matches", () => ({
   useOpponents: () => ({ data: [] }),
+  useMatches: () => ({ data: matches }),
   useCreateMatch: () => createMatch,
   useCreateOpponent: () => createOpponent,
 }));
@@ -50,8 +54,9 @@ vi.mock("@/hooks/api/matches", () => ({
 import { QuickActions } from "@/components/mobile/QuickActions";
 
 beforeEach(() => {
-  createTraining.mutateAsync.mockReset().mockResolvedValue({ data: {} });
-  createMatch.mutateAsync.mockReset().mockResolvedValue({ data: {} });
+  createTraining.mutateAsync.mockReset().mockImplementation(async (input) => ({ data: { ...input, id: "t-new" } }));
+  createMatch.mutateAsync.mockReset().mockImplementation(async (input) => ({ data: { ...input, id: "m-new" } }));
+  matches.length = 0;
   createOpponent.mutateAsync.mockReset();
   connections.connectedPlayers = [{ id: "p1", firstName: "Alice", lastName: "Adams" }];
 });
@@ -84,13 +89,15 @@ describe("the list (tap one)", () => {
     expect(within(sheet).queryByRole("button", { name: /match score/i })).not.toBeInTheDocument();
   });
 
-  it("offers a player exactly one action: enter a match score", async () => {
+  it("offers a player three actions: score, string job, expense", async () => {
     auth.role = "player";
     render(<QuickActions />);
     const { sheet } = await openSheet();
 
-    expect(within(sheet).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(sheet).getAllByRole("listitem")).toHaveLength(3);
     expect(within(sheet).getByRole("button", { name: /enter a match score/i })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: /log a string job/i })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: /add an expense/i })).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: /log a training/i })).not.toBeInTheDocument();
   });
 
@@ -138,7 +145,9 @@ describe("coach → log a training (tap two)", () => {
     expect(payload).not.toHaveProperty("teamId");
     expect(new Date(payload.endDate).getTime() - new Date(payload.startDate).getTime()).toBe(60 * 60_000);
 
-    // Success closes the sheet.
+    // The coach is told what it changed, then closes the sheet.
+    expect(await within(sheet).findByText("First session on file with Alice Adams.")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(trigger()).toHaveAttribute("data-state", "closed"));
   });
 
@@ -204,7 +213,21 @@ describe("player → enter a match score (tap two)", () => {
     expect(payload).not.toHaveProperty("result");
     expect(createOpponent.mutateAsync).not.toHaveBeenCalled();
 
+    expect(await within(sheet).findByText(/First match on file/)).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(trigger()).toHaveAttribute("data-state", "closed"));
+  });
+
+  it("prefills the surface from the last match on file", async () => {
+    matches.push({ id: "a", date: "2026-05-01", surface: "grass" }, { id: "b", date: "2026-06-01", surface: "clay" });
+    render(<QuickActions />);
+    const { user, sheet } = await openSheet();
+    await user.click(within(sheet).getByRole("button", { name: /enter a match score/i }));
+    await user.type(await within(sheet).findByLabelText("Set 1 — You"), "6");
+    await user.type(within(sheet).getByLabelText("Set 1 — Opponent"), "4");
+    await user.click(within(sheet).getByRole("button", { name: "Save score" }));
+    await waitFor(() => expect(createMatch.mutateAsync).toHaveBeenCalled());
+    expect(createMatch.mutateAsync.mock.calls[0][0].surface).toBe("clay");
   });
 
   it("refuses an empty score without calling the API", async () => {

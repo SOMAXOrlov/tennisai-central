@@ -61,9 +61,9 @@ describe("isProfileComplete", () => {
     // Blank a required one — whitespace does not count as an answer.
     const first = questionsForRole("player").find((q) => !q.optional)!;
     expect(isProfileComplete("player", { ...answers, [first.id]: "   " })).toBe(false);
-    // An empty multi-select does not count either.
-    const multi = questionsForRole("player").find((q) => q.type === "multi" && !q.optional)!;
-    expect(isProfileComplete("player", { ...answers, [multi.id]: [] })).toBe(false);
+    // An empty multi-select does not count either (a coach's focus is one).
+    const multi = questionsForRole("coach").find((q) => q.type === "multi" && !q.optional)!;
+    expect(isProfileComplete("coach", { ...fullAnswers("coach"), [multi.id]: [] })).toBe(false);
   });
 
   it("ignores optional questions (a coach need not name a club)", () => {

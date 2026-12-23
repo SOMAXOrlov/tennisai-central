@@ -17,9 +17,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MAX_SETS, parseSetRows, type SetRowInput, type SetRowsError } from "@/components/matches/setScores";
-import { useCreateMatch, useCreateOpponent, useOpponents } from "@/hooks/api/matches";
+import { useCreateMatch, useCreateOpponent, useMatches, useOpponents } from "@/hooks/api/matches";
 import { useT } from "@/lib/i18n";
-import type { MatchResult, Surface } from "@/types";
+import type { Match, MatchResult, Surface } from "@/types";
 import { buildMatchPayload, toDateInput } from "@/components/mobile/quickActionsModel";
 import { QuickFormError, QuickSheetFooter } from "@/components/mobile/QuickSheetParts";
 
@@ -38,7 +38,7 @@ const SET_ERROR_KEY: Record<SetRowsError, string> = {
 
 const emptyRow = (): SetRowInput => ({ player: "", opponent: "" });
 
-export function QuickMatchScore({ onDone }: { onDone: () => void }) {
+export function QuickMatchScore({ onSaved }: { onSaved: (match: Match) => void }) {
   const { t } = useT();
   const { data: opponents = [] } = useOpponents();
   const createMatch = useCreateMatch();
@@ -56,7 +56,11 @@ export function QuickMatchScore({ onDone }: { onDone: () => void }) {
   const [newFirstName, setNewFirstName] = useState("");
   const [newLastName, setNewLastName] = useState("");
   const [date, setDate] = useState(() => toDateInput(new Date()));
-  const [surface, setSurface] = useState<Surface>("hard");
+  // Prefilled with the surface of the last match on file, until the player picks.
+  const { data: matches = [] } = useMatches();
+  const [pickedSurface, setSurface] = useState<Surface | null>(null);
+  const lastSurface = [...matches].sort((a, b) => b.date.localeCompare(a.date))[0]?.surface;
+  const surface: Surface = pickedSurface ?? lastSurface ?? "hard";
   const [sets, setSets] = useState<SetRowInput[]>([emptyRow()]);
   const [result, setResult] = useState(NO_RESULT);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +103,7 @@ export function QuickMatchScore({ onDone }: { onDone: () => void }) {
         });
         opponentId = created.data.id;
       }
-      await createMatch.mutateAsync(
+      const res = await createMatch.mutateAsync(
         buildMatchPayload({
           opponentId,
           date,
@@ -108,7 +112,7 @@ export function QuickMatchScore({ onDone }: { onDone: () => void }) {
           result: result === NO_RESULT ? null : (result as MatchResult),
         }),
       );
-      onDone();
+      onSaved(res.data);
     } catch (err) {
       // The hooks have already toasted. Keep the input; say why here too.
       setError((err as { message?: string })?.message ?? t("quick.player.errors.save"));

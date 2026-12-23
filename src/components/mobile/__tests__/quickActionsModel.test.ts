@@ -18,9 +18,9 @@ import {
 } from "@/components/mobile/quickActionsModel";
 
 describe("quickActionsFor", () => {
-  it("gives a coach the training log and a player the score entry", () => {
+  it("gives a coach the training log and a player score, string job and expense", () => {
     expect(quickActionsFor("coach")).toEqual(["log-training"]);
-    expect(quickActionsFor("player")).toEqual(["match-score"]);
+    expect(quickActionsFor("player")).toEqual(["match-score", "string-job", "expense"]);
   });
 
   it("gives admins and observers nothing — no trigger opens onto a dead end", () => {

@@ -17,10 +17,10 @@ import type {
   UserRole,
 } from "@/types";
 
-export type QuickActionId = "log-training" | "match-score";
+export type QuickActionId = "log-training" | "match-score" | "expense" | "string-job";
 
 /**
- * One action per role today; the sheet is built to list up to three.
+ * A coach has one action, a player three.
  *
  * Admins get none: nothing an academy admin does is a courtside moment, and a
  * trigger that opens an empty sheet is worse than no trigger.
@@ -40,7 +40,7 @@ export function quickActionsFor(role: UserRole): QuickActionId[] {
     case "coach":
       return ["log-training"];
     case "player":
-      return ["match-score"];
+      return ["match-score", "string-job", "expense"];
     default:
       return [];
   }
