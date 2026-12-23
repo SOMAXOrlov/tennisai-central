@@ -1,9 +1,5 @@
 // ============================================================
 // Which sessions a player can still check in on. Pure.
-//
-// A training stores ONE `playerSessionFeedback`, whoever wrote it last. So a
-// group session a team-mate has already answered is not offered: saving from
-// here would erase their words.
 // ============================================================
 import { differenceInCalendarDays } from "date-fns";
 import { feedbackBy } from "@/lib/roster/playerFile";
@@ -30,21 +26,11 @@ export function attendedSessions(playerId: string, trainings: readonly TrainingS
     .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
 }
 
-export interface CheckInCandidates {
-  /** No check-in yet, newest first. */
-  open: TrainingSession[];
-  /** Recent group sessions left out because a team-mate's check-in is on them. */
-  takenByOthers: number;
-}
-
-export function checkInCandidates(playerId: string, trainings: readonly TrainingSession[], now: Date): CheckInCandidates {
-  const recent = attendedSessions(playerId, trainings, now).filter(
-    (s) => differenceInCalendarDays(now, new Date(s.startDate)) <= CHECKIN_WINDOW_DAYS,
+/** Sessions with no check-in from this player yet, newest first. */
+export function checkInCandidates(playerId: string, trainings: readonly TrainingSession[], now: Date): TrainingSession[] {
+  return attendedSessions(playerId, trainings, now).filter(
+    (s) => differenceInCalendarDays(now, new Date(s.startDate)) <= CHECKIN_WINDOW_DAYS && !feedbackBy(playerId, s),
   );
-  return {
-    open: recent.filter((s) => !s.playerSessionFeedback),
-    takenByOthers: recent.filter((s) => s.playerSessionFeedback && !feedbackBy(playerId, s)).length,
-  };
 }
 
 /**
@@ -54,6 +40,6 @@ export function checkInCandidates(playerId: string, trainings: readonly Training
  */
 export function nudgeSession(playerId: string, trainings: readonly TrainingSession[], now: Date): TrainingSession | null {
   const latest = attendedSessions(playerId, trainings, now).find((s) => new Date(s.endDate).getTime() <= now.getTime());
-  if (!latest || latest.playerSessionFeedback) return null;
+  if (!latest || feedbackBy(playerId, latest)) return null;
   return differenceInCalendarDays(now, new Date(latest.endDate)) <= NUDGE_WINDOW_DAYS ? latest : null;
 }

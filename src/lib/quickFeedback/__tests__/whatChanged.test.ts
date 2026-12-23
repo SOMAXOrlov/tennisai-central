@@ -131,7 +131,7 @@ describe("coach's session", () => {
 
 describe("check-in", () => {
   const said = (energyLevel: number, submittedBy = "p1") => ({
-    playerSessionFeedback: { feeling: "okay" as const, energyLevel, tags: [], submittedAt: "2026-03-01T00:00:00Z", submittedBy },
+    sessionCheckIns: [{ feeling: "okay" as const, energyLevel, tags: [], submittedAt: "2026-03-01T00:00:00Z", submittedBy }],
   });
 
   it("counts this week's sessions and says what a second check-in adds", () => {

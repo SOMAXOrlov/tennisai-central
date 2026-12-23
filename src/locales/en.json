@@ -4199,18 +4199,20 @@
     "loading": "Loading your sessions…",
     "loadFailed": "Could not load your sessions.",
     "none": "No session is waiting for a check-in. Sessions your coach schedules appear here once they start.",
-    "taken": "A group session holds one check-in, and a team-mate has already sent it for a recent one.",
     "which": "Which session?",
     "feeling": "How did it feel?",
     "autoSave": "Pick both and it saves.",
     "submit": "Save check-in",
     "saveFailed": "Could not save the check-in. Your picks are still here. Try again.",
-    "groupVisibility": "This is a group session. Others in it may be able to see what you send.",
     "more": "Add more if you want",
     "note": "Note (optional)",
     "add": "Add to check-in",
     "added": "Added.",
     "moreFailed": "Your check-in is saved, but the extra details were not. Try again.",
     "nudge": "{day}: {title}. Check in when you like."
+  },
+  "sessionFeedback": {
+    "unsigned": "Not signed",
+    "unnamedPlayer": "A player"
   }
 }

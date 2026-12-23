@@ -7,15 +7,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { QuickChip, QuickFormError } from "@/components/mobile/QuickSheetParts";
 import { useSaveTrainingFeedback } from "@/hooks/api/queries";
 import { useT } from "@/lib/i18n";
+import { feedbackBy } from "@/lib/roster/playerFile";
 import { PLAYER_FEEDBACK_TAGS, type PlayerFeedbackTag, type TrainingSession } from "@/types";
 
-export function QuickCheckInExtras({ training }: { training: TrainingSession }) {
+export function QuickCheckInExtras({ playerId, training }: { playerId: string; training: TrainingSession }) {
   const { t } = useT();
   const save = useSaveTrainingFeedback();
   const [tags, setTags] = useState<PlayerFeedbackTag[]>([]);
   const [note, setNote] = useState("");
   const [state, setState] = useState<"idle" | "added" | "failed">("idle");
-  const feedback = training.playerSessionFeedback;
+  const feedback = feedbackBy(playerId, training);
   if (!feedback) return null;
 
   const add = async () => {

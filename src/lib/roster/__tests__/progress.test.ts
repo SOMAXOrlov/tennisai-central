@@ -9,7 +9,7 @@ const session = (days: number, over: Partial<TrainingSession> = {}): TrainingSes
   id: `s${days}`, title: "S", trainingType: "individual", coachId: "c1", playerIds: ["p1"], startDate: ago(days), endDate: ago(days), createdAt: ago(99), ...over,
 });
 const felt = (days: number, energyLevel: number, feeling: "good" | "bad", submittedBy = "p1") =>
-  session(days, { playerIds: ["p1", "p2"], playerSessionFeedback: { feeling, energyLevel, tags: [], submittedAt: ago(days), submittedBy } });
+  session(days, { playerIds: ["p1", "p2"], sessionCheckIns: [{ feeling, energyLevel, tags: [], submittedAt: ago(days), submittedBy }] });
 const match = (days: number, result?: "win" | "loss") => ({ id: `m${days}`, playerId: "p1", date: ago(days), result }) as MatchView;
 
 describe("playerProgress", () => {
@@ -24,6 +24,18 @@ describe("playerProgress", () => {
     const two = [felt(1, 2, "bad"), felt(2, 4, "good")];
     expect(playerProgress("p1", two, [], NOW).current).toMatchObject({ answers: 2, energy: null });
     expect(playerProgress("p1", [...two, felt(3, 3, "good")], [], NOW).current).toMatchObject({ answers: 3, energy: 3, goodOrGreat: 2 });
+  });
+
+  it("counts each player's own answer on a shared session", () => {
+    const both = session(1, {
+      playerIds: ["p1", "p2"],
+      sessionCheckIns: [
+        { feeling: "good", energyLevel: 5, tags: [], submittedBy: "p1" },
+        { feeling: "bad", energyLevel: 1, tags: [], submittedBy: "p2" },
+      ],
+    });
+    expect(playerProgress("p1", [both], [], NOW).current).toMatchObject({ answers: 1, goodOrGreat: 1 });
+    expect(playerProgress("p2", [both], [], NOW).current).toMatchObject({ answers: 1, goodOrGreat: 0 });
   });
 
   it("does not count a team-mate's feedback, or a called-off session", () => {

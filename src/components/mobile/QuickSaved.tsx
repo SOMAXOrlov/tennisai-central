@@ -209,7 +209,7 @@ function CheckInSaved({ playerId, training, onDone }: { playerId: string; traini
   });
   return (
     <Panel sources={[trainings, tournaments]} primary={trainings} lines={lines} onDone={onDone}>
-      <QuickCheckInExtras training={training} />
+      <QuickCheckInExtras playerId={playerId} training={training} />
       <CoachVisibilityNote what="checkin" />
     </Panel>
   );

@@ -42,13 +42,19 @@ describe("pastSessionsOf", () => {
 
 describe("feedbackBy", () => {
   it("never credits one player's words on a team session to another", () => {
-    const team = session({ playerIds: ["p1", "p2"], playerSessionFeedback: said("p2") });
+    const team = session({ playerIds: ["p1", "p2"], sessionCheckIns: [said("p2")] });
     expect(feedbackBy("p1", team)).toBeNull();
     expect(feedbackBy("p2", team)?.feeling).toBe("good");
   });
+  it("finds each player's own among several on one session", () => {
+    const team = session({ playerIds: ["p1", "p2"], sessionCheckIns: [said("p1"), { ...said("p2"), feeling: "good", energyLevel: 1 }] });
+    expect(feedbackBy("p1", team)?.energyLevel).toBe(4);
+    expect(feedbackBy("p2", team)?.energyLevel).toBe(1);
+    expect(feedbackBy("p3", team)).toBeNull();
+  });
   it("takes an unsigned answer only when nobody else was there", () => {
-    expect(feedbackBy("p1", session({ playerSessionFeedback: said() }))).not.toBeNull();
-    expect(feedbackBy("p1", session({ playerIds: ["p1", "p2"], playerSessionFeedback: said() }))).toBeNull();
+    expect(feedbackBy("p1", session({ sessionCheckIns: [said()] }))).not.toBeNull();
+    expect(feedbackBy("p1", session({ playerIds: ["p1", "p2"], sessionCheckIns: [said()] }))).toBeNull();
   });
 });
 
