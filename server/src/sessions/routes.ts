@@ -205,8 +205,11 @@ sessionsRouter.post(
     const diff = diffSessions(proposal, finalSession);
 
     // One training plan per player, the way the Session Builder saves today.
-    const playerIds = stored.playerIds?.length ? stored.playerIds : row.playerId ? [row.playerId] : [];
-    if (playerIds.length === 0) throw new HttpError(409, "This session has no players to save a plan for");
+    const proposedFor = stored.playerIds?.length ? stored.playerIds : row.playerId ? [row.playerId] : [];
+    if (proposedFor.length === 0) throw new HttpError(409, "This session has no players to save a plan for");
+    // A link can end between proposing and saving; nobody is written to after it.
+    const playerIds = await actableMemberIds(me, proposedFor.map((playerId) => ({ playerId })));
+    if (playerIds.length === 0) throw new HttpError(403, "You are no longer linked to anyone in this session");
     const drills = toPlanDrills(finalSession);
     const plans: string[] = [];
     for (const playerId of playerIds) {

@@ -90,7 +90,7 @@ export async function assertGuardianOf(guardianId: string, juniorPlayerId: strin
  *     is a player and the actor is not (for a parent/observer actor the
  *     connection alone is not enough: it must pass mayParentReadChild), OR
  *   - a CONSENTED Guardianship(guardianId=actor, juniorPlayerId=target) exists.
- * Throws 403 otherwise. Connection lookup mirrors trainingPlans `assertCanPlanFor`.
+ * Throws 403 otherwise.
  */
 export async function assertCanActOnPlayer(actorId: string, targetPlayerId: string): Promise<void> {
   if (actorId === targetPlayerId) return;
@@ -102,7 +102,7 @@ export async function assertCanActOnPlayer(actorId: string, targetPlayerId: stri
   });
   if (assignment?.status === "active") return;
 
-  // 2) Accepted/active connection in either direction (same shape as assertCanPlanFor).
+  // 2) Accepted/active connection in either direction.
   const connection = await prisma.connectionRequest.findFirst({
     where: {
       status: "active",
@@ -136,7 +136,8 @@ export async function assertCanActOnPlayer(actorId: string, targetPlayerId: stri
  * Allowed when:
  *   - the actor IS the player, OR
  *   - an ACTIVE CoachAssignment(coachId=actor, playerId=target) exists, OR
- *   - the actor's role is `coach` AND an ACTIVE connection links the two.
+ *   - the actor's role is `coach`, the target's is `player` AND an ACTIVE
+ *     connection links the two.
  * A consenting guardian and a plain connection (observer, another player) are
  * deliberately refused — the same two rungs readablePlayerIds uses for a
  * coach, without the guardianship rung. Used for what a player and their
@@ -166,7 +167,8 @@ export async function assertIsPlayerOrCoach(actorId: string, targetPlayerId: str
       },
       select: { id: true },
     });
-    if (connection) return;
+    // As in assertCanActOnPlayer: a connected colleague is not their player.
+    if (connection && (await roleOf(targetPlayerId)) === "player") return;
   }
 
   throw new HttpError(403, "Only the player and their coach can do this");

@@ -405,7 +405,10 @@ calendarRouter.patch(
   asyncHandler(async (req: AuthedRequest, res) => {
     const d = updateSchema.parse(req.body);
     const parentId = req.params.id.split("_occ_")[0];
-    await assertVisible(parentId, req.userId!);
+    const { playerId } = await assertVisible(parentId, req.userId!);
+    // Having created an event does not outlive the link: the new title would be
+    // sent to the player as a notification.
+    if (playerId && playerId !== req.userId) await assertCanActOnPlayer(req.userId!, playerId);
     // Reassigning the event to another player requires a relationship with them.
     if (d.playerId && d.playerId !== req.userId) {
       await assertCanActOnPlayer(req.userId!, d.playerId);
@@ -439,4 +442,5 @@ async function assertVisible(id: string, userId: string) {
   if (row.createdBy !== userId && row.playerId !== userId) {
     throw new HttpError(403, "You cannot modify this event");
   }
+  return row;
 }

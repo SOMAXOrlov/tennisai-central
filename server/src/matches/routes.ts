@@ -410,19 +410,19 @@ async function resolvePlayerId(userId: string, requested?: string): Promise<stri
 
 /**
  * May the caller see/modify this specific match? True when it is their own
- * match, when they authored the record, or when the relationship to the
- * subject player still holds. Mirrors the trainingPlans read rule
+ * match, when the relationship to the subject player still holds, or, to read
+ * only, when they authored the record. Mirrors the trainingPlans read rule
  * (`createdById` OR `playerId`) extended with the relationship check.
  */
-async function mayAccess(match: Pick<Match, "playerId" | "createdBy">, userId: string): Promise<boolean> {
+async function mayAccess(match: Pick<Match, "playerId" | "createdBy">, userId: string, mode: "read" | "write"): Promise<boolean> {
   if (match.playerId === userId) return true;
   try {
     await assertCanActOnPlayer(userId, match.playerId);
     return true;
   } catch {
-    // Having written a record keeps it readable — except for a parent, whose
-    // access ends with the link.
-    return match.createdBy === userId && (await roleOf(userId)) !== "observer";
+    // Having written a record keeps it readable, not writable: it is the
+    // player's record. For a parent even reading ends with the link.
+    return mode === "read" && match.createdBy === userId && (await roleOf(userId)) !== "observer";
   }
 }
 
@@ -430,7 +430,7 @@ async function mayAccess(match: Pick<Match, "playerId" | "createdBy">, userId: s
 async function accessibleMatch(id: string, userId: string, mode: "read" | "write"): Promise<MatchWithOpponent> {
   const match = await prisma.match.findUnique({ where: { id }, include: withOpponent });
   if (!match) throw new HttpError(404, "Match not found");
-  if (!(await mayAccess(match, userId))) {
+  if (!(await mayAccess(match, userId, mode))) {
     if (mode === "read") throw new HttpError(404, "Match not found");
     throw new HttpError(403, "You are not authorized to modify this match");
   }
