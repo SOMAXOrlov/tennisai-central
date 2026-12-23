@@ -3188,7 +3188,7 @@
       "endDate": "End date",
       "coachNotes": "Coach Notes",
       "coachNotesPrivate": "(private)",
-      "coachNotesPlaceholder": "Not visible to observers",
+      "coachNotesPlaceholder": "Only visible to you",
       "save": "Save Changes",
       "add": "Add Event",
       "saving": "Saving…"

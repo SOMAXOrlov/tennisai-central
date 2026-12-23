@@ -3188,7 +3188,7 @@
       "endDate": "Fecha de fin",
       "coachNotes": "Notas del entrenador",
       "coachNotesPrivate": "(privadas)",
-      "coachNotesPlaceholder": "No se muestran a las familias",
+      "coachNotesPlaceholder": "Solo las ves tú",
       "save": "Guardar los cambios",
       "add": "Añadir evento",
       "saving": "Guardando…"
