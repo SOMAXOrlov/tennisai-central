@@ -14,6 +14,7 @@ import {
 } from "./tournaments/routes";
 import { teamsRouter } from "./teams/routes";
 import { connectionsRouter } from "./connections/routes";
+import { coachRouter } from "./coach/routes";
 import { usersRouter } from "./users/routes";
 import { trainingRequestsRouter } from "./trainingRequests/routes";
 import { calendarRouter } from "./calendar/routes";
@@ -110,6 +111,7 @@ app.use("/api/player-tournaments", playerTournamentsRouter);
 app.use("/api/hidden-tournaments", hiddenTournamentsRouter);
 app.use("/api/teams", teamsRouter);
 app.use("/api/connections", connectionsRouter);
+app.use("/api/coach", coachRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/training-requests", trainingRequestsRouter);
 app.use("/api/calendar", calendarRouter);
