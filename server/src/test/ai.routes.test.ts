@@ -63,7 +63,11 @@ const app = createTestApp([["/api/ai", aiRouter]]);
 const COACH = "user-coach";
 const PLAYER = "user-player";
 
-const asRole = (role: string) => db.user.findUnique.mockResolvedValue({ role });
+/** The caller's role. The player they ask about is always a player. */
+const asRole = (role: string) =>
+  db.user.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) => ({
+    role: where.id === PLAYER ? "player" : role,
+  }));
 
 /** The coach is connected to the player, so authz lets the request through. */
 function connected() {

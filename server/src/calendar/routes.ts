@@ -159,7 +159,7 @@ function projectTraining(t: TrainingForCalendar, viewerId: string): PresentedEve
  * A parent's calendar: their children's events and trainings, plus anything of
  * their own. Built separately from the queries above so that no field is shown
  * to a parent by default: coach notes never, and a group session's free text
- * not at all (it may name the other children).
+ * and a team event's not at all (it may name the other children).
  */
 async function parentCalendar(parentId: string): Promise<PresentedEvent[]> {
   const childIds = await parentReadableChildIds(parentId);
@@ -196,6 +196,7 @@ async function parentCalendar(parentId: string): Promise<PresentedEvent[]> {
       ...present(row),
       playerId: childId,
       playerName: childId ? names.get(childId) : undefined,
+      description: row.teamId ? undefined : (row.description ?? undefined),
       coachNotes: undefined,
       trainingRequestId: undefined,
     };

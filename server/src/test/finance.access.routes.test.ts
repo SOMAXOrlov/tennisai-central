@@ -68,8 +68,12 @@ function budgetRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** The parent holds `level`; nobody else holds anything. */
+/** The linked parent holds `level`; nobody else holds anything. */
 function grant(level: "view" | "add" | "full" | null) {
+  if (level) {
+    db.guardianship.findUnique.mockResolvedValue({ parentalConsent: true });
+    db.user.findUnique.mockResolvedValue({ role: "observer" });
+  }
   db.financeAccessGrant.findUnique.mockResolvedValue(level ? { level } : null);
 }
 
@@ -78,7 +82,9 @@ function connectedCoach() {
   db.financeAccessGrant.findUnique.mockResolvedValue(null);
   db.coachAssignment.findUnique.mockResolvedValue(null);
   db.connectionRequest.findFirst.mockResolvedValue({ id: "conn-1" });
-  db.user.findUnique.mockResolvedValue({ role: "coach", firstName: "Cal", lastName: "Coach" });
+  db.user.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
+    where.id === COACH ? { role: "coach", firstName: "Cal", lastName: "Coach" } : { role: "player" },
+  );
 }
 
 /** Let the delivery funnel run without blowing up on undefined rows. */

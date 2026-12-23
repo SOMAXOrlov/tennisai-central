@@ -26,6 +26,7 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { assertCanActOnPlayer, assertGuardianOf } from "../authz";
+import { resolveFinanceAccess } from "../finance/access";
 import { RECOMMENDER_VERSION } from "./types";
 import { recommendStrings } from "./strings";
 import { recommendTournaments } from "./tournaments";
@@ -119,6 +120,9 @@ recommendRouter.get(
 
     const now = new Date().toISOString();
     const input = await loadTournamentsInput(prisma, req.params.playerId, q.horizonDays, now);
+    // The advice quotes the player's average spending. Whoever may not see their
+    // money gets the general estimate instead.
+    if ((await resolveFinanceAccess(req.userId!, req.params.playerId)) === null) input.finance = [];
     return ok(res, envelope(now, recommendTournaments(input)));
   }),
 );
