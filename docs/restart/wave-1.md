@@ -65,3 +65,19 @@ signup, payments.
 - The final output of the gate commands for each package touched.
 - Every decision you made that the owner might have made differently.
 - What you did not do and what you could not verify.
+
+## Wave 2 (added 2026-12-23, after the owner's follow-up)
+
+The owner added: academy structure with coaches and their players and a view of each
+coach's load; adding players to teams; the coach seeing the progress of players and of
+groups; better training sessions; better match records and stats. Email login and
+password recovery already exist in the code and need only mail credentials on the server.
+
+| # | Branch | Agent | Outcome |
+|---|---|---|---|
+| 6 | `feat/academy-coach-load` | fullstack | The academy admin sees the structure — each coach with their players — and each coach's load, and can rebalance from there. The admin dashboard stops showing sample data. |
+| 7 | `feat/coach-groups-progress` | tennis-coach | Building a team is easy; each team has an overview of its members' activity and results. |
+| 8 | `feat/match-records-stats` | match-stats | Richer quick match record (opponent, result, issue tags); stats over time for a player, reusable on the coach's player file. |
+| 9 | `feat/session-checkin` | player | After a session the player says how it went in a few taps; the coach sees it. |
+
+The same rules apply. Wave-1 code is already merged into the branch you start from.
