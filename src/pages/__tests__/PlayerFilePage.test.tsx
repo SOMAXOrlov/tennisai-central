@@ -41,6 +41,8 @@ vi.mock("@/hooks/api/queries", () => ({
   useEquipment: (id: string) => { asked(id); return equipment; },
   useStringSetups: (id: string) => { asked(id); return setups; },
   useDeleteStringSetup: () => ({ mutate: vi.fn(), isPending: false }),
+  // The racket row now carries the hours-on-this-set control (string workstream).
+  useUpdateStringSetup: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 // Have their own suites and their own queries.
 vi.mock("@/components/matches/IssueSummaryCard", () => ({ IssueSummaryCard: ({ playerId }: { playerId: string }) => <div data-testid="issues">{playerId}</div> }));
