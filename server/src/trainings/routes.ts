@@ -4,6 +4,7 @@ import { Prisma, type Training, type TrainingParticipant, type TrainingBlock } f
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { requireRole, assertCanActOnPlayer } from "../authz";
+import { actableMemberIds } from "../teams/members";
 import { assertLibraryDrillsUsable } from "../trainingPlans/routes";
 import { createNotification } from "../notifications/routes";
 import { calendarLink, clashSuffix, findClashes } from "../calendar/clashes";
@@ -215,8 +216,8 @@ type TrainingWithParticipants = Training & {
 /**
  * Map a DB row to the front-end `TrainingSession` shape.
  *
- * `viewerId` exists for one reason: a block's `coachNotes` is the coach talking
- * to himself ("Ana's toss is drifting left — do not say so in front of the
+ * `viewerId` exists for one reason: `coachNotes`, on the session and on each
+ * block, is the coach talking to himself ("Ana's toss is drifting left — do not say so in front of the
  * group"), and a participant must never receive it. Withheld on the server, not
  * hidden in the client, because a field the client merely declines to render is
  * still a field sitting in the browser's network tab.
@@ -226,6 +227,10 @@ type TrainingWithParticipants = Training & {
  *
  * Check-ins follow the same rule: the owning coach, or a coach taking part
  * (`viewerIsCoach`), gets every participant's; anyone else only their own.
+ * The register is narrower: only the owner gets anybody else's mark, or a note.
+ *
+ * `review` and `analysis` go to every participant on purpose: the session page
+ * shows both to players, and neither form calls itself private.
  */
 function present(t: TrainingWithParticipants, viewerId?: string, viewerIsCoach = false) {
   const ownsIt = viewerId !== undefined && t.coachId === viewerId;
@@ -249,12 +254,12 @@ function present(t: TrainingWithParticipants, viewerId?: string, viewerIsCoach =
     goal: t.goal ?? undefined,
     intensity: (t.intensity ?? undefined) as "low" | "medium" | "high" | undefined,
     notes: t.notes ?? undefined,
-    coachNotes: t.coachNotes ?? undefined,
+    coachNotes: ownsIt ? (t.coachNotes ?? undefined) : undefined,
     review: t.review ?? undefined,
     // Absent rather than empty: a team-mate's answer must change nothing here.
     sessionCheckIns: checkIns.length ? checkIns : undefined,
     analysis: presentAnalysis(t.analysis, seesAll),
-    attendance: presentAttendance(t.participants),
+    attendance: presentAttendance(t.participants, ownsIt ? undefined : (viewerId ?? "")),
     blocks: presentBlocks(t.blocks, ownsIt),
     createdAt: t.createdAt.toISOString(),
   };
@@ -317,15 +322,19 @@ function presentBlocks(blocks: TrainingBlock[] | undefined, includeCoachNotes: b
  * Neither is "absent". A coach who has not opened the session yet is not a
  * coach reporting an empty court, so the array is withheld entirely until at
  * least one mark exists rather than being sent full of blanks.
+ *
+ * With `onlyFor`, that participant's own mark and nobody else's, without the
+ * coach's note: whether a team-mate turned up is not their business.
  */
-function presentAttendance(participants: TrainingParticipant[]) {
+function presentAttendance(participants: TrainingParticipant[], onlyFor?: string) {
   if (!participants.some((p) => p.attendance != null)) return undefined;
-  return participants.map((p) => ({
+  const rows = onlyFor === undefined ? participants : participants.filter((p) => p.playerId === onlyFor);
+  return rows.map((p) => ({
     playerId: p.playerId,
     status: (p.attendance ?? undefined) as (typeof ATTENDANCE_STATUSES)[number] | undefined,
     markedAt: p.attendanceAt?.toISOString(),
     markedBy: p.attendanceBy ?? undefined,
-    note: p.attendanceNote ?? undefined,
+    note: onlyFor === undefined ? (p.attendanceNote ?? undefined) : undefined,
   }));
 }
 
@@ -594,6 +603,12 @@ trainingsRouter.post(
 //    is why a reorder cannot drop `coachNotes`: the notes travel with the block.
 //
 // 3. `scope` FANS THE CHANGE OUT ACROSS A SERIES. See `seriesTargets`.
+//
+// 4. A PARTICIPANT WHOSE LINK TO THE COACH HAS ENDED IS TOLD NOTHING, whatever
+//    changed: the message carries the coach's words. Their row stays where it is
+//    a record (the session is over, or they were marked or checked in), even if
+//    `playerIds` leaves them out. From a session still to come it is removed, or
+//    each edit would keep reaching their calendar. They never block the edit.
 trainingsRouter.patch(
   "/:id",
   requireRole("coach"),
@@ -603,8 +618,9 @@ trainingsRouter.patch(
 
     const playerIds = data.playerIds ? dedupe(data.playerIds) : undefined;
     if (playerIds) {
+      const already = new Set(anchor.participants.map((p) => p.playerId));
       for (const playerId of playerIds) {
-        await assertCanActOnPlayer(req.userId!, playerId);
+        if (!already.has(playerId)) await assertCanActOnPlayer(req.userId!, playerId);
       }
     }
     // `teamId: undefined` means "not being changed"; the team already on the
@@ -617,6 +633,11 @@ trainingsRouter.patch(
     await assertBlocksUsable(req.userId!, data.blocks);
 
     const { targets, skippedPast } = await seriesTargets(anchor, data.scope);
+    const linked = await linkedAmong(req.userId!, [
+      ...(playerIds ?? []),
+      ...targets.flatMap((t) => t.participants.map((p) => p.playerId)),
+    ]);
+    const now = Date.now();
 
     const scalars = {
       title: data.title,
@@ -639,8 +660,14 @@ trainingsRouter.patch(
       Promise.all(
         targets.map(async (target) => {
           const existing = target.participants.map((p) => p.playerId);
-          const removed = playerIds ? existing.filter((id) => !playerIds.includes(id)) : [];
-          const added = playerIds ? playerIds.filter((id) => !existing.includes(id)) : [];
+          const newEnd = target.id === anchor.id && data.endDate ? new Date(data.endDate).getTime() : 0;
+          const over = Math.max(target.endDate.getTime(), newEnd) < now;
+          const removed = existing.filter((id) =>
+            linked.has(id)
+              ? playerIds !== undefined && !playerIds.includes(id)
+              : !over && !hasRecordOf(target, id),
+          );
+          const added = (playerIds ?? []).filter((id) => linked.has(id) && !existing.includes(id));
 
           return tx.training.update({
             where: { id: target.id },
@@ -662,7 +689,7 @@ trainingsRouter.patch(
               // `deleteMany: {}`. And when the roster is unchanged the key is
               // omitted altogether, so a rename touches no participant row at
               // all — which is what keeps the register intact.
-              ...(playerIds && (removed.length || added.length)
+              ...(removed.length || added.length
                 ? {
                     participants: {
                       ...(removed.length ? { deleteMany: { playerId: { in: removed } } } : {}),
@@ -690,7 +717,7 @@ trainingsRouter.patch(
       slot: { trainingId: updated.id, startDate: updated.startDate, endDate: updated.endDate },
       message: `${who} added you to "${updated.title}" on ${when}${many}.`,
     });
-    void notifyPlayers(before.filter((id) => !after.includes(id)), req.userId!, {
+    void notifyPlayers(before.filter((id) => linked.has(id) && !after.includes(id)), req.userId!, {
       type: "training_deleted",
       title: "You were removed from a training",
       slot: { trainingId: updated.id, startDate: updated.startDate, endDate: updated.endDate, deleted: true },
@@ -699,7 +726,7 @@ trainingsRouter.patch(
     // A cancellation is not "an update". A player who reads "Training updated"
     // and turns up to an empty court has been told the wrong thing.
     const cancelled = data.status === "cancelled" && anchor.status !== "cancelled";
-    void notifyPlayers(after.filter((id) => before.includes(id)), req.userId!, {
+    void notifyPlayers(after.filter((id) => linked.has(id) && before.includes(id)), req.userId!, {
       type: cancelled ? "training_deleted" : "training_updated",
       title: cancelled ? "Training cancelled" : "Training updated",
       slot: { trainingId: updated.id, startDate: updated.startDate, endDate: updated.endDate, deleted: cancelled },
@@ -750,12 +777,17 @@ trainingsRouter.delete(
     }
 
     const ids = targets.map((t) => t.id);
+    // As on PATCH: nobody whose link has ended is sent the coach's words.
+    const linked = await linkedAmong(
+      req.userId!,
+      targets.flatMap((t) => t.participants.map((p) => p.playerId)),
+    );
     await prisma.training.deleteMany({ where: { id: { in: ids } } });
 
     const who = await coachName(req.userId!);
     const many = targets.length > 1 ? ` (${targets.length} sessions)` : "";
     void notifyPlayers(
-      targets.flatMap((t) => t.participants.map((p) => p.playerId)),
+      [...linked],
       req.userId!,
       {
         type: "training_deleted",
@@ -963,6 +995,20 @@ async function loadOwnedTraining(id: string, userId: string) {
   if (!existing) throw new HttpError(404, "Training not found");
   if (existing.coachId !== userId) throw new HttpError(403, "You do not own this training");
   return existing;
+}
+
+/** Of these players, the ones this coach is still linked to. */
+async function linkedAmong(coachId: string, playerIds: string[]): Promise<Set<string>> {
+  return new Set(await actableMemberIds(coachId, dedupe(playerIds).map((playerId) => ({ playerId }))));
+}
+
+/** Was this player marked in the register, or did they check in? Then their row is a record. */
+function hasRecordOf(t: TrainingWithParticipants, playerId: string): boolean {
+  const ids = t.participants.map((p) => p.playerId);
+  return (
+    t.participants.some((p) => p.playerId === playerId && p.attendance != null) ||
+    checkInOf(t.playerSessionFeedback, ids, playerId) !== null
+  );
 }
 
 function dedupe(ids: string[]): string[] {

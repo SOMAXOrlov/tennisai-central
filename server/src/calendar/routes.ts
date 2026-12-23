@@ -44,8 +44,11 @@ const baseSchema = z.object({
 const createSchema = baseSchema;
 const updateSchema = baseSchema.partial();
 
-/** Map a DB row to the front-end CalendarEvent shape. */
-function present(e: CalendarEvent): PresentedEvent {
+/**
+ * Map a DB row to the front-end CalendarEvent shape. `coachNotes` is labelled
+ * private on the form, so only whoever created the event is sent it.
+ */
+function present(e: CalendarEvent, viewerId: string): PresentedEvent {
   return {
     id: e.id,
     title: e.title,
@@ -59,7 +62,7 @@ function present(e: CalendarEvent): PresentedEvent {
     playerName: e.playerName ?? undefined,
     teamId: e.teamId ?? undefined,
     tournamentId: e.tournamentId ?? undefined,
-    coachNotes: e.coachNotes ?? undefined,
+    coachNotes: e.createdBy === viewerId ? (e.coachNotes ?? undefined) : undefined,
     createdBy: e.createdBy ?? undefined,
     createdByRole: e.createdByRole ?? undefined,
     trainingRequestId: e.trainingRequestId ?? undefined,
@@ -131,7 +134,7 @@ function projectTraining(t: TrainingForCalendar, viewerId: string): PresentedEve
     endDate: t.endDate.toISOString(),
     location: t.location ?? undefined,
     description: t.description ?? undefined,
-    coachNotes: t.coachNotes ?? undefined,
+    coachNotes: t.coachId === viewerId ? (t.coachNotes ?? undefined) : undefined,
     createdBy: t.coachId,
     createdByRole: "coach",
   };
@@ -193,7 +196,7 @@ async function parentCalendar(parentId: string): Promise<PresentedEvent[]> {
     // An event a child made for themselves may carry no playerId; it is theirs.
     const childId = row.playerId ?? (row.createdBy && names.has(row.createdBy) ? row.createdBy : undefined);
     const shown: PresentedEvent = {
-      ...present(row),
+      ...present(row, parentId),
       playerId: childId,
       playerName: childId ? names.get(childId) : undefined,
       description: row.teamId ? undefined : (row.description ?? undefined),
@@ -348,7 +351,7 @@ calendarRouter.get(
       }),
     ]);
     const now = new Date();
-    const expanded = rows.flatMap((r) => expandRecurrence(present(r), now));
+    const expanded = rows.flatMap((r) => expandRecurrence(present(r, userId), now));
     const projected = trainings.flatMap((t) => projectTraining(t, userId));
     return ok(res, [...expanded, ...projected]);
   }),
@@ -368,7 +371,7 @@ calendarRouter.get(
       where: { id: parentId, ...visibleWhere(req.userId!) },
     });
     if (!row) throw new HttpError(404, "Event not found");
-    const occ = expandRecurrence(present(row), new Date()).find((e) => e.id === req.params.id);
+    const occ = expandRecurrence(present(row, req.userId!), new Date()).find((e) => e.id === req.params.id);
     if (!occ) throw new HttpError(404, "Event not found");
     return ok(res, occ);
   }),
@@ -395,7 +398,7 @@ calendarRouter.post(
       },
     });
     void announceEvent(created, req.userId!, "calendar_event_created", "added");
-    return ok(res, present(created), "Event created", 201);
+    return ok(res, present(created, req.userId!), "Event created", 201);
   }),
 );
 
@@ -415,7 +418,7 @@ calendarRouter.patch(
     }
     const updated = await prisma.calendarEvent.update({ where: { id: parentId }, data: toData(d) });
     void announceEvent(updated, req.userId!, "calendar_event_updated", "changed");
-    return ok(res, present(updated), "Event updated");
+    return ok(res, present(updated, req.userId!), "Event updated");
   }),
 );
 
