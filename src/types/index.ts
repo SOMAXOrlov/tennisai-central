@@ -113,7 +113,10 @@ export type NotificationType =
   | "match_prep_ready"
   // A player registered themselves for a tournament; their coaches are told.
   // Emitted by server/src/tournaments/routes.ts, gated by "tournamentReminders".
-  | "tournament_entry_registered";
+  | "tournament_entry_registered"
+  // The set in a racket reached the hours sets there usually last; the player
+  // and their coach are told once. Gated by "systemNotifications".
+  | "restring_due";
 
 export type TrainingRequestStatus = "pending" | "approved" | "rejected" | "reschedule_proposed" | "cancelled";
 
@@ -541,6 +544,8 @@ export interface StringSetup {
   notes?: string;
   /** Derived by the API: no retiredAt ⇒ this is what is in the frame now. */
   isCurrent: boolean;
+  /** On the current set only: due or not, against how long sets last in this racket. */
+  restring?: { state: "due" | "ok" | "unknown"; dueAtHours?: number; basedOnJobs?: number };
   createdAt: string;
   updatedAt: string;
 }

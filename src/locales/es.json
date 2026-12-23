@@ -3698,5 +3698,83 @@
       "updateFailed": "No se ha podido actualizar el encordado",
       "removeFailed": "No se ha podido eliminar el encordado"
     }
+  },
+  "stringVenue": {
+    "title": "Cordaje para este torneo",
+    "titleFor": "Cordaje para este torneo: {name}",
+    "pickPlayer": "Elige un jugador más abajo para ver su encordado para este torneo.",
+    "loadError": "No se pudo calcular el encordado.",
+    "retry": "Reintentar",
+    "addRacket": "Añadir una raqueta",
+    "noRacket": {
+      "self": "El consejo parte de tu raqueta y todavía no tienes ninguna en tu equipamiento.",
+      "other": "El consejo parte de la raqueta y este jugador todavía no tiene ninguna en su equipamiento."
+    },
+    "change": {
+      "self": "Para este torneo, encorda a {x} en lugar de tu tensión habitual de {y}.",
+      "other": "Para este torneo, encordar a {x} en lugar de la tensión habitual de {y}.",
+      "start": "Para este torneo, encordar a {x} en lugar de {y}, el punto de partida de esta raqueta."
+    },
+    "keep": {
+      "self": "Para este torneo, mantén tu tensión habitual de {x}.",
+      "other": "Para este torneo, mantener la tensión habitual de {x}."
+    },
+    "start": {
+      "self": "Todavía no hay ningún encordado registrado. Un buen punto de partida para este torneo es {x}.",
+      "other": "Todavía no hay ningún encordado registrado. Un buen punto de partida para este torneo es {x}."
+    },
+    "racketLine": "{racket}, verticales. Si las cruces van a otra tensión, cámbialas en la misma medida.",
+    "confidence": {
+      "low": "Orientación aproximada",
+      "medium": "Orientación razonable"
+    },
+    "basis": {
+      "forecast": "Aire: según el pronóstico del tiempo.",
+      "typical": "Aire: es pronto para un pronóstico, así que se usa la media de esta fecha en {years, plural, one {# año anterior} other {# años anteriores}}. Vuelve a mirarlo dos semanas antes.",
+      "observed": "Aire: según el tiempo registrado ese día.",
+      "indoor": "Aire: es pista cubierta, así que se supone la temperatura normal de un pabellón.",
+      "none": "Aire: todavía no hay datos meteorológicos para este torneo."
+    },
+    "alsoInNumber": "Parte de la diferencia es un consejo general para esta raqueta, no por el torneo:",
+    "caution": "El perfil menciona una molestia física. Conviene que la valore un profesional cualificado antes de cambiar el material por ese motivo; este consejo no la tiene en cuenta.",
+    "reason": {
+      "conditions_unavailable": "No se ha ajustado nada por el aire.",
+      "conditions_hot_thin": "El aire es un {absPct} % menos denso que en un día templado a nivel del mar, así que la bola vuela más: motivo para {absKg} kg más.",
+      "conditions_cold_heavy": "El aire es un {absPct} % más denso que en un día templado a nivel del mar, así que la bola se queda más corta: motivo para {absKg} kg menos.",
+      "conditions_neutral": "El aire es parecido al de un día templado a nivel del mar: ningún cambio por él.",
+      "surface_unknown": "La superficie no consta o no hay una regla para ella, así que no se ha ajustado nada.",
+      "surface_same_as_usual": "Es la superficie preferida del perfil, así que la tensión habitual ya le va bien.",
+      "surface_usual_unknown": "La tierra batida es más lenta y quien juega en pistas más rápidas suele bajar unos {stepKg} kg. El perfil no indica la superficie preferida, así que no se ha cambiado nada.",
+      "surface_clay_slower": "La tierra batida frena la bola: motivo para unos {absKg} kg menos. La cantidad exacta es orientativa.",
+      "surface_faster_than_clay": "El perfil prefiere la tierra batida y esta pista es más rápida: motivo para unos {absKg} kg más, por control. La cantidad exacta es orientativa.",
+      "surface_no_rule": "No hay una cifra publicada fiable para cambiar la tensión en esta superficie, así que no se ha ajustado nada.",
+      "venue_capped": "El aire y la superficie apuntan en la misma dirección, pero los efectos no se suman sin más, así que el cambio se limita a {maxKg} kg.",
+      "venue_cancel_out": "El aire y la superficie tiran en direcciones opuestas y se compensan.",
+      "venue_breaker_hold": "Estas condiciones suelen pedir algo más de tensión. Si las cuerdas se rompen a menudo, la tensión no se sube; primero va una cuerda más gruesa o más duradera.",
+      "venue_lower_half_hold": "La tensión no se sube más allá de la mitad del rango del marco ({midpointKg} kg): para un júnior, o cuando prima la comodidad, no compensa un cordaje más firme.",
+      "venue_comfort_note": "Esto sube la tensión para el torneo. Si la raqueta resulta dura para el brazo, conviene volver a la tensión normal.",
+      "band_clamped": "Dentro del rango de {minKg}–{maxKg} kg que se usa para este marco.",
+      "band_unknown": "La raqueta no está vinculada al catálogo, así que se supone un rango típico de {defaultMinKg}–{defaultMaxKg} kg.",
+      "tension_softer": "Medio kilo menos para un cordaje más blando.",
+      "tension_capped_lower_half": "Los últimos {lastTensionKg} kg están en la mitad alta del rango de {minKg}–{maxKg} kg; por comodidad se baja hasta la mitad.",
+      "tension_control": "Medio kilo más para ganar control.",
+      "tension_stiff_frame": "Medio kilo menos para suavizar un marco rígido.",
+      "tension_lower_half": "Parte de la mitad baja del rango de {minKg}–{maxKg} kg por comodidad.",
+      "tension_midpoint": "Parte de la mitad del rango de {minKg}–{maxKg} kg.",
+      "pattern_open": "Medio kilo más por un patrón abierto de {mains}×{crosses}.",
+      "pattern_dense": "Medio kilo menos por un patrón denso de {mains}×{crosses}."
+    },
+    "due": {
+      "badge": "Toca reencordar",
+      "noHours": "Sin horas registradas en este cordaje",
+      "hours": "{hours} h con este cordaje",
+      "interval": "aquí duran unas {hours} h",
+      "noInterval": "el aviso empieza tras dos cordajes terminados con horas",
+      "update": "Actualizar horas",
+      "inputLabel": "Horas jugadas con este cordaje",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "invalid": "Introduce horas entre 0 y {max}."
+    }
   }
 }

@@ -3698,5 +3698,83 @@
       "updateFailed": "Couldn't update the stringing",
       "removeFailed": "Couldn't remove the stringing"
     }
+  },
+  "stringVenue": {
+    "title": "Strings for this event",
+    "titleFor": "Strings for this event — {name}",
+    "pickPlayer": "Choose a player below to see their string setup for this event.",
+    "loadError": "Couldn't work out the string setup.",
+    "retry": "Try again",
+    "addRacket": "Add a racket",
+    "noRacket": {
+      "self": "String advice starts from your racket, and there is none in your equipment yet.",
+      "other": "String advice starts from the racket, and this player has none in their equipment yet."
+    },
+    "change": {
+      "self": "For this event, string at {x} instead of your usual {y}.",
+      "other": "For this event, string at {x} instead of the usual {y}.",
+      "start": "For this event, string at {x} instead of {y}, the starting point for this racket."
+    },
+    "keep": {
+      "self": "For this event, keep your usual {x}.",
+      "other": "For this event, keep the usual {x}."
+    },
+    "start": {
+      "self": "No stringing is logged yet. A good starting point for this event is {x}.",
+      "other": "No stringing is logged yet. A good starting point for this event is {x}."
+    },
+    "racketLine": "{racket}, mains. If the crosses are strung differently, change them by the same amount.",
+    "confidence": {
+      "low": "Rough guide",
+      "medium": "Fair guide"
+    },
+    "basis": {
+      "forecast": "Air: from the weather forecast.",
+      "typical": "Air: too early for a forecast, so this uses the average for this date over {years, plural, one {# previous year} other {# previous years}}. Check again two weeks before.",
+      "observed": "Air: from the weather recorded on the day.",
+      "indoor": "Air: indoors, so normal hall temperature is assumed.",
+      "none": "Air: no weather data is available for this event yet."
+    },
+    "alsoInNumber": "Part of the difference is general advice for this racket, not the event:",
+    "caution": "The profile mentions a physical concern. Please have it assessed by a qualified professional before changing equipment because of it; this advice does not account for it.",
+    "reason": {
+      "conditions_unavailable": "Nothing was adjusted for the air.",
+      "conditions_hot_thin": "The air is {absPct}% thinner than on a mild day at sea level, so the ball flies further: a reason for {absKg} kg more.",
+      "conditions_cold_heavy": "The air is {absPct}% heavier than on a mild day at sea level, so the ball drops shorter: a reason for {absKg} kg less.",
+      "conditions_neutral": "The air is close to a mild day at sea level: no change for it.",
+      "surface_unknown": "The surface is not recorded, or there is no rule for it, so nothing was adjusted for it.",
+      "surface_same_as_usual": "This is the preferred surface on the profile, so the usual tension already suits it.",
+      "surface_usual_unknown": "Clay is slower, and players used to a faster court often go about {stepKg} kg lower. The profile does not say which surface is preferred, so nothing was changed.",
+      "surface_clay_slower": "Clay takes speed off the ball: a reason for about {absKg} kg less. The exact size is a rule of thumb.",
+      "surface_faster_than_clay": "The profile prefers clay and this court is faster: a reason for about {absKg} kg more for control. The exact size is a rule of thumb.",
+      "surface_no_rule": "There is no reliable published figure for changing tension on this surface, so nothing was adjusted for it.",
+      "venue_capped": "Air and surface point the same way, but the effects do not simply add up, so the change is capped at {maxKg} kg.",
+      "venue_cancel_out": "The air and the surface pull in opposite directions and cancel out.",
+      "venue_breaker_hold": "These conditions would usually mean slightly more tension. With frequent string breaks the tension is not raised; a thicker or more durable string comes first.",
+      "venue_lower_half_hold": "The tension is not raised past the middle of the frame's range ({midpointKg} kg): for a junior, or when comfort comes first, a firmer string bed is not worth it.",
+      "venue_comfort_note": "This raises the tension for the event. If the racket feels harsh on the arm, go back to the normal tension.",
+      "band_clamped": "Kept inside the {minKg}–{maxKg} kg range used for this frame.",
+      "band_unknown": "The racket is not linked to the catalogue, so a typical {defaultMinKg}–{defaultMaxKg} kg range is assumed.",
+      "tension_softer": "Half a kilo lower for a softer string bed.",
+      "tension_capped_lower_half": "The last {lastTensionKg} kg is in the upper half of the {minKg}–{maxKg} kg range; for comfort it is brought down to the middle.",
+      "tension_control": "Half a kilo higher for control.",
+      "tension_stiff_frame": "Half a kilo lower to soften a stiff frame.",
+      "tension_lower_half": "Starts in the lower half of the {minKg}–{maxKg} kg range for comfort.",
+      "tension_midpoint": "Starts from the middle of the {minKg}–{maxKg} kg range.",
+      "pattern_open": "Half a kilo more for an open {mains}×{crosses} pattern.",
+      "pattern_dense": "Half a kilo less for a dense {mains}×{crosses} pattern."
+    },
+    "due": {
+      "badge": "Restring due",
+      "noHours": "No hours logged on this set",
+      "hours": "{hours} h on this set",
+      "interval": "sets here last about {hours} h",
+      "noInterval": "the reminder starts after two finished sets with hours",
+      "update": "Update hours",
+      "inputLabel": "Hours played on this set",
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Enter hours between 0 and {max}."
+    }
   }
 }
