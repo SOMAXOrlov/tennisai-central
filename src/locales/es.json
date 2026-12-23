@@ -299,10 +299,6 @@
     },
     "player": {
       "opponent": "Rival",
-      "opponentNotRecorded": "Sin registrar",
-      "opponentNew": "+ Nuevo rival…",
-      "newFirstName": "Nombre del rival",
-      "newLastName": "Apellido del rival",
       "date": "Fecha del partido",
       "surface": "Superficie",
       "surfaces": {
@@ -319,14 +315,12 @@
       "addSet": "Añadir set",
       "removeSet": "Quitar el set {n}",
       "result": "Resultado",
-      "resultNotRecorded": "Sin registrar",
       "win": "Victoria",
       "loss": "Derrota",
       "submit": "Guardar resultado",
       "submitting": "Guardando…",
       "details": "El formato, si fue cubierta o exterior y las estadísticas detalladas se pueden añadir después en Partidos.",
       "errors": {
-        "opponent": "Escribe el nombre y el apellido del rival.",
         "date": "Indica la fecha en que se jugó el partido.",
         "setsIncomplete": "Cada set necesita los juegos de ambos: quita los sets que no jugaste.",
         "setsRange": "Los juegos ganados deben estar entre 0 y 30.",
@@ -2751,18 +2745,6 @@
     "computedFrom": "Calculadas a partir de {sample} que has registrado",
     "computedFromRange": "Calculadas a partir de {sample} que has registrado ({from} – {to}).",
     "overview": "Resumen de tu rendimiento en la temporada.",
-    "updating": "Actualizando…",
-    "windowNote": "La ventana se aplica a {form} y al gráfico de {trend}. El porcentaje de victorias global y las cifras acumuladas de saque, resto y peloteo siempre cubren {sample}.",
-    "windowNoteForm": "el estado de forma",
-    "windowNoteTrend": "tendencia",
-    "window": {
-      "label": "Ventana",
-      "last": "Últimos {count}",
-      "season": "Temporada {year}",
-      "clamped": "{label} (últimos {max})",
-      "lastMax": "Últimos {max}",
-      "all": "Todos"
-    },
     "headline": {
       "matchesPlayed": "Partidos jugados",
       "allWithResult": "todos con resultado registrado",
@@ -2771,16 +2753,13 @@
       "fromWithResult": "de {sample} con resultado",
       "noResults": "todavía sin victorias ni derrotas registradas",
       "winLoss": "Victorias – derrotas (todos)",
-      "winsLosses": "victorias – derrotas",
-      "form": "Forma · {window}",
-      "formCaption": "{record} en los últimos {sample}",
-      "formNoResults": "sin resultados registrados en estos {sample}"
+      "winsLosses": "victorias – derrotas"
     },
     "cards": {
       "bySurface": "Por superficie",
       "bySurfaceDescription": "Porcentaje de victorias por tipo de pista — solo las superficies en las que has jugado · todos los partidos",
       "recentForm": "Estado de forma",
-      "recentFormDescription": "Del más reciente al más antiguo · {window} ({sample})",
+      "recentFormDescription": "Primero los más recientes · {sample}",
       "serve": "Saque",
       "serveDescription": "Acumulado de los datos de saque que has introducido · todos los partidos",
       "returnRally": "Resto y peloteo",
@@ -2789,37 +2768,22 @@
       "recentMatchesDescription": "Abre un partido para ver los porcentajes calculados con sus propios datos",
       "viewAll": "Ver todos",
       "noMatches": "No hay partidos que mostrar.",
-      "trend": "Tendencia",
-      "trendDescription": "Un punto por partido registrado · {window}",
       "byRacquet": "Por raqueta y tensión",
       "byRacquetDescription": "Porcentaje de victorias por raqueta y tensión del cordaje · solo partidos con raqueta indicada · todos los partidos"
     },
     "metric": {
       "firstServeIn": "Primer saque dentro",
-      "firstServeInRequires": "los primeros saques intentados y los que entraron",
       "firstServePointsWon": "Puntos ganados con el primer saque",
-      "firstServePointsWonRequires": "los primeros saques dentro y los puntos ganados con ellos",
       "secondServePointsWon": "Puntos ganados con el segundo saque",
-      "secondServePointsWonRequires": "los segundos saques jugados y los puntos ganados",
       "aces": "Aces",
-      "acesRequires": "los aces",
       "doubleFaults": "Dobles faltas",
-      "doubleFaultsRequires": "las dobles faltas",
       "breakPointsSaved": "Bolas de break salvadas",
-      "breakPointsSavedRequires": "las bolas de break en contra y las salvadas",
       "returnPointsWon": "Puntos al resto ganados",
-      "returnPointsWonRequires": "los puntos al resto jugados y ganados",
       "breakPointsConverted": "Bolas de break convertidas",
-      "breakPointsConvertedRequires": "las bolas de break generadas y convertidas",
       "winners": "Golpes ganadores",
-      "winnersRequires": "los golpes ganadores",
       "unforcedErrors": "Errores no forzados",
-      "unforcedErrorsRequires": "los errores no forzados",
       "winnerToUnforced": "Ganadores : errores no forzados",
-      "winnerToUnforcedRequires": "los golpes ganadores y los errores no forzados",
-      "netPointsWon": "Puntos ganados en la red",
-      "netPointsWonRequires": "las subidas a la red y los puntos ganados en ella",
-      "countPrompt": "Cuenta {requires} al registrar un partido para ver este dato."
+      "netPointsWon": "Puntos ganados en la red"
     },
     "surfaces": {
       "noResult": "sin resultado registrado",
@@ -2833,51 +2797,6 @@
       "noWinRate": "Ninguno de estos partidos tiene victoria o derrota registrada, así que no hay porcentaje para esta ventana.",
       "summary": "{record} · {rate} de victorias en esta ventana."
     },
-    "trend": {
-      "notEnough": "Todavía no hay datos suficientes para mostrar una tendencia",
-      "noneUsable": "Ninguno de {sample} de esta ventana tiene registrado {requires}.",
-      "someUsable": "Solo {usable} de {sample} de esta ventana {has} registrado {requires}; una tendencia necesita al menos {min} puntos.",
-      "hasSingular": "tiene",
-      "hasPlural": "tienen",
-      "twoPoints": "Dos puntos son un par de números, no una tendencia, así que aquí no se dibuja nada.",
-      "plottedFrom": "Dibujado con {usableOfSample} de esta ventana.",
-      "usableOfSample": "{usable} de {sample}",
-      "missingSuffix": " {count, plural, one {# partido no tiene} other {# partidos no tienen}} registrado {requires}, así que la línea se corta ahí: el hueco nunca se rellena.",
-      "completeSuffix": " Todos los partidos de la ventana tienen estos datos.",
-      "resultNotRecorded": " · resultado sin registrar",
-      "resultSuffix": " · {result}",
-      "notEntered": "Estos datos no se introdujeron.",
-      "metricValue": "{label}: ",
-      "percentTick": "{value} %",
-      "metric": {
-        "firstServePct": {
-          "label": "Primer saque dentro",
-          "definition": "Primeros saques dentro sobre el total de primeros saques intentados, en ese partido.",
-          "requires": "los primeros saques intentados y los que entraron"
-        },
-        "firstServeWonPct": {
-          "label": "Puntos ganados con el primer saque",
-          "definition": "Puntos ganados tras un primer saque que entró, en ese partido.",
-          "requires": "los primeros saques dentro y los puntos ganados con ellos"
-        },
-        "secondServeWonPct": {
-          "label": "Puntos ganados con el segundo saque",
-          "definition": "Puntos ganados con el segundo saque, en ese partido.",
-          "requires": "los segundos saques jugados y los puntos ganados con ellos"
-        },
-        "returnPointsWonPct": {
-          "label": "Puntos al resto ganados",
-          "definition": "Puntos al resto ganados, en ese partido.",
-          "requires": "los puntos al resto jugados y los ganados"
-        },
-        "runningWinRatePct": {
-          "label": "Porcentaje de victorias (acumulado)",
-          "definition": "Porcentaje de victorias en todos los partidos con resultado registrado hasta ese partido incluido; solo se mueve cuando hay un resultado registrado.",
-          "requires": "una victoria o derrota registrada"
-        }
-      }
-    },
-    "footnote": "Los porcentajes se calculan al leerlos, a partir de los datos introducidos en cada partido. Un dato muestra {novalue} cuando nunca se introdujeron los recuentos que hay detrás: nunca se muestra como cero, y la línea de tendencia se corta en lugar de saltarse un partido sin datos.",
     "racquets": {
       "none": "Ningún partido tiene raqueta registrada todavía. Elige una al registrar un partido.",
       "untagged": "{count, plural, one {# partido sin} other {# partidos sin}} raqueta registrada.",
@@ -4170,5 +4089,56 @@
       "tournamentTomorrow": "{name} empieza mañana.",
       "tournamentDays": "Faltan {days} días para {name}."
     }
+  },
+  "quickMatch": {
+    "fromScore": "Leído del marcador. Toca para cambiarlo.",
+    "scoreSays": {
+      "win": "El marcador indica victoria. Déjalo así si el partido terminó de otra forma.",
+      "loss": "El marcador indica derrota. Déjalo así si el partido terminó de otra forma."
+    },
+    "recentOpponents": "Rivales que ya tienes registrados",
+    "typeOther": "O escribe otro nombre",
+    "typeName": "Escribe un nombre (opcional)",
+    "tags": {
+      "title": "¿Qué hay que trabajar?",
+      "hint": "Opcional, hasta {max}. Lo veis tú y tu entrenador.",
+      "full": "Es el máximo. Toca una otra vez para quitarla.",
+      "failed": "Ese toque no se guardó. El partido sí está guardado. Inténtalo de nuevo."
+    }
+  },
+  "statsTrend": {
+    "title": "A lo largo del tiempo",
+    "description": "Mes a mes, o por trimestre cuando un mes tiene pocos partidos",
+    "failed": "No se pudieron cargar los datos a lo largo del tiempo.",
+    "empty": "Todavía no hay nada que comparar. Registra un partido con su marcador y esto empezará a llenarse.",
+    "pick": "Elige un dato",
+    "metric": {
+      "winRatePct": "Partidos ganados",
+      "gamesWonPct": "Juegos ganados",
+      "firstServePct": "Primer saque dentro",
+      "firstServeWonPct": "Puntos ganados con el primer saque",
+      "secondServeWonPct": "Puntos ganados con el segundo saque",
+      "returnPointsWonPct": "Puntos al resto ganados"
+    },
+    "sample": {
+      "winRatePct": "{won} de {total} ganados",
+      "gamesWonPct": "{won} de {total} juegos",
+      "firstServePct": "{won} de {total} primeros saques dentro",
+      "firstServeWonPct": "{won} de {total} puntos",
+      "secondServeWonPct": "{won} de {total} puntos",
+      "returnPointsWonPct": "{won} de {total} puntos"
+    },
+    "withMatches": "{from} · {sample}",
+    "tooFew": "{from} · muy pocos para un porcentaje",
+    "none": "Nada introducido",
+    "quarter": "{from} – {to}",
+    "notEnough": "Todavía no hay suficientes partidos",
+    "soFar": "Por ahora hay datos de {sample}. Cada partido que registres suma.",
+    "ruleResults": "Un porcentaje necesita {results} partidos con resultado en el periodo. Una tendencia necesita {buckets} periodos así.",
+    "ruleGames": "Un porcentaje necesita {matches} partidos y {points} juegos en el periodo. Una tendencia necesita {buckets} periodos así. Los super tie-breaks no cuentan como juegos.",
+    "rulePoints": "Un porcentaje necesita {matches} partidos y {points} puntos contados en el periodo. Una tendencia necesita {buckets} periodos así.",
+    "notCounted": "Sin introducir todavía: {list}.",
+    "countsTitle": "¿Quieres datos de saque y resto?",
+    "countsBody": "Abre un partido en Partidos y añade lo que sepas, como los primeros saques dentro o las dobles faltas. Es opcional."
   }
 }
