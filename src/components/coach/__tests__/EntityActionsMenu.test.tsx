@@ -154,6 +154,6 @@ describe("TeamActionsMenu", () => {
     mount(<TeamActionsMenu team={SQUAD} />);
     await user.click(screen.getByRole("button", { name: "Actions for U14 Squad" }));
     await user.click(await screen.findByRole("menuitem", { name: /manage team/i }));
-    expect(screen.getByTestId("loc")).toHaveTextContent("/teams?team=t1");
+    expect(screen.getByTestId("loc")).toHaveTextContent("/teams/t1");
   });
 });

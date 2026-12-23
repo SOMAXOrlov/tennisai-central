@@ -311,12 +311,23 @@ export function useDeleteTeam() {
   });
 }
 
-export function useAddTeamMember() {
+/** Under the `teams` key, so any change to a team refreshes its numbers too. */
+export function useTeamOverview(teamId: string | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.teams, teamId, "overview"],
+    queryFn: async () => (await teamsApi.getOverview(teamId!)).data,
+    enabled: !!teamId,
+    // A coach comes back here straight after taking a register.
+    staleTime: 0,
+  });
+}
+
+export function useAddTeamMembers() {
   const inv = useInvalidateRelated();
   return useMutation({
-    mutationFn: ({ teamId, player }: { teamId: string; player: ConnectedPlayer }) => teamsApi.addTeamMember(teamId, player),
-    onSuccess: () => { inv.team(); toastSuccess("toast.team.playerAdded"); },
-    onError: (e: unknown) => toastError("toast.team.addPlayerFailed", e),
+    mutationFn: ({ teamId, players }: { teamId: string; players: ConnectedPlayer[] }) => teamsApi.addTeamMembers(teamId, players),
+    onSuccess: (_res, { players }) => { inv.team(); toastSuccess("toast.team.playersAdded", { count: players.length }); },
+    onError: (e: unknown) => toastError("toast.team.addPlayersFailed", e),
   });
 }
 

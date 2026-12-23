@@ -235,6 +235,51 @@ export interface Team {
   updatedAt: string;
 }
 
+export interface AttendanceCount {
+  /** Present or late. */
+  attended: number;
+  /** Every mark, excused absences included. */
+  marked: number;
+}
+
+export interface MatchCount {
+  played: number;
+  won: number;
+  lost: number;
+}
+
+/** One 28-day period of a team, counted from its currently linked members. */
+export interface TeamPeriod {
+  /** Sessions created for this team. */
+  sessions: number;
+  /** Of those, how many had the register taken. */
+  registers: number;
+  attendance: AttendanceCount;
+  matches: MatchCount;
+}
+
+export interface TeamMemberOverview {
+  id: string;
+  firstName: string;
+  lastName: string;
+  lastLogged: CoachPlayer["lastLogged"];
+  /** Every session the coach ran with this player, team or not. */
+  sessions: number;
+  attendance: AttendanceCount;
+  matches: MatchCount;
+  /** Rackets with strings in them, by whether the set is due. */
+  strings: { due: number; ok: number; unknown: number };
+}
+
+/** GET /api/teams/:id/overview */
+export interface TeamOverview {
+  team: Team;
+  windowDays: number;
+  current: TeamPeriod;
+  previous: TeamPeriod;
+  members: TeamMemberOverview[];
+}
+
 // --- Calendar ---
 
 export interface CalendarEvent {
