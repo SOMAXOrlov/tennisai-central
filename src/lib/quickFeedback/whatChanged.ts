@@ -11,6 +11,8 @@
 // Nobody is compared with anybody else.
 // ============================================================================
 import { differenceInCalendarDays, differenceInCalendarWeeks, format } from "date-fns";
+import { feedbackBy } from "@/lib/roster/playerFile";
+import { attendedSessions } from "@/lib/sessionCheckIn";
 import type {
   FinanceEntry,
   FinanceSummary,
@@ -237,4 +239,38 @@ export function trainingChanges(input: {
   const weeks = weekStreak(same.map((s) => new Date(s.startDate)).filter((d) => d <= now), now);
   if (weeks >= 2) lines.push({ code: "sessionStreak", vars: { name, weeks } });
   return lines;
+}
+
+/** How many of the player's own check-ins are set side by side. */
+export const RECENT_CHECKINS = 5;
+
+export function checkInChanges(input: {
+  now: Date;
+  playerId: string;
+  saved: TrainingSession;
+  trainings?: readonly TrainingSession[];
+  tournaments?: readonly PlayerTournament[];
+}): ChangeLine[] {
+  const { now, playerId, saved, trainings, tournaments } = input;
+  const lines: Array<ChangeLine | null> = [];
+  if (trainings) {
+    const mine = attendedSessions(playerId, withSaved<TrainingSession>(trainings, saved), now);
+    const thisWeek = mine.filter(
+      (s) => differenceInCalendarWeeks(now, new Date(s.startDate), { weekStartsOn: 1 }) === 0,
+    ).length;
+    if (thisWeek > 0) lines.push({ code: "mySessionsThisWeek", vars: { count: thisWeek } });
+    // Newest first. Only check-ins signed by this player count as theirs.
+    const checked = mine.filter((s) => feedbackBy(playerId, s));
+    if (checked.length === 1) {
+      lines.push({ code: "checkInFirst" });
+    } else if (checked.length > 1) {
+      const recent = checked.slice(0, RECENT_CHECKINS).reverse();
+      const levels = recent.map((s) => feedbackBy(playerId, s)!.energyLevel).join(" · ");
+      lines.push({ code: "checkInEnergy", vars: { count: recent.length, levels } });
+    }
+    const weeks = weekStreak(checked.map((s) => new Date(s.startDate)), now);
+    if (weeks >= 2) lines.push({ code: "checkInStreak", vars: { weeks } });
+  }
+  lines.push(nextTournament(tournaments, now));
+  return compact(lines);
 }

@@ -18,9 +18,9 @@ import {
 } from "@/components/mobile/quickActionsModel";
 
 describe("quickActionsFor", () => {
-  it("gives a coach the training log and a player score, string job and expense", () => {
+  it("gives a coach the training log and a player check-in, score, string job and expense", () => {
     expect(quickActionsFor("coach")).toEqual(["log-training"]);
-    expect(quickActionsFor("player")).toEqual(["match-score", "string-job", "expense"]);
+    expect(quickActionsFor("player")).toEqual(["session-checkin", "match-score", "string-job", "expense"]);
   });
 
   it("gives admins and observers nothing — no trigger opens onto a dead end", () => {
@@ -30,9 +30,9 @@ describe("quickActionsFor", () => {
     expect(quickActionsFor("admin")).toEqual([]);
   });
 
-  it("never lists more than three actions for any role", () => {
+  it("never lists more than four actions for any role", () => {
     for (const role of ["player", "coach", "observer", "admin"] as const) {
-      expect(quickActionsFor(role).length).toBeLessThanOrEqual(3);
+      expect(quickActionsFor(role).length).toBeLessThanOrEqual(4);
     }
   });
 });

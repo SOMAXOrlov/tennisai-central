@@ -4096,7 +4096,8 @@
     },
     "visibility": {
       "expense": "Your coach can see this expense.",
-      "string": "Your coach can see your string jobs."
+      "string": "Your coach can see your string jobs.",
+      "checkin": "Your coach can see this check-in."
     },
     "expense": {
       "amount": "Amount",
@@ -4168,7 +4169,33 @@
       "sessionStreak": "{weeks} weeks in a row with a session with {name}.",
       "tournamentToday": "{name} starts today.",
       "tournamentTomorrow": "{name} starts tomorrow.",
-      "tournamentDays": "{days} days to {name}."
+      "tournamentDays": "{days} days to {name}.",
+      "mySessionsThisWeek": "{count, plural, one {# session} other {# sessions}} on your schedule so far this week.",
+      "checkInFirst": "First check-in on file. With a second one we can set them side by side.",
+      "checkInEnergy": "Energy in your last {count} check-ins, oldest first: {levels}.",
+      "checkInStreak": "{weeks} weeks in a row with a check-in."
     }
+  },
+  "checkIn": {
+    "menu": {
+      "title": "Session check-in",
+      "description": "Energy and how it felt."
+    },
+    "loading": "Loading your sessions…",
+    "loadFailed": "Could not load your sessions.",
+    "none": "No session is waiting for a check-in. Sessions your coach schedules appear here once they start.",
+    "taken": "A group session holds one check-in, and a team-mate has already sent it for a recent one.",
+    "which": "Which session?",
+    "feeling": "How did it feel?",
+    "autoSave": "Pick both and it saves.",
+    "submit": "Save check-in",
+    "saveFailed": "Could not save the check-in. Your picks are still here. Try again.",
+    "groupVisibility": "This is a group session. Others in it may be able to see what you send.",
+    "more": "Add more if you want",
+    "note": "Note (optional)",
+    "add": "Add to check-in",
+    "added": "Added.",
+    "moreFailed": "Your check-in is saved, but the extra details were not. Try again.",
+    "nudge": "{day}: {title}. Check in when you like."
   }
 }
