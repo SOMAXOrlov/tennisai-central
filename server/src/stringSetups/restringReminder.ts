@@ -91,7 +91,7 @@ export async function notifyIfRestringDue(
           userId,
           title: "A player's racket is due for a restring",
           message: `${player?.firstName ?? "Your player"}'s ${racketName} is due for new strings: ${facts}`,
-          linkTo: "/players",
+          linkTo: `/players/${playerId}`,
         })),
     ];
 
