@@ -79,12 +79,15 @@ function useInvalidateRelated() {
       qc.invalidateQueries({ queryKey: queryKeys.financeSummary(playerId) });
     },
     equipment: (playerId: string) => {
+      qc.invalidateQueries({ queryKey: ["stringAdvice", playerId] });
       qc.invalidateQueries({ queryKey: queryKeys.equipment(playerId) });
       // Deleting a racket takes its stringing history with it.
       qc.invalidateQueries({ queryKey: queryKeys.stringSetups(playerId) });
     },
     stringSetups: (playerId: string) => {
       qc.invalidateQueries({ queryKey: queryKeys.stringSetups(playerId) });
+      // Venue advice starts from the last logged tension.
+      qc.invalidateQueries({ queryKey: ["stringAdvice", playerId] });
       // A match shows the tension that was in the racket on its day, and the
       // statistics split by it — both are read from this history.
       qc.invalidateQueries({ queryKey: ["matches"] });
