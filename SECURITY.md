@@ -290,6 +290,15 @@ real PostgreSQL, a browser or the live server. The tests are in
   All of these now need a live link. Reading a match one recorded does not.
 - Two connected coaches could read each other's match notes and save training
   plans onto each other.
+- Editing, cancelling or deleting a training notified players whose link had
+  ended, with the session's new title. They are no longer told, and an edit takes
+  them off a session still to come; a session that is over, or where they were
+  marked or checked in, keeps their place.
+- A coach's private notes on a session or a calendar event, and the whole
+  attendance register with its notes, were in the response sent to every
+  participant, though the page did not show them. Notes now go only to whoever
+  owns the session or event, and a participant gets their own mark alone
+  (`server/src/trainings/privacy.routes.test.ts`).
 
 No route added after the first review was found to skip the shared helpers.
 
@@ -311,9 +320,9 @@ nothing verifies that a "parent" is one.
 
 **Known and not fixed**
 
-- `PATCH /api/trainings/:id` lets a coach rename or move a session after the link
-  to a player in it has ended, and notifies that player with the new title. That
-  file was being changed by someone else at the time.
+- When a coach edits a session that is already over, a former player who took part
+  still sees the new text in their own history. They are not notified. Their place
+  on it is kept because it is a record.
 - Coach load counts sessions from the 28 days before a member joined, and in an
   academy with one player the per-coach counts are that player's.
 
