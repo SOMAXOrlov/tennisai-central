@@ -299,10 +299,6 @@
     },
     "player": {
       "opponent": "Opponent",
-      "opponentNotRecorded": "Not recorded",
-      "opponentNew": "+ New opponent…",
-      "newFirstName": "Opponent's first name",
-      "newLastName": "Opponent's last name",
       "date": "Date played",
       "surface": "Surface",
       "surfaces": {
@@ -319,14 +315,12 @@
       "addSet": "Add set",
       "removeSet": "Remove set {n}",
       "result": "Result",
-      "resultNotRecorded": "Not recorded",
       "win": "Win",
       "loss": "Loss",
       "submit": "Save score",
       "submitting": "Saving…",
       "details": "Format, indoor/outdoor and detailed counts can be added later in Matches.",
       "errors": {
-        "opponent": "Enter the opponent's first and last name.",
         "date": "Enter the date the match was played.",
         "setsIncomplete": "Every set needs both games won — remove any set you did not play.",
         "setsRange": "Games won must be between 0 and 30.",
@@ -2751,18 +2745,6 @@
     "computedFrom": "Computed from the {sample} you logged",
     "computedFromRange": "Computed from the {sample} you logged ({from} – {to}).",
     "overview": "Your season performance overview.",
-    "updating": "Updating…",
-    "windowNote": "The window applies to {form} and the {trend} chart. Overall win rate and the pooled serve, return and rally figures always cover all {sample}.",
-    "windowNoteForm": "recent form",
-    "windowNoteTrend": "trend",
-    "window": {
-      "label": "Window",
-      "last": "Last {count}",
-      "season": "Season {year}",
-      "clamped": "{label} (last {max})",
-      "lastMax": "Last {max}",
-      "all": "All"
-    },
     "headline": {
       "matchesPlayed": "Matches played",
       "allWithResult": "all with a recorded result",
@@ -2771,16 +2753,13 @@
       "fromWithResult": "from {sample} with a result",
       "noResults": "no win/loss recorded yet",
       "winLoss": "Win – loss (all matches)",
-      "winsLosses": "wins – losses",
-      "form": "Form · {window}",
-      "formCaption": "{record} in the last {sample}",
-      "formNoResults": "no results recorded in these {sample}"
+      "winsLosses": "wins – losses"
     },
     "cards": {
       "bySurface": "By surface",
       "bySurfaceDescription": "Win rate per court type — only surfaces you have played · all matches",
       "recentForm": "Recent form",
-      "recentFormDescription": "Newest first · {window} ({sample})",
+      "recentFormDescription": "Newest first · {sample}",
       "serve": "Serve",
       "serveDescription": "Pooled from the serve counts you entered · all matches",
       "returnRally": "Return & rally",
@@ -2789,37 +2768,22 @@
       "recentMatchesDescription": "Open a match to see the percentages computed from its own counts",
       "viewAll": "View all",
       "noMatches": "No matches to show.",
-      "trend": "Trend",
-      "trendDescription": "One point per logged match · {window}",
       "byRacquet": "By racket & tension",
       "byRacquetDescription": "Win rate per frame and string tension · only matches tagged with a racket · all matches"
     },
     "metric": {
       "firstServeIn": "1st serve in",
-      "firstServeInRequires": "first-serve attempts and serves in",
       "firstServePointsWon": "1st serve points won",
-      "firstServePointsWonRequires": "first serves in and points won behind them",
       "secondServePointsWon": "2nd serve points won",
-      "secondServePointsWonRequires": "second serves played and points won",
       "aces": "Aces",
-      "acesRequires": "aces",
       "doubleFaults": "Double faults",
-      "doubleFaultsRequires": "double faults",
       "breakPointsSaved": "Break points saved",
-      "breakPointsSavedRequires": "break points faced and saved",
       "returnPointsWon": "Return points won",
-      "returnPointsWonRequires": "return points played and won",
       "breakPointsConverted": "Break points converted",
-      "breakPointsConvertedRequires": "break points created and converted",
       "winners": "Winners",
-      "winnersRequires": "winners",
       "unforcedErrors": "Unforced errors",
-      "unforcedErrorsRequires": "unforced errors",
       "winnerToUnforced": "Winners : unforced errors",
-      "winnerToUnforcedRequires": "winners and unforced errors",
-      "netPointsWon": "Net points won",
-      "netPointsWonRequires": "net approaches and net points won",
-      "countPrompt": "Count {requires} when logging a match to see this."
+      "netPointsWon": "Net points won"
     },
     "surfaces": {
       "noResult": "no result recorded",
@@ -2833,51 +2797,6 @@
       "noWinRate": "None of these matches has a recorded win or loss, so there is no win rate for this window.",
       "summary": "{record} · {rate} win rate over this window."
     },
-    "trend": {
-      "notEnough": "Not enough data yet to show a trend",
-      "noneUsable": "None of the {sample} in this window has {requires} recorded.",
-      "someUsable": "Only {usable} of the {sample} in this window {has} {requires} recorded — a trend needs at least {min} points.",
-      "hasSingular": "has",
-      "hasPlural": "have",
-      "twoPoints": "Two points are a pair of numbers, not a trend, so nothing is plotted here.",
-      "plottedFrom": "Plotted from {usableOfSample} in this window.",
-      "usableOfSample": "{usable} of the {sample}",
-      "missingSuffix": " {count, plural, one {# match has} other {# matches have}} no {requires} recorded, so the line breaks there — the gap is never filled in.",
-      "completeSuffix": " Every match in the window has these counts.",
-      "resultNotRecorded": " · result not recorded",
-      "resultSuffix": " · {result}",
-      "notEntered": "These counts were not entered.",
-      "metricValue": "{label}: ",
-      "percentTick": "{value}%",
-      "metric": {
-        "firstServePct": {
-          "label": "1st serve in",
-          "definition": "First serves in, as a share of first-serve attempts, for that single match.",
-          "requires": "first-serve attempts and first serves in"
-        },
-        "firstServeWonPct": {
-          "label": "1st serve points won",
-          "definition": "Points won behind a first serve that landed in, for that single match.",
-          "requires": "first serves in and first-serve points won"
-        },
-        "secondServeWonPct": {
-          "label": "2nd serve points won",
-          "definition": "Points won on second serve, for that single match.",
-          "requires": "second serves played and second-serve points won"
-        },
-        "returnPointsWonPct": {
-          "label": "Return points won",
-          "definition": "Return points won, for that single match.",
-          "requires": "return points played and return points won"
-        },
-        "runningWinRatePct": {
-          "label": "Win rate (running)",
-          "definition": "Win rate across every match with a recorded result up to and including that match — it only moves when a result was recorded.",
-          "requires": "a recorded win or loss"
-        }
-      }
-    },
-    "footnote": "Percentages are computed on read from the raw counts entered for each match. A metric shows {novalue} when the counts behind it were never entered — it is never shown as zero, and the trend line breaks rather than bridging a match with no counts.",
     "racquets": {
       "none": "No match has a racket recorded yet. Pick one when you log a match.",
       "untagged": "{count, plural, one {# match has} other {# matches have}} no racket recorded.",
@@ -4175,6 +4094,57 @@
       "checkInEnergy": "Energy in your last {count} check-ins, oldest first: {levels}.",
       "checkInStreak": "{weeks} weeks in a row with a check-in."
     }
+  },
+  "quickMatch": {
+    "fromScore": "Read from the score. Tap to change it.",
+    "scoreSays": {
+      "win": "The score reads as a win. Keep this if the match ended another way.",
+      "loss": "The score reads as a loss. Keep this if the match ended another way."
+    },
+    "recentOpponents": "Opponents you have on file",
+    "typeOther": "Or type another name",
+    "typeName": "Type a name (optional)",
+    "tags": {
+      "title": "What needs work?",
+      "hint": "Optional, up to {max}. You and your coach can see these.",
+      "full": "That is the maximum. Tap one again to take it back.",
+      "failed": "That tap was not saved. The match itself is saved. Try again."
+    }
+  },
+  "statsTrend": {
+    "title": "Over time",
+    "description": "Month by month, or by quarter when a month has too few matches",
+    "failed": "Couldn't load the figures over time.",
+    "empty": "Nothing to compare yet. Log a match with its score and this starts to fill.",
+    "pick": "Pick a figure",
+    "metric": {
+      "winRatePct": "Matches won",
+      "gamesWonPct": "Games won",
+      "firstServePct": "1st serve in",
+      "firstServeWonPct": "1st serve points won",
+      "secondServeWonPct": "2nd serve points won",
+      "returnPointsWonPct": "Return points won"
+    },
+    "sample": {
+      "winRatePct": "won {won} of {total}",
+      "gamesWonPct": "{won} of {total} games",
+      "firstServePct": "{won} of {total} first serves in",
+      "firstServeWonPct": "{won} of {total} points",
+      "secondServeWonPct": "{won} of {total} points",
+      "returnPointsWonPct": "{won} of {total} points"
+    },
+    "withMatches": "{from} · {sample}",
+    "tooFew": "{from} · too few for a percentage",
+    "none": "Nothing entered",
+    "quarter": "{from} – {to}",
+    "notEnough": "Not enough matches yet",
+    "soFar": "So far there is data from {sample}. Every match you log counts towards it.",
+    "ruleResults": "A percentage needs {results} matches with a result in the period. A trend needs {buckets} such periods.",
+    "ruleGames": "A percentage needs {matches} matches and {points} games in the period. A trend needs {buckets} such periods. Match tie-breaks are not counted as games.",
+    "rulePoints": "A percentage needs {matches} matches and {points} counted points in the period. A trend needs {buckets} such periods.",
+    "notCounted": "Not entered yet: {list}.",
+    "countsTitle": "Want serve and return numbers?",
+    "countsBody": "Open a match in Matches and add the counts you know, such as first serves in or double faults. They are optional."
   },
   "checkIn": {
     "menu": {

@@ -9,9 +9,12 @@
 
 import { format } from "date-fns";
 import type {
+  Match,
   MatchCreateInput,
   MatchResult,
   MatchSetScore,
+  Opponent,
+  OpponentCreateInput,
   Surface,
   TrainingSession,
   UserRole,
@@ -108,6 +111,52 @@ export function buildTrainingPayload(input: LogTrainingInput): Omit<TrainingSess
 }
 
 // ─── Player: enter a match score ────────────────────────────────────────────
+
+/** How many opponents fit as chips before the row becomes a list to read. */
+export const OPPONENT_CHIPS = 5;
+
+export function opponentName(o: Pick<Opponent, "firstName" | "lastName">): string {
+  return `${o.firstName} ${o.lastName}`.trim();
+}
+
+/** Case, accents and spacing do not make a different person. */
+const plain = (name: string) =>
+  name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
+
+/**
+ * The opponents to offer: last played first, then newest on file. Once
+ * something is typed, only the ones it could be.
+ */
+export function suggestOpponents(
+  opponents: readonly Opponent[],
+  matches: readonly Match[],
+  typed: string,
+): Opponent[] {
+  const lastPlayed = new Map<string, string>();
+  for (const m of matches) {
+    if (m.opponentId && m.date > (lastPlayed.get(m.opponentId) ?? "")) lastPlayed.set(m.opponentId, m.date);
+  }
+  const query = plain(typed);
+  return opponents
+    .filter((o) => plain(opponentName(o)).includes(query))
+    .sort(
+      (a, b) =>
+        (lastPlayed.get(b.id) ?? "").localeCompare(lastPlayed.get(a.id) ?? "") ||
+        b.createdAt.localeCompare(a.createdAt),
+    )
+    .slice(0, OPPONENT_CHIPS);
+}
+
+/** Someone already on file under exactly this name, so typing it adds no twin. */
+export function findOpponent(opponents: readonly Opponent[], typed: string): Opponent | undefined {
+  return opponents.find((o) => plain(opponentName(o)) === plain(typed));
+}
+
+/** One free-text box → the two name fields. One word is a first name only. */
+export function splitOpponentName(typed: string): OpponentCreateInput {
+  const [firstName, ...rest] = typed.trim().split(/\s+/);
+  return { firstName, lastName: rest.join(" ") };
+}
 
 export interface MatchScoreInput {
   opponentId: string | null;

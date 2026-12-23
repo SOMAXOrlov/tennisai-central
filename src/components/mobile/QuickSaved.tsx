@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CoachVisibilityNote } from "@/components/CoachVisibilityNote";
 import { QuickCheckInExtras } from "@/components/mobile/QuickCheckInExtras";
 import { QuickChip, QuickFormError, QuickSheetFooter } from "@/components/mobile/QuickSheetParts";
+import { QuickMatchTags } from "@/components/mobile/QuickMatchTags";
 import type { SavedStringJob } from "@/components/mobile/QuickStringJob";
 import { useMatches } from "@/hooks/api/matches";
 import {
@@ -110,8 +111,16 @@ function Panel({
 function MatchSaved({ match, onDone }: { match: Match; onDone: () => void }) {
   const matches = useMatches();
   const tournaments = usePlayerTournaments();
+  const [tagging, setTagging] = useState(false);
   const lines = matchChanges({ now: new Date(), saved: match, matches: matches.data, tournaments: tournaments.data });
-  return <Panel sources={[matches, tournaments]} primary={matches} lines={lines} onDone={onDone} />;
+  // Every tag refetches the match list. Once tagging has begun that refetch
+  // must not blank the lines above the chips and move them under the thumb.
+  const sources = tagging && matches.data ? [] : [matches, tournaments];
+  return (
+    <Panel sources={sources} primary={matches} lines={lines} onDone={onDone}>
+      <QuickMatchTags matchId={match.id} onTag={() => setTagging(true)} />
+    </Panel>
+  );
 }
 
 function ExpenseSaved({ playerId, entry, onDone }: { playerId: string; entry: FinanceEntry; onDone: () => void }) {
