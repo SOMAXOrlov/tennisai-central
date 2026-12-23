@@ -62,6 +62,7 @@ const NotificationSettingsPage = lazy(() => import("./pages/NotificationSettings
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const PlayersPage = lazy(() => import("./pages/PlayersPage"));
+const PlayerFilePage = lazy(() => import("./pages/PlayerFilePage"));
 const TrainingsPage = lazy(() => import("./pages/TrainingsPage"));
 const SessionBuilderPage = lazy(() => import("./pages/SessionBuilderPage"));
 const TrainingRequestsPage = lazy(() => import("./pages/TrainingRequestsPage"));
@@ -171,6 +172,7 @@ const App = () => (
 
                 {/* Coach only */}
                 <Route path="/players" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><PlayersPage /></Page></RouteGuard>} />
+                <Route path="/players/:playerId" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><PlayerFilePage /></Page></RouteGuard>} />
                 <Route path="/teams" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><TeamsPage /></Page></RouteGuard>} />
                 <Route path="/trainings" element={<RouteGuard allowedRoles={["coach", "player"]} showDenied><Page><TrainingsPage /></Page></RouteGuard>} />
                 <Route path="/session-builder" element={<RouteGuard allowedRoles={["coach"]} showDenied><Page><SessionBuilderPage /></Page></RouteGuard>} />

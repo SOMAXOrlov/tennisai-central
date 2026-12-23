@@ -28,6 +28,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { useConnections } from "@/store/ConnectionStore";
 import { useTrainings, useTeams, useCalendarEvents, usePlayerTournaments, useTrainingPlans } from "@/hooks/api/queries";
 import { IdentityTrigger, PlayerActionsMenu, TeamActionsMenu } from "@/components/coach/EntityActionsMenu";
+import { playerFileHref } from "@/components/coach/entityLinks";
 import { PlayerStatsDrawer } from "@/components/players/PlayerStatsDrawer";
 import { PlayerEquipmentDrawer } from "@/components/equipment/PlayerEquipmentDrawer";
 import type { ConnectedPlayer } from "@/types";
@@ -179,9 +180,8 @@ export default function CoachDashboard() {
                       </IdentityTrigger>
                     }
                   />
-                  {/* ?player=<id> opens that player's stats drawer on /players. */}
                   <Button size="sm" variant="ghost" asChild>
-                    <Link to={`/players?player=${encodeURIComponent(player.id)}`}>
+                    <Link to={playerFileHref(player.id)}>
                       {t("dashboard.coach.connectedPlayers.view")} <ArrowRight className="ml-1 h-3 w-3" />
                     </Link>
                   </Button>

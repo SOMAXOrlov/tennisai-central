@@ -2115,6 +2115,87 @@
       "fillAria": "{name}: quedan {left} de {total} metros"
     }
   },
+  "coachFile": {
+    "open": "Ficha",
+    "openFor": "Abrir la ficha de {name}",
+    "back": "Todos los jugadores",
+    "playerNotice": "Tu entrenador puede ver tus gastos, pero no tus ingresos.",
+    "notLinked": {
+      "title": "Este jugador no está vinculado contigo",
+      "description": "Puedes abrir la ficha de un jugador conectado o asignado a ti. Puede que el vínculo haya terminado."
+    },
+    "lastLogged": {
+      "line": "Último registro {when}, {date} · {what}",
+      "never": "Todavía no ha registrado nada",
+      "loading": "Comprobando su último registro…",
+      "error": "No se pudo comprobar su último registro",
+      "kind": {
+        "session_feedback": "valoración de sesión",
+        "match": "partido",
+        "match_note": "nota de partido",
+        "expense": "gasto",
+        "equipment": "material",
+        "stringing": "encordado"
+      }
+    },
+    "glance": {
+      "label": "De un vistazo",
+      "unavailable": "No se pudo cargar",
+      "session": "Última sesión",
+      "match": "Último partido",
+      "strings": "Cordaje más antiguo",
+      "spending": "Gastado en {season}",
+      "noSession": "Ninguna todavía",
+      "noMatch": "Ninguno registrado",
+      "noStrings": "Ninguno registrado",
+      "noSpending": "Nada registrado"
+    },
+    "days": "{count, plural, one {# día} other {# días}}",
+    "sessions": {
+      "title": "Sesiones recientes",
+      "description": "Sesiones que has dirigido con este jugador.",
+      "empty": "Todavía no hay sesiones pasadas con {name}.",
+      "noFeedback": "Sin valoración de {name}",
+      "energy": "energía {level}/5",
+      "all": "Todas las sesiones"
+    },
+    "matches": {
+      "title": "Partidos recientes",
+      "empty": "{name} todavía no tiene partidos registrados."
+    },
+    "strings": {
+      "title": "Raquetas y cordaje",
+      "empty": "{name} todavía no ha añadido ninguna raqueta.",
+      "ageToday": "Encordada hoy",
+      "age": "{count, plural, one {# día} other {# días}} con este cordaje",
+      "hours": "{hours} h jugadas",
+      "hoursUnknown": "horas jugadas sin registrar"
+    },
+    "bag": {
+      "title": "Resto de la bolsa",
+      "empty": "Todavía no hay zapatillas, cuerdas ni otro material.",
+      "conditionUnknown": "estado sin registrar",
+      "since": "desde el {date}"
+    },
+    "spending": {
+      "title": "Gastos",
+      "description": "Solo gastos y solo lectura. Los ingresos no se te muestran.",
+      "empty": "Todavía no hay gastos registrados de {name}.",
+      "season": "{season} hasta ahora",
+      "noneThisSeason": "Ningún gasto con fecha de {season}.",
+      "showAll": "Ver los {count}",
+      "showLess": "Ver menos",
+      "openFromFinance": "Ver los gastos de este jugador"
+    },
+    "loadError": {
+      "player": "No se pudo cargar este jugador.",
+      "sessions": "No se pudieron cargar las sesiones.",
+      "matches": "No se pudieron cargar los partidos.",
+      "strings": "No se pudo cargar el historial de encordado.",
+      "equipment": "No se pudo cargar el material.",
+      "spending": "No se pudieron cargar los gastos."
+    }
+  },
   "finance": {
     "title": "Finanzas",
     "subtitle": "Lo que entra y lo que sale en la temporada: gastos, premios y apoyos, frente a un presupuesto.",
@@ -2219,7 +2300,7 @@
     },
     "insights": {
       "description": "Lo que dice el registro: cuánto costó de verdad cada torneo, cuánto cuesta una hora de entrenamiento y cómo se compara este periodo con el anterior.",
-      "aggregateNote": "Como entrenador ves el coste por torneo y por hora de entrenamiento de este jugador, nunca el registro en sí.",
+      "aggregateNote": "Coste por torneo y por hora de entrenamiento de este jugador. Sus gastos están en su ficha; sus ingresos nunca se te muestran.",
       "window": {
         "label": "Periodo",
         "month": "Últimos 30 días",
@@ -2262,7 +2343,7 @@
       },
       "grantsTitle": "Quién tiene acceso",
       "eligibleTitle": "Pueden recibir acceso",
-      "eligibleDescription": "Padres y madres conectados contigo. Los entrenadores no aparecen: un entrenador conectado solo ve el coste por torneo y por hora de entrenamiento.",
+      "eligibleDescription": "Padres y madres conectados contigo. Los entrenadores no aparecen: tu entrenador ve tus gastos, solo para lectura, y nunca tus ingresos.",
       "grant": "Dar acceso",
       "remove": "Quitar",
       "changeLevel": "Cambiar el acceso de {name}",
@@ -2282,7 +2363,7 @@
     "drawer": {
       "title": "Costes",
       "costPerHour": "Coste por hora de entrenamiento",
-      "note": "Agregados de los últimos seis meses. El registro en sí queda con el jugador."
+      "note": "Agregados de los últimos seis meses. Los ingresos nunca se muestran a un entrenador."
     }
   },
   "playerDetail": {
