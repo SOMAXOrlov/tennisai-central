@@ -21,6 +21,7 @@ import { assertAcademyAdmin, getRole } from "../authz";
 import { COACHING_ROLES, INVITED_ROLES, JOINED_MEMBERSHIP } from "./membership";
 import { academyCoachLoad } from "./load";
 import { MAX_COACHES_PER_PLAYER } from "../connections/routes";
+import { tellCoachesOfNewAdult } from "../connections/newAdultNotice";
 import { createAndDeliverNotification, type DeliverInput } from "../notifications/deliver";
 
 export const academiesRouter = Router();
@@ -406,7 +407,7 @@ academiesRouter.post(
     await assertAcademyAdmin(req.userId!, academyId);
     const { coachId, playerId } = assignSchema.parse(req.body);
 
-    const { coach, player } = await prisma.$transaction(async (tx) => {
+    const { coach, player, isNew } = await prisma.$transaction(async (tx) => {
       const members = await tx.academyMembership.findMany({
         where: { academyId, userId: { in: [coachId, playerId] } },
         select: { userId: true, role: true, user: { select: PERSON } },
@@ -447,7 +448,7 @@ academiesRouter.post(
         update: { status: "active" },
         create: { coachId, playerId, status: "active" },
       });
-      return { coach: coach.user, player: player.user };
+      return { coach: coach.user, player: player.user, isNew: !coaches.has(coachId) };
     }, SERIALIZABLE);
 
     notify({
@@ -464,6 +465,7 @@ academiesRouter.post(
       message: `${fullName(player)} has been assigned to you.`,
       linkTo: "/academy",
     });
+    if (isNew) void tellCoachesOfNewAdult(playerId, coachId);
     return ok(res, { coachId, playerId }, "Coach assigned", 201);
   }),
 );

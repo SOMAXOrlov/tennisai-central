@@ -1692,6 +1692,12 @@
     "fullBreakdown": "Full breakdown"
   },
   "connections": {
+    "linkNotice": {
+      "observer": "Once linked, this parent can see your photo, calendar, trainings, matches and results, statistics, tournaments, equipment and strings. They see your spending only if you allow it in Finance. Only link with your own parent or guardian. You can end the link on Connections.",
+      "coach": "Once linked, this coach can see your photo, the sessions they run with you and how you said they went, your matches and match notes, statistics, tournaments, equipment, strings and spending, but not your income. They can add sessions, matches and tournaments for you, and are told when you add something to your calendar. Only link with a coach you know. You can end the link on Connections.",
+      "admin": "Once linked, this academy administrator can see your photo, matches, statistics, equipment and strings, can add to your schedule, and can invite you to their academy. Only link with an academy you know. You can end the link on Connections.",
+      "decline": "If you decline, they cannot ask you again for at least 90 days. You can still send them a request yourself."
+    },
     "title": "Connections & Requests",
     "adminTitle": "Relationship Management",
     "subtitle": {
@@ -3837,7 +3843,6 @@
       "action": "Connections"
     },
     "notReadable": "Connected, but not available to you: {names}. A child too young to consent on their own can only be followed by the parent or guardian who approved their account, using that email address.",
-    "approveNotice": "If you approve, this parent can see your calendar, trainings, matches, tournaments, equipment and strings. Only approve your own parent or guardian. You can end the link on Connections.",
     "signup": {
       "hint": "Parent accounts are for adults aged {age} or over.",
       "tooYoung": "You must be {age} or over to create a parent account."

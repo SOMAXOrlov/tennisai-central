@@ -84,6 +84,7 @@ export function categoryForType(type: string): CategoryFlag {
     case "connection_request_created":
     case "connection_request_approved":
     case "connection_request_rejected":
+    case "player_adult_linked":
       return "requestApprovals";
     case "finance_update":
       return "financeUpdates";

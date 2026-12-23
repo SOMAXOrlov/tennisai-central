@@ -4,6 +4,8 @@ import type { ConnectionRequest, User } from "@prisma/client";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
 import { createAndDeliverNotification, type DeliverInput } from "../notifications/deliver";
+import { clearRefusals, declinedStatus, endedStatus, publicStatus, standingWith } from "./refusals";
+import { tellCoachesOfNewAdult } from "./newAdultNotice";
 
 export const connectionsRouter = Router();
 connectionsRouter.use(requireAuth);
@@ -144,7 +146,7 @@ function present(r: ConnWithUsers) {
     toUserName: `${r.toUser.firstName} ${r.toUser.lastName}`,
     toUserRole: r.toUser.role,
     toUserPublicId: r.toUser.publicId,
-    status: r.status,
+    status: publicStatus(r.status),
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
   };
@@ -177,12 +179,9 @@ connectionsRouter.post(
     const target = await prisma.user.findUnique({ where: { id: toUserId } });
     if (!target) throw new HttpError(404, "User not found");
 
-    // Refuse early when the player is already at their coach limit, rather than
-    // letting someone wait on a request that could never be approved.
     const sender = await prisma.user.findUnique({ where: { id: fromUserId } });
     if (!sender) throw new HttpError(401, "Not authenticated");
     assertMayConnect(sender, target);
-    await assertCoachCapacity(sender, target);
 
     // Block if an active or pending relationship exists in EITHER direction.
     const blocking = await prisma.connectionRequest.findFirst({
@@ -203,14 +202,26 @@ connectionsRouter.post(
       );
     }
 
+    // The same answer as for an id that does not exist, and before the capacity
+    // check, whose message names the player. Read after `blocking`, so a decline
+    // landing in between is seen by one of the two.
+    const { refused, refusedBefore } = await standingWith(sender, target);
+    if (refused) throw new HttpError(404, "User not found");
+
+    // Refuse early when the player is already at their coach limit, rather than
+    // letting someone wait on a request that could never be approved.
+    await assertCoachCapacity(sender, target);
+
     // Reuse a stale (rejected/revoked) row in the same direction if present,
     // otherwise create — respects the @@unique([fromUserId, toUserId]).
     const created = await prisma.connectionRequest.upsert({
       where: { fromUserId_toUserId: { fromUserId, toUserId } },
-      update: { status: "pending" },
+      // createdAt survives only when this follows a refusal; see refusals.ts.
+      update: { status: "pending", ...(refusedBefore ? {} : { createdAt: new Date() }) },
       create: { fromUserId, toUserId, status: "pending" },
       include: withUsers,
     });
+    if (sender.role === "player") await clearRefusals(fromUserId, toUserId);
 
     // The recipient is the one who has to act — tell them, exactly as the
     // client promises ("They'll be notified and can approve or decline").
@@ -249,11 +260,22 @@ connectionsRouter.patch(
       assertMayConnect(existing.fromUser, existing.toUser);
       await assertCoachCapacity(existing.fromUser, existing.toUser);
     }
+    const { fromUser, toUser } = existing;
     const updated = await prisma.connectionRequest.update({
       where: { id: req.params.id },
-      data: { status },
+      data: { status: status === "active" ? status : await declinedStatus(existing, fromUser, toUser) },
       include: withUsers,
     });
+    if (status === "active") {
+      const [player, adult] = fromUser.role === "player" ? [fromUser, toUser] : [toUser, fromUser];
+      if (toUser.role === "player") await clearRefusals(toUser.id, fromUser.id);
+      // A coach the academy had already assigned is not new to this player.
+      const assigned = await prisma.coachAssignment.findUnique({
+        where: { coachId_playerId: { coachId: adult.id, playerId: player.id } },
+        select: { status: true },
+      });
+      if (assigned?.status !== "active") void tellCoachesOfNewAdult(player.id, adult.id);
+    }
 
     // Only the ORIGINAL SENDER is notified — they're the party waiting on an
     // answer. The recipient just performed the action, so they get nothing.
@@ -278,7 +300,7 @@ connectionsRouter.patch(
 connectionsRouter.delete(
   "/:id",
   asyncHandler(async (req: AuthedRequest, res) => {
-    const existing = await prisma.connectionRequest.findUnique({ where: { id: req.params.id } });
+    const existing = await prisma.connectionRequest.findUnique({ where: { id: req.params.id }, include: withUsers });
     if (!existing) throw new HttpError(404, "Relationship not found.");
     if (existing.status !== "active") throw new HttpError(409, "Only active relationships can be revoked.");
     if (existing.fromUserId !== req.userId && existing.toUserId !== req.userId) {
@@ -291,7 +313,7 @@ connectionsRouter.delete(
     await prisma.$transaction([
       prisma.connectionRequest.update({
         where: { id: req.params.id },
-        data: { status: "revoked" },
+        data: { status: endedStatus(req.userId!, existing.fromUser, existing.toUser) },
       }),
       prisma.coachAssignment.updateMany({
         where: {

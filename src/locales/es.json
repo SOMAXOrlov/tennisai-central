@@ -1692,6 +1692,12 @@
     "fullBreakdown": "Ver el desglose"
   },
   "connections": {
+    "linkNotice": {
+      "observer": "Con el vínculo activo, esta persona podrá ver tu foto, calendario, entrenamientos, partidos y resultados, estadísticas, torneos, material y cordajes. Solo verá tus gastos si se lo permites en Finanzas. Vincúlate solo con tu padre, madre o tutor. Puedes terminar el vínculo en Conexiones.",
+      "coach": "Con el vínculo activo, este entrenador podrá ver tu foto, las sesiones que hace contigo y cómo dijiste que fueron, tus partidos y las notas sobre ellos, estadísticas, torneos, material, cordajes y gastos, pero no tus ingresos. Podrá añadirte sesiones, partidos y torneos, y recibirá un aviso cuando añadas algo a tu calendario. Vincúlate solo con un entrenador que conozcas. Puedes terminar el vínculo en Conexiones.",
+      "admin": "Con el vínculo activo, esta persona que administra una academia podrá ver tu foto, partidos, estadísticas, material y cordajes, añadir cosas a tu agenda e invitarte a su academia. Vincúlate solo con una academia que conozcas. Puedes terminar el vínculo en Conexiones.",
+      "decline": "Si la rechazas, no podrá volver a pedírtelo durante al menos 90 días. Tú sí puedes enviarle una solicitud."
+    },
     "title": "Conexiones y solicitudes",
     "adminTitle": "Gestión de relaciones",
     "subtitle": {
@@ -3837,7 +3843,6 @@
       "action": "Conexiones"
     },
     "notReadable": "Conectado, pero no disponible para usted: {names}. A un menor que aún no puede dar su propio consentimiento solo puede seguirlo el padre, madre o tutor que aprobó su cuenta, con ese mismo correo.",
-    "approveNotice": "Si apruebas, esta persona podrá ver tu calendario, entrenamientos, partidos, torneos, material y cordajes. Aprueba solo a tu padre, madre o tutor. Puedes terminar el vínculo en Conexiones.",
     "signup": {
       "hint": "Las cuentas de padre o madre son para mayores de {age} años.",
       "tooYoung": "Debe tener {age} años o más para crear una cuenta de padre o madre."

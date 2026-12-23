@@ -307,6 +307,8 @@ describe("assignments", () => {
       fromUserId: "coachA",
       toUserId: "playerA",
       status: "active",
+      fromUser: person("coachA"),
+      toUser: person("playerA"),
     });
     expect((await as("playerA").del("/api/connections/c1")).status).toBe(200);
     expect(firstCallArg(db.coachAssignment.updateMany)).toMatchObject({

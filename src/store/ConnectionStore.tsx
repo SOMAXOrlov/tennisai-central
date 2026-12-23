@@ -192,9 +192,8 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       void connectionsApi
         .send({ toUserId: entry.id, toPublicId: entry.publicId })
         .then(() => refetch())
-        .catch(() => {
-          /* Local state remains authoritative for the mock build. */
-        });
+        // Refused: show what the server holds, not the optimistic row.
+        .catch(() => refetch());
       return { ok: true, request: newReq };
     },
     [user, userId, requests, refetch]
@@ -222,9 +221,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       void connectionsApi
         .updateStatus(id, { status: status as "active" | "rejected" })
         .then(() => refetch())
-        .catch(() => {
-          /* ignore — local state is authoritative in mock mode */
-        });
+        .catch(() => refetch());
       return { ok: true };
     },
     [requests, userId, refetch]
@@ -250,9 +247,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       void connectionsApi
         .revoke(id)
         .then(() => refetch())
-        .catch(() => {
-          /* ignore — local state is authoritative in mock mode */
-        });
+        .catch(() => refetch());
       return { ok: true };
     },
     [requests, userId, refetch]
