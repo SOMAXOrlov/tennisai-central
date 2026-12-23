@@ -3956,7 +3956,7 @@
       "action": "Conexiones"
     },
     "notReadable": "Conectado, pero no disponible para usted: {names}. A un menor que aún no puede dar su propio consentimiento solo puede seguirlo el padre, madre o tutor que aprobó su cuenta, con ese mismo correo.",
-    "approveNotice": "Si apruebas, esta persona podrá ver tu calendario, entrenamientos, partidos y torneos. Aprueba solo a tu padre, madre o tutor. Puedes terminar el vínculo en Conexiones.",
+    "approveNotice": "Si apruebas, esta persona podrá ver tu calendario, entrenamientos, partidos, torneos, material y cordajes. Aprueba solo a tu padre, madre o tutor. Puedes terminar el vínculo en Conexiones.",
     "signup": {
       "hint": "Las cuentas de padre o madre son para mayores de {age} años.",
       "tooYoung": "Debe tener {age} años o más para crear una cuenta de padre o madre."

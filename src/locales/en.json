@@ -3956,7 +3956,7 @@
       "action": "Connections"
     },
     "notReadable": "Connected, but not available to you: {names}. A child too young to consent on their own can only be followed by the parent or guardian who approved their account, using that email address.",
-    "approveNotice": "If you approve, this parent can see your calendar, trainings, matches and tournaments. Only approve your own parent or guardian. You can end the link on Connections.",
+    "approveNotice": "If you approve, this parent can see your calendar, trainings, matches, tournaments, equipment and strings. Only approve your own parent or guardian. You can end the link on Connections.",
     "signup": {
       "hint": "Parent accounts are for adults aged {age} or over.",
       "tooYoung": "You must be {age} or over to create a parent account."
