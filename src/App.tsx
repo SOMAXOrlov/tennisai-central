@@ -2,7 +2,7 @@ import { Suspense, lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/auth/AuthContext";
@@ -60,6 +60,9 @@ const EquipmentPage = lazy(() => import("./pages/EquipmentPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const NotificationSettingsPage = lazy(() => import("./pages/NotificationSettingsPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const AcademyPage = lazy(() => import("./pages/academy/AcademyPage"));
+const AcademyMembersPage = lazy(() => import("./pages/academy/MembersPage"));
+const AcademyAssignmentsPage = lazy(() => import("./pages/academy/AssignmentsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const PlayersPage = lazy(() => import("./pages/PlayersPage"));
 const TrainingsPage = lazy(() => import("./pages/TrainingsPage"));
@@ -183,10 +186,17 @@ const App = () => (
 
                 {/* Coach + Player */}
 
-                {/* Admin */}
-                <Route path="/admin" element={<RouteGuard allowedRoles={["admin"]} showDenied><Page><AdminPage /></Page></RouteGuard>} />
-                <Route path="/admin/users" element={<RouteGuard allowedRoles={["admin"]} showDenied><Page><AdminPage /></Page></RouteGuard>} />
-                <Route path="/admin/relationships" element={<RouteGuard allowedRoles={["admin"]} showDenied><Page><AdminPage /></Page></RouteGuard>} />
+                {/* Academy. Authority is the in-academy membership role, which the
+                    API checks; these guards only keep out roles that can never
+                    belong to one (or, for the two admin screens, never run one). */}
+                <Route path="/academy" element={<RouteGuard allowedRoles={["player", "coach", "admin"]} showDenied><Page><AcademyPage /></Page></RouteGuard>} />
+                <Route path="/academy/members" element={<RouteGuard allowedRoles={["coach", "admin"]} showDenied><Page><AcademyMembersPage /></Page></RouteGuard>} />
+                <Route path="/academy/assignments" element={<RouteGuard allowedRoles={["coach", "admin"]} showDenied><Page><AcademyAssignmentsPage /></Page></RouteGuard>} />
+
+                {/* Admin — the old addresses lead to the academy screens. */}
+                <Route path="/admin" element={<Navigate to="/academy" replace />} />
+                <Route path="/admin/users" element={<Navigate to="/academy/members" replace />} />
+                <Route path="/admin/relationships" element={<Navigate to="/academy/assignments" replace />} />
                 <Route path="/admin/alerts" element={<RouteGuard allowedRoles={["admin"]} showDenied><Page><AdminPage /></Page></RouteGuard>} />
               </Route>
 

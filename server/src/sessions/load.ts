@@ -11,7 +11,7 @@
 // itself never reaches the assembler, so no proposal can ever quote it.
 // ============================================================================
 
-import { JOINED_MEMBERSHIP } from "../authz";
+import { JOINED_MEMBERSHIP } from "../academies/membership";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { ageYearsAt, mentionsPain, normalisePlayingLevel } from "../recommend/profileFacts";
 import { visibleDrillWhere } from "../library/visibility";

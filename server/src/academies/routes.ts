@@ -17,7 +17,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
-import { INVITED_ROLES, JOINED_MEMBERSHIP, assertAcademyAdmin, getRole } from "../authz";
+import { assertAcademyAdmin, getRole } from "../authz";
+import { INVITED_ROLES, JOINED_MEMBERSHIP } from "./membership";
 import { MAX_COACHES_PER_PLAYER } from "../connections/routes";
 import { createAndDeliverNotification, type DeliverInput } from "../notifications/deliver";
 

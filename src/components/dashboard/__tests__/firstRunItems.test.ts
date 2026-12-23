@@ -141,10 +141,10 @@ describe("observer (parent) checklist", () => {
 });
 
 describe("admin checklist", () => {
-  it("has the one step that is provable today — the academy questionnaire", () => {
-    expect(adminItems(t, { profileComplete: false })).toMatchObject([
-      { id: "set-up-academy", done: false, to: "/profile" },
+  it("has one step: creating the academy", () => {
+    expect(adminItems(t, { hasAcademy: false })).toMatchObject([
+      { id: "set-up-academy", done: false, to: "/academy" },
     ]);
-    expect(adminItems(t, { profileComplete: true })[0].done).toBe(true);
+    expect(adminItems(t, { hasAcademy: true })[0].done).toBe(true);
   });
 });

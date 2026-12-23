@@ -13,6 +13,7 @@
 import type { RequestHandler } from "express";
 import { prisma } from "./db";
 import { HttpError, type AuthedRequest } from "./http";
+import { JOINED_MEMBERSHIP } from "./academies/membership";
 
 export type Role = "player" | "coach" | "observer" | "admin";
 
@@ -214,14 +215,6 @@ export async function assertCanViewPlayerPhoto(
 
   await assertGuardianOf(actorId, targetPlayerId);
 }
-
-/**
- * AcademyMembership.role values for an invitation nobody has accepted yet. The
- * row exists, the person is NOT a member: every query that reads memberships to
- * grant something must add `JOINED_MEMBERSHIP`.
- */
-export const INVITED_ROLES = ["invited_coach", "invited_player"] as const;
-export const JOINED_MEMBERSHIP = { role: { notIn: [...INVITED_ROLES] as string[] } };
 
 /**
  * Academy management is authorised by the membership role in THAT academy, not

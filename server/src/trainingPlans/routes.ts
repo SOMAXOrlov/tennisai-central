@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Prisma, TrainingPlan, TrainingDrill } from "@prisma/client";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
-import { requireRole, assertAssignedPlayer, JOINED_MEMBERSHIP } from "../authz";
+import { requireRole, assertAssignedPlayer } from "../authz";
+import { JOINED_MEMBERSHIP } from "../academies/membership";
 import { visibleDrillWhere } from "../library/visibility";
 
 export const trainingPlansRouter = Router();
