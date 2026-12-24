@@ -327,15 +327,10 @@ export function DashboardLayout() {
   );
 
   return (
-    // NO MOVING BACKGROUND IN HERE, deliberately.
-    //
-    // `AmbientCourt` used to be mounted right below, and this element carried
-    // `isolate` for the sole purpose of giving that -z-10 layer a stacking
-    // context. Both are gone: a coach reads a session plan or a roster on
-    // these pages for an hour at a time, and drifting court lines behind that
-    // work are a cost with no reader. Atmosphere is the landing page's job —
-    // which is now the layer's only mount, and a test holds it to that
-    // (src/components/motion/__tests__/ambientCourtMounts.test.ts).
+    // NO COURT BEHIND THE APP, deliberately. A coach reads a session plan or a
+    // roster on these pages for an hour at a time. The court belongs to the
+    // signed-out pages, and a test holds it there
+    // (src/components/courts/__tests__/courtBackdropMounts.test.ts).
     <div className="relative flex min-h-screen bg-background">
       {/* First-run, role-based onboarding questionnaire (empty new accounts). */}
       {user && <OnboardingDialog user={user} open={onboardingOpen} onOpenChange={setOnboardingOpen} />}

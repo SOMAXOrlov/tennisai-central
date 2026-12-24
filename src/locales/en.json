@@ -748,100 +748,100 @@
   },
   "landing": {
     "hero": {
-      "title": "Run the season like a system.",
-      "subtitle": "Tennis AI keeps the season between coach and player in one place — trainings scheduled, sessions planned, tournaments chosen, kit logged. Built for coaches, players and the parents who drive.",
+      "eyebrow": "For players, coaches, parents and academies",
+      "title": "The whole season, on one court.",
+      "subtitle": "Log a session, a match or a string job in a few taps. Coach, parents and academy each see what is theirs to see.",
       "ctaPrimary": "Get started",
-      "ctaSecondary": "See how it works"
+      "ctaSecondary": "Sign in"
     },
-    "capabilities": {
+    "roles": {
+      "eyebrow": "Who it's for",
+      "title": "Four people, one season.",
+      "player": {
+        "title": "Player",
+        "desc": "Your week and your own record.",
+        "point1": "Quick logging for sessions, matches, string jobs and expenses",
+        "point2": "Your results over time, month by month",
+        "point3": "String tension advice for the tournament you pick"
+      },
+      "coach": {
+        "title": "Coach",
+        "desc": "Every player without chasing messages.",
+        "point1": "One file per player: sessions, matches, rackets, spending",
+        "point2": "Teams with attendance and activity for the last 28 days",
+        "point3": "A session builder that starts from the focus you set"
+      },
+      "parent": {
+        "title": "Parent",
+        "desc": "Your child's week, read-only.",
+        "point1": "Trainings and the next seven days",
+        "point2": "Match results as they are logged",
+        "point3": "Tournaments your child is entered in"
+      },
+      "academy": {
+        "title": "Academy",
+        "desc": "Sign up as a coach, then create your academy.",
+        "point1": "Invite your coaches and players",
+        "point2": "Assign each player to a coach",
+        "point3": "Sessions and hours for each coach"
+      }
+    },
+    "features": {
+      "eyebrow": "What's in it",
+      "title": "Built around the things you do every week.",
+      "log": {
+        "title": "A few taps to log",
+        "desc": "Check in after a session, record a score, note a restring. Each save tells you what changed."
+      },
       "calendar": {
         "title": "One season calendar",
-        "desc": "Trainings, matches and tournament entries on a single colour-coded calendar — the same view for coach, player and parent."
-      },
-      "sessions": {
-        "title": "Session Builder",
-        "desc": "Set the focus and get a structured, best-practice training session to start from — the coach adjusts, never starts from zero."
-      },
-      "kit": {
-        "title": "Kit log",
-        "desc": "Each player keeps their own list of rackets, strings and shoes — brand, model, condition and when it was bought."
+        "desc": "Trainings, matches and tournament entries together, colour-coded."
       },
       "tournaments": {
         "title": "Tournaments",
-        "desc": "Browse tournaments by surface, level and location, and keep entries on the shared calendar."
+        "desc": "Browse by surface, level and location, and keep your entries on the calendar."
+      },
+      "strings": {
+        "title": "Strings for the venue",
+        "desc": "Tension advice that takes the court surface and the air at that event into account."
       }
     },
     "how": {
       "eyebrow": "How it works",
       "step1": {
         "n": "01",
-        "lead": "Connect the roster.",
-        "desc": "Coaches, players and parents join one workspace and connect their accounts."
+        "lead": "Sign up.",
+        "desc": "Choose player, coach or parent."
       },
       "step2": {
         "n": "02",
-        "lead": "Let it build.",
-        "desc": "Set the focus for a session and the builder assembles a structured plan for the coach to fine-tune."
+        "lead": "Connect.",
+        "desc": "Send a request and the other side accepts it. Nobody sees your data without a link."
       },
       "step3": {
         "n": "03",
-        "lead": "Play the right events.",
-        "desc": "Tournament entries and training sessions sit on one shared calendar, so the season is visible to everyone at once."
+        "lead": "Log as you go.",
+        "desc": "The calendar, the player file and the figures over time fill from what you record."
       }
     },
-    "differentiators": {
-      "eyebrow": "Three things we did differently",
-      "intro": "Screenshots below are of the running app with demo data — no mock-ups.",
-      "feeds": {
-        "title": "Every tournament says where it came from",
-        "desc": "Every row imported from a federation feed carries a chip naming that feed and the date it last confirmed the event — UTR events across the trial data, ITF Juniors where a deployment enables it. A feed that quietly stops updating shows on the card instead of hiding.",
-        "alt": "The tournaments list filtered to Spain: three event cards, each with a chip reading “via UTR · checked 7 minutes ago”, above a line explaining that each chip names the feed that listed the event."
-      },
-      "prep": {
-        "title": "Conditions before the draw",
-        "desc": "Surface, altitude, indoor or outdoor and the expected weather sit next to the event, each labelled with how it was obtained — a five-year average is never dressed up as a forecast. Written match preparation is an optional extra that only runs when whoever hosts the server configures an AI provider; with none configured the app says so instead of guessing.",
-        "alt": "The conditions panel on a tournament page: surface, altitude and expected weather with a label on each figure saying how it was obtained, and a match preparation section reporting that no AI provider is configured."
-      },
-      "guardian": {
-        "title": "A junior's account waits for the guardian",
-        "desc": "Sign-up asks for a date of birth. Under the deployment's age of digital consent — 16 by default, configurable because GDPR Article 8 leaves the age to each member state — the account is created but stays inert until a parent or guardian approves it from an e-mail.",
-        "alt": "The sign-up form for a junior: a date of birth under the age threshold reveals a guardian e-mail field and a note that the account stays inactive until the guardian approves it."
-      }
-    },
-    "roles": {
-      "eyebrow": "Who it's for",
-      "player": {
-        "title": "Player",
-        "desc": "See your week, log a match with set scores and what went wrong in it, and keep every racket, string and pair of shoes in one list."
-      },
-      "coach": {
-        "title": "Coach",
-        "desc": "Build a session from a focus, review it afterwards with what was worked on and what comes next, and filter the calendar down to one player or one team."
-      },
-      "parent": {
-        "title": "Parent",
-        "desc": "Follow your child's week, trainings, match results and tournaments, read-only, once the two accounts are linked."
-      }
+    "juniors": {
+      "eyebrow": "Juniors",
+      "title": "Made with under-18s in mind.",
+      "consent": "Below the age of digital consent, 16 by default, an account stays locked until a parent or guardian approves it from an e-mail.",
+      "money": "A coach can see a player's expenses. Income is never shown to them."
     },
     "access": {
       "eyebrow": "Access",
-      "title": "Currently a free early trial.",
-      "desc": "Tennis AI is being trialled with a small group of coaches, players and parents. There's no paid plan yet — sign up and we'll get you connected.",
-      "cta": "Get started"
+      "title": "A free early trial.",
+      "desc": "Tennis AI is being trialled with a small group. There is no paid plan.",
+      "cta": "Create your account"
     },
     "demo": {
-      "eyebrow": "Book a demo",
-      "title": "Rather be walked through it?",
-      "desc": "Write to us and we'll show you the app on a call. There's no form behind this button and no automated sequence — it opens your mail app with the subject filled in.",
+      "desc": "Rather be shown around first? The button opens your mail app with the subject filled in.",
       "cta": "E-mail us about a demo",
       "subject": "Tennis AI — demo request",
       "addressLabel": "Address:",
-      "addressPending": "This trial build ships without a demo address configured, so the button below is a placeholder until it is filled in."
-    },
-    "closing": {
-      "title": "Step on court with the season already handled.",
-      "cta": "Get started",
-      "signIn": "Already on Tennis AI? Sign in"
+      "addressPending": "This trial build has no demo address configured yet, so the demo button is a placeholder."
     },
     "footer": {
       "copyright": "© {year} Tennis AI",
