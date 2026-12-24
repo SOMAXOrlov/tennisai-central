@@ -201,7 +201,7 @@
     },
     "stats": {
       "title": "No match data yet",
-      "description": "Log a match and your win rate, surface splits, serve and return percentages, recent form and trend appear here — all computed from what you entered.",
+      "description": "Log one match and your record starts here: matches, sets and games won, your results by surface, and what went wrong most.",
       "action": "Log your first match"
     },
     "teams": {
@@ -720,26 +720,6 @@
       "workOnAgreed": "Work on: {tag} — you both flagged it.",
       "workOnOne": "Work on: {tag} — mentioned most.",
       "split": "{player} from the player · {coach} from the coach"
-    },
-    "recurring": {
-      "title": "What keeps coming back",
-      "description": "From the last {count, plural, one {# match} other {# matches}} with notes",
-      "recurringLabel": "Keeps coming back:",
-      "recurringNone": "nothing yet — no tag in 3 of the last 5 matches.",
-      "fadingLabel": "Gone quiet:",
-      "freshLabel": "New this time:",
-      "nextStep": "Next: work on {tag}",
-      "buildSession": "Build a session",
-      "confidence": {
-        "low": "Early days — fewer than 3 matches with notes, so no pattern yet.",
-        "medium": "Based on {count} matches with notes.",
-        "high": "Solid — based on {count} matches with notes."
-      },
-      "notedBy": "noted by {who}",
-      "whoPlayer": "the player",
-      "whoCoach": "the coach",
-      "whoBoth": "player and coach",
-      "empty": "No notes yet. After the next match, tap what went wrong and the pattern shows up here."
     },
     "coach": {
       "recentMatches": "Recent matches",
@@ -2677,31 +2657,15 @@
     "computedFrom": "Computed from the {sample} you logged",
     "computedFromRange": "Computed from the {sample} you logged ({from} – {to}).",
     "overview": "Your season performance overview.",
-    "headline": {
-      "matchesPlayed": "Matches played",
-      "allWithResult": "all with a recorded result",
-      "someWithResult": "{count} with a recorded result",
-      "winRate": "Win rate (all matches)",
-      "fromWithResult": "from {sample} with a result",
-      "noResults": "no win/loss recorded yet",
-      "winLoss": "Win – loss (all matches)",
-      "winsLosses": "wins – losses"
-    },
     "cards": {
       "bySurface": "By surface",
-      "bySurfaceDescription": "Win rate per court type — only surfaces you have played · all matches",
-      "recentForm": "Recent form",
-      "recentFormDescription": "Newest first · {sample}",
       "serve": "Serve",
-      "serveDescription": "Pooled from the serve counts you entered · all matches",
       "returnRally": "Return & rally",
-      "returnRallyDescription": "Pooled from the return and rally counts you entered · all matches",
       "recentMatches": "Recent matches",
       "recentMatchesDescription": "Open a match to see the percentages computed from its own counts",
       "viewAll": "View all",
       "noMatches": "No matches to show.",
-      "byRacquet": "By racket & tension",
-      "byRacquetDescription": "Win rate per frame and string tension · only matches tagged with a racket · all matches"
+      "byRacquet": "By racket & tension"
     },
     "metric": {
       "firstServeIn": "1st serve in",
@@ -2717,20 +2681,12 @@
       "winnerToUnforced": "Winners : unforced errors",
       "netPointsWon": "Net points won"
     },
-    "surfaces": {
-      "noResult": "no result recorded",
-      "none": "No surfaces recorded yet."
-    },
     "form": {
       "resultNotRecorded": "Result not recorded",
       "win": "W",
-      "loss": "L",
-      "nothingLogged": "Nothing logged in this window.",
-      "noWinRate": "None of these matches has a recorded win or loss, so there is no win rate for this window.",
-      "summary": "{record} · {rate} win rate over this window."
+      "loss": "L"
     },
     "racquets": {
-      "none": "No match has a racket recorded yet. Pick one when you log a match.",
       "untagged": "{count, plural, one {# match has} other {# matches have}} no racket recorded.",
       "unknownTension": "tension unknown",
       "firstServe": "1st serve in",
@@ -4187,14 +4143,11 @@
     "tooFew": "{from} · too few for a percentage",
     "none": "Nothing entered",
     "quarter": "{from} – {to}",
-    "notEnough": "Not enough matches yet",
-    "soFar": "So far there is data from {sample}. Every match you log counts towards it.",
     "ruleResults": "A percentage needs {results} matches with a result in the period. A trend needs {buckets} such periods.",
     "ruleGames": "A percentage needs {matches} matches and {points} games in the period. A trend needs {buckets} such periods. Match tie-breaks are not counted as games.",
     "rulePoints": "A percentage needs {matches} matches and {points} counted points in the period. A trend needs {buckets} such periods.",
-    "notCounted": "Not entered yet: {list}.",
-    "countsTitle": "Want serve and return numbers?",
-    "countsBody": "Open a match in Matches and add the counts you know, such as first serves in or double faults. They are optional."
+    "notCounted": "Not counted yet: {list}. Edit a match to add them.",
+    "progress": "{done} of the {needed} periods a trend needs are ready."
   },
   "checkIn": {
     "menu": {
@@ -4219,5 +4172,61 @@
   "sessionFeedback": {
     "unsigned": "Not signed",
     "unnamedPlayer": "A player"
+  },
+  "statsRecord": {
+    "title": "Your record",
+    "outOf": "{won} of {total}",
+    "wonOf": "won {won} of {total}",
+    "matchesWon": "Matches won",
+    "setsWon": "Sets won",
+    "gamesWon": "Games won",
+    "lastResults": "Last results, newest first",
+    "tieBreaks": "Tie-breaks",
+    "decidingSets": "Deciding sets",
+    "nonePlayed": "none played",
+    "noClose": "No tie-break or deciding set so far.",
+    "fromScore": "{count, plural, one {# result was} other {# results were}} read from the score, because nobody picked win or loss.",
+    "fromScoreShort": "from the score",
+    "missing": "{count, plural, one {# match has} other {# matches have}} no result: the score does not say who won.",
+    "noResult": "{sample}, no result",
+    "opponents": "Opponents played",
+    "lastPlayed": "Last played {date}",
+    "counted": "Only what was counted, with the matches it came from",
+    "noCounts": "No serve or rally counts were entered for this match.",
+    "form": {
+      "unfinished": "Fills in by itself when the score is finished. If the match stopped early, enter the last set as it stood.",
+      "fromScore": "Read from the score. Change it if the match ended another way. If it stopped early, add the unfinished set as it stood."
+    },
+    "quick": {
+      "title": "Remember your aces and double faults?",
+      "hint": "Optional. Leave the dash if you did not count.",
+      "less": "{label}: one less",
+      "more": "{label}: one more",
+      "failed": "That count was not saved. The match itself is saved. Try again."
+    },
+    "next": {
+      "title": "What adds more here",
+      "winRate": "{count, plural, one {# more match} other {# more matches}} with a result for a win rate.",
+      "serve": "Aces and double faults: tap them in right after you save your next score.",
+      "points": "First-serve and return percentages: ask someone to count one match from the side, then edit that match and add the counts.",
+      "racket": "Results by racket and tension: pick the racket when you edit a match.",
+      "result": "{count, plural, one {# match has} other {# matches have}} no result yet: edit it and pick win or loss.",
+      "open": "Open Matches"
+    },
+    "issues": {
+      "title": "What went wrong most, lately",
+      "description": "Tags the player and the coach added after matches",
+      "empty": "No tags yet. After you save a match, tap what needs work and it is counted here.",
+      "emptyCoach": "No tags yet. Open a match and tap what went wrong. You and the player can both add tags.",
+      "inMatches": "{count} of {total}",
+      "lost": "{count, plural, one {# of them lost} other {# of them lost}}",
+      "mark": {
+        "recurring": "keeps coming back",
+        "fading": "not in the last 2 matches",
+        "fresh": "new in the last match"
+      },
+      "sample": "Counted over the matches that have a tag: {tagged} of the last {total}.",
+      "build": "Build a session: {tag}"
+    }
   }
 }

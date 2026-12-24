@@ -201,7 +201,7 @@
     },
     "stats": {
       "title": "Todavía no hay datos de partidos",
-      "description": "Registra un partido y aquí aparecerán tu porcentaje de victorias, el desglose por superficie, los porcentajes de saque y resto, tu forma reciente y la tendencia, todo calculado a partir de lo que introduces.",
+      "description": "Registra un partido y aquí empieza tu balance: partidos, sets y juegos ganados, tus resultados por superficie y lo que más falló.",
       "action": "Registra tu primer partido"
     },
     "teams": {
@@ -720,26 +720,6 @@
       "workOnAgreed": "A trabajar: {tag} — lo señalasteis los dos.",
       "workOnOne": "A trabajar: {tag} — lo más mencionado.",
       "split": "{player} del jugador · {coach} del entrenador"
-    },
-    "recurring": {
-      "title": "Lo que se repite",
-      "description": "De {count, plural, one {el último partido} other {los últimos # partidos}} con notas",
-      "recurringLabel": "Se repite:",
-      "recurringNone": "nada todavía: ninguna etiqueta en 3 de los últimos 5 partidos.",
-      "fadingLabel": "Ya no aparece:",
-      "freshLabel": "Nuevo esta vez:",
-      "nextStep": "Siguiente: trabajar {tag}",
-      "buildSession": "Crear sesión",
-      "confidence": {
-        "low": "Es pronto: menos de 3 partidos con notas, así que aún no hay patrón.",
-        "medium": "Basado en {count} partidos con notas.",
-        "high": "Sólido: basado en {count} partidos con notas."
-      },
-      "notedBy": "anotado por {who}",
-      "whoPlayer": "el jugador",
-      "whoCoach": "el entrenador",
-      "whoBoth": "jugador y entrenador",
-      "empty": "Aún no hay notas. Tras el próximo partido, toca qué falló y el patrón aparecerá aquí."
     },
     "coach": {
       "recentMatches": "Partidos recientes",
@@ -2677,31 +2657,15 @@
     "computedFrom": "Calculadas a partir de {sample} que has registrado",
     "computedFromRange": "Calculadas a partir de {sample} que has registrado ({from} – {to}).",
     "overview": "Resumen de tu rendimiento en la temporada.",
-    "headline": {
-      "matchesPlayed": "Partidos jugados",
-      "allWithResult": "todos con resultado registrado",
-      "someWithResult": "{count} con resultado registrado",
-      "winRate": "Porcentaje de victorias (todos)",
-      "fromWithResult": "de {sample} con resultado",
-      "noResults": "todavía sin victorias ni derrotas registradas",
-      "winLoss": "Victorias – derrotas (todos)",
-      "winsLosses": "victorias – derrotas"
-    },
     "cards": {
       "bySurface": "Por superficie",
-      "bySurfaceDescription": "Porcentaje de victorias por tipo de pista — solo las superficies en las que has jugado · todos los partidos",
-      "recentForm": "Estado de forma",
-      "recentFormDescription": "Primero los más recientes · {sample}",
       "serve": "Saque",
-      "serveDescription": "Acumulado de los datos de saque que has introducido · todos los partidos",
       "returnRally": "Resto y peloteo",
-      "returnRallyDescription": "Acumulado de los datos de resto y peloteo que has introducido · todos los partidos",
       "recentMatches": "Partidos recientes",
       "recentMatchesDescription": "Abre un partido para ver los porcentajes calculados con sus propios datos",
       "viewAll": "Ver todos",
       "noMatches": "No hay partidos que mostrar.",
-      "byRacquet": "Por raqueta y tensión",
-      "byRacquetDescription": "Porcentaje de victorias por raqueta y tensión del cordaje · solo partidos con raqueta indicada · todos los partidos"
+      "byRacquet": "Por raqueta y tensión"
     },
     "metric": {
       "firstServeIn": "Primer saque dentro",
@@ -2717,20 +2681,12 @@
       "winnerToUnforced": "Ganadores : errores no forzados",
       "netPointsWon": "Puntos ganados en la red"
     },
-    "surfaces": {
-      "noResult": "sin resultado registrado",
-      "none": "Todavía no hay superficies registradas."
-    },
     "form": {
       "resultNotRecorded": "Resultado sin registrar",
       "win": "V",
-      "loss": "D",
-      "nothingLogged": "No hay nada registrado en esta ventana.",
-      "noWinRate": "Ninguno de estos partidos tiene victoria o derrota registrada, así que no hay porcentaje para esta ventana.",
-      "summary": "{record} · {rate} de victorias en esta ventana."
+      "loss": "D"
     },
     "racquets": {
-      "none": "Ningún partido tiene raqueta registrada todavía. Elige una al registrar un partido.",
       "untagged": "{count, plural, one {# partido sin} other {# partidos sin}} raqueta registrada.",
       "unknownTension": "tensión desconocida",
       "firstServe": "Primer saque dentro",
@@ -4187,14 +4143,11 @@
     "tooFew": "{from} · muy pocos para un porcentaje",
     "none": "Nada introducido",
     "quarter": "{from} – {to}",
-    "notEnough": "Todavía no hay suficientes partidos",
-    "soFar": "Por ahora hay datos de {sample}. Cada partido que registres suma.",
     "ruleResults": "Un porcentaje necesita {results} partidos con resultado en el periodo. Una tendencia necesita {buckets} periodos así.",
     "ruleGames": "Un porcentaje necesita {matches} partidos y {points} juegos en el periodo. Una tendencia necesita {buckets} periodos así. Los super tie-breaks no cuentan como juegos.",
     "rulePoints": "Un porcentaje necesita {matches} partidos y {points} puntos contados en el periodo. Una tendencia necesita {buckets} periodos así.",
-    "notCounted": "Sin introducir todavía: {list}.",
-    "countsTitle": "¿Quieres datos de saque y resto?",
-    "countsBody": "Abre un partido en Partidos y añade lo que sepas, como los primeros saques dentro o las dobles faltas. Es opcional."
+    "notCounted": "Sin contar todavía: {list}. Edita un partido para añadirlos.",
+    "progress": "Listos {done} de los {needed} periodos que necesita una tendencia."
   },
   "checkIn": {
     "menu": {
@@ -4219,5 +4172,61 @@
   "sessionFeedback": {
     "unsigned": "Sin firmar",
     "unnamedPlayer": "Un jugador"
+  },
+  "statsRecord": {
+    "title": "Tu balance",
+    "outOf": "{won} de {total}",
+    "wonOf": "{won} de {total} ganados",
+    "matchesWon": "Partidos ganados",
+    "setsWon": "Sets ganados",
+    "gamesWon": "Juegos ganados",
+    "lastResults": "Últimos resultados, primero el más reciente",
+    "tieBreaks": "Tie-breaks",
+    "decidingSets": "Sets decisivos",
+    "nonePlayed": "ninguno",
+    "noClose": "Todavía no hay tie-breaks ni sets decisivos.",
+    "fromScore": "{count, plural, one {# resultado leído} other {# resultados leídos}} del marcador, porque nadie eligió victoria o derrota.",
+    "fromScoreShort": "según el marcador",
+    "missing": "{count, plural, one {# partido no tiene} other {# partidos no tienen}} resultado: el marcador no dice quién ganó.",
+    "noResult": "{sample}, sin resultado",
+    "opponents": "Rivales",
+    "lastPlayed": "Último partido: {date}",
+    "counted": "Solo lo que se contó, con los partidos de los que sale",
+    "noCounts": "No se introdujeron datos de saque ni de peloteo en este partido.",
+    "form": {
+      "unfinished": "Se rellena solo cuando el marcador está terminado. Si el partido se paró antes, pon el último set tal como quedó.",
+      "fromScore": "Leído del marcador. Cámbialo si el partido terminó de otra forma. Si se paró antes, añade el set sin terminar tal como quedó."
+    },
+    "quick": {
+      "title": "¿Recuerdas tus aces y dobles faltas?",
+      "hint": "Opcional. Deja la raya si no los contaste.",
+      "less": "{label}: uno menos",
+      "more": "{label}: uno más",
+      "failed": "Ese dato no se guardó. El partido sí está guardado. Inténtalo de nuevo."
+    },
+    "next": {
+      "title": "Qué añade más aquí",
+      "winRate": "{count, plural, one {# partido más} other {# partidos más}} con resultado para tener un porcentaje de victorias.",
+      "serve": "Aces y dobles faltas: tócalos justo después de guardar tu próximo marcador.",
+      "points": "Porcentajes de primer saque y de resto: pide a alguien que cuente un partido desde fuera, luego edita ese partido y añade los datos.",
+      "racket": "Resultados por raqueta y tensión: elige la raqueta al editar un partido.",
+      "result": "{count, plural, one {# partido sigue} other {# partidos siguen}} sin resultado: edítalo y elige victoria o derrota.",
+      "open": "Abrir Partidos"
+    },
+    "issues": {
+      "title": "Lo que más ha fallado últimamente",
+      "description": "Etiquetas que el jugador y el entrenador añadieron tras los partidos",
+      "empty": "Todavía no hay etiquetas. Después de guardar un partido, toca lo que hay que trabajar y se contará aquí.",
+      "emptyCoach": "Todavía no hay etiquetas. Abre un partido y toca lo que falló. Podéis añadirlas tú y el jugador.",
+      "inMatches": "{count} de {total}",
+      "lost": "{count, plural, one {# de ellos perdido} other {# de ellos perdidos}}",
+      "mark": {
+        "recurring": "se repite",
+        "fading": "no aparece en los 2 últimos partidos",
+        "fresh": "nuevo en el último partido"
+      },
+      "sample": "Contado sobre los partidos con etiqueta: {tagged} de los últimos {total}.",
+      "build": "Crear una sesión: {tag}"
+    }
   }
 }
