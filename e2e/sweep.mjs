@@ -14,7 +14,7 @@ async function hit(role, method, path, { body, expect = "2xx", label } = {}) {
     (r.json === null || (ok2xx && !/^\/api\/(health|feed)/.test(path) && !/\/photo$/.test(path) && !("data" in r.json)));
   let verdict = "ok";
   if (r.status === 0) verdict = "hang-or-network";
-  else if (r.status >= 500) verdict = "5xx";
+  else if (r.status >= 500 && !(r.status === 503 && /briefing\/writeup$/.test(path) && /not switched on/.test(r.text))) verdict = "5xx";
   else if (malformed) verdict = "malformed";
   else if (!ok2xx && expect === "2xx") verdict = "unexpected-4xx";
   results.push({ role, method, path, status: r.status, ms: r.ms, verdict, label, expect, body, response: verdict === "ok" ? undefined : r.text.slice(0, 500) });

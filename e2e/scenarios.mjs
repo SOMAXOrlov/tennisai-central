@@ -252,7 +252,7 @@ async function minors() {
     check("B3", `13-year-old signup form ${viewport}: refusal shown up front, submit disabled, no guardian fields`, /can't be opened on this server yet/.test(text) && (await submit.isDisabled()) && (await p.page.locator("#guardianEmail").count()) === 0, { text: text.slice(0, 700), shot: await p.shot(`signup-13-refused-${viewport}`) });
     const r = await call("POST", "/api/auth/signup", { body: { email, password: NEW_PASSWORD, confirmPassword: NEW_PASSWORD, firstName: "Junior", lastName: "Synthetic", role: "player", dateOfBirth: isoDay(-365 * 13 - 30), guardianName: "Guardian Synthetic", guardianEmail: `g-${email}`, termsAccepted: true } });
     check("B3", `13-year-old signup API ${viewport}: 503 and says nothing was saved`, r.status === 503 && r.json?.code === "guardian_mail_unavailable", { status: r.status, body: r.json });
-    check("B3", `13-year-old ${viewport}: no row in the database`, sql(`SELECT count(*) FROM "User" WHERE email='${email}'`).trim() === "0", {});
+    check("B3", `13-year-old ${viewport}: no row in the database`, sql(`SELECT count(*) FROM users WHERE email='${email}'`).trim() === "0", {});
     await p.goto("/login");
     await p.page.fill("#email", email);
     await p.page.fill("#password", NEW_PASSWORD);
@@ -280,7 +280,7 @@ async function minors() {
   // An account already locked for consent: what sign-in says about mail.
   const locked = await account("locked", "player");
   for (const [state, sentAt, want] of [["never-sent", "NULL", /no approval email has been sent/], ["expired", "now() - interval '45 days'", /has expired/]]) {
-    sql(`UPDATE "User" SET "guardianConsentRequired"=true, "guardianEmail"='g@e2e.test', "guardianConsentAt"=NULL, "guardianConsentSentAt"=${sentAt} WHERE email='${locked.email}'`);
+    sql(`UPDATE users SET "guardianConsentRequired"=true, "guardianEmail"='g@e2e.test', "guardianConsentAt"=NULL, "guardianConsentSentAt"=${sentAt} WHERE email='${locked.email}'`);
     const p = await person("locked", "mobile");
     await p.goto("/login");
     await p.page.fill("#email", locked.email);
@@ -409,6 +409,98 @@ async function restore() {
   }
 }
 
+// Shared tablet: a coach signs out and a player signs in on the same tab. The
+// pages are reached by tapping, never by reloading, so anything still held in
+// memory would show.
+async function sharedTablet() {
+  const coach = await account("kcoach", "coach");
+  const player = await account("kplayer", "player");
+  const secret = await account("zebulon", "player");
+  await connect(coach, player);
+  await connect(coach, secret);
+  await api(coach, "POST", "/api/trainings", { title: "ZEBULONONLY session", trainingType: "individual", playerIds: [secret.user.id], startDate: new Date(Date.now() - 7200000).toISOString(), endDate: new Date(Date.now() - 3600000).toISOString(), coachNotes: "COACHSECRET note" });
+  const SECRETS = /Zebulon|ZEBULONONLY|COACHSECRET|DRAFTSECRET/i;
+  for (const viewport of ["mobile", "desktop"]) {
+    const mobile = viewport === "mobile";
+    const p = await signIn(coach, "tablet", viewport);
+    await p.dismissFirstRun();
+    const page = p.page;
+    const sheet = page.getByRole("dialog").last();
+    const goTo = async (href) => {
+      if (!mobile) await page.locator(`aside nav a[href="${href}"]`).click();
+      else {
+        const tab = page.locator(`[data-testid="bottom-nav"] a[href="${href}"]`);
+        if (await tab.count()) await tab.click();
+        else {
+          await page.locator('[data-testid="bottom-nav"]').getByRole("button", { name: t("nav.tabs.more"), exact: true }).click();
+          await sheet.locator(`a[href="${href}"]`).click();
+        }
+      }
+      await p.settle();
+    };
+    let coachSaw = "";
+    for (const href of ["/players", "/notifications", "/calendar", "/trainings"]) {
+      await goTo(href);
+      coachSaw += await main(p);
+    }
+    // Leave a half-written session behind.
+    await page.getByRole("button", { name: t("training.create") }).first().click();
+    await page.locator("#training-title").fill("DRAFTSECRET plan");
+    await page.waitForTimeout(1200);
+    const draftKeys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tennisai:draft:")));
+    const before = await draftKeys();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+    const confirm = page.getByRole("alertdialog").getByRole("button").last();
+    if (await confirm.isVisible().catch(() => false)) await confirm.click();
+    check("SEC", `control ${viewport}: coach had data on screen and a stored draft`, /Zebulon/.test(coachSaw) && before.length > 0, { before });
+    // The server never answers the sign-out call: it must not matter.
+    await page.route("**/api/auth/logout", () => {});
+    if (mobile) {
+      await page.locator('[data-testid="bottom-nav"]').getByRole("button", { name: t("nav.tabs.more"), exact: true }).click();
+      await sheet.getByRole("button", { name: t("dashboard.actions.logout") }).click();
+    } else {
+      await page.locator("aside").getByRole("button", { name: t("dashboard.account.menuAria") }).click();
+      await page.getByRole("menuitem", { name: t("dashboard.actions.logout") }).click();
+    }
+    const out_ = await page.waitForURL(/login|\/$/, { timeout: 4000 }).then(() => true, () => false);
+    const left = await draftKeys();
+    check("SEC", `${viewport}: sign-out is immediate even if the server never answers, drafts and token gone`, out_ && !left.length && !(await page.evaluate(() => localStorage.getItem("tennisai_token"))), { url: page.url(), left });
+    await page.unroute("**/api/auth/logout");
+    if (!/login/.test(page.url())) await page.getByRole("link", { name: t("navbar.signIn") }).first().click();
+    await page.evaluate((source) => {
+      window.__leaks = [];
+      const re = new RegExp(source, "i");
+      new MutationObserver(() => {
+        const hit = document.body.innerText.match(re);
+        if (hit && window.__leaks.length < 10) window.__leaks.push(`${location.pathname}: ${hit[0]}`);
+      }).observe(document.body, { subtree: true, childList: true, characterData: true });
+    }, SECRETS.source);
+    await page.fill("#email", player.email);
+    await page.fill("#password", NEW_PASSWORD);
+    await page.getByRole("button", { name: t("auth.signIn"), exact: true }).click();
+    await page.waitForURL(/dashboard/);
+    await p.settle();
+    await p.dismissFirstRun();
+    for (const href of ["/notifications", "/calendar", "/trainings", "/connections", "/training-requests", "/training-plans", "/finance", "/dashboard"]) await goTo(href === "/dashboard" ? "/dashboard" : href).catch((e) => check("SEC", `tablet navigation to ${href} ${viewport}`, false, { error: String(e).slice(0, 200) }));
+    const marker = await page.evaluate(() => window.__leaks);
+    check("SEC", `${viewport}: player on the same tab never sees anything of the coach's`, Array.isArray(marker) && marker.length === 0, { leaks: marker, shot: await p.shot(`shared-tablet-${viewport}`) });
+    await p.close();
+  }
+}
+
+// What must still work, and still say "off", after the security changes.
+async function afterSecurity() {
+  const who = await account("mailchange", "player");
+  const next = `changed-${stamp}@e2e.test`;
+  const r = await call("PATCH", "/api/me/profile", { token: who.token, body: { email: next } });
+  const again = await call("POST", "/api/auth/login", { body: { email: next, password: NEW_PASSWORD } });
+  check("SEC", "profile email change still works with no mail, and the new address signs in", r.status === 200 && again.status === 200, { patch: r.status, login: again.status, body: r.text.slice(0, 200) });
+  const dk = await login(DEMO.coach);
+  const ai = await api(dk, "GET", "/api/ai/status");
+  check("SEC", "AI status reports itself off", JSON.stringify(ai).match(/false/) && !/"(enabled|configured|available)":true/.test(JSON.stringify(ai)), ai);
+}
+
 const SIZES = { phone: { width: 390, height: 844 }, small: { width: 320, height: 568 }, landscape: { width: 844, height: 390 }, desktop: { width: 1280, height: 800 } };
 
 async function publicPages() {
@@ -419,6 +511,8 @@ async function publicPages() {
       await p.goto(path);
       const seen = await p.inspect();
       const c = clean(p, mark);
+      // The not-found page logs the missing address itself.
+      if (path === "/nope") c.console = c.console.filter((m) => !/404 Error: User attempted|status of 404/.test(m));
       // A link page opened without its token is expected to be refused.
       const failed = c.failed.filter((f) => !(f.status === 400 && /verify-email|guardian-consent|reset-password/.test(f.url)));
       const shot = await p.shot(`public-${size}-${path === "/" ? "landing" : path}`, path === "/");
@@ -477,7 +571,7 @@ async function publicPages() {
 
 export async function scenarios(results, flush) {
   out = results;
-  for (const [name, fn] of Object.entries({ stats, focus, finance, access, minors, trainingsAndConnections, matchForm, restore, publicPages })) {
+  for (const [name, fn] of Object.entries({ stats, focus, finance, access, minors, trainingsAndConnections, matchForm, restore, sharedTablet, afterSecurity, publicPages })) {
     section = name;
     console.log(`— scenario ${name}`);
     relief(1);

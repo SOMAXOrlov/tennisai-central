@@ -24,7 +24,14 @@ export const nextIp = () => {
   return `10.${(ipSeq >> 16) & 255}.${(ipSeq >> 8) & 255}.${ipSeq & 255}`;
 };
 
-export async function call(method, path, { token, body, ip, base = API, timeout = 20000 } = {}) {
+export async function call(method, path, opts = {}) {
+  const r = await once(method, path, opts);
+  // The harness restarts the API between sections; a pooled socket to the old
+  // process fails before anything is sent. Try once more.
+  return r.status === 0 && /fetch failed/.test(r.text) ? once(method, path, opts) : r;
+}
+
+async function once(method, path, { token, body, ip, base = API, timeout = 20000 } = {}) {
   const started = Date.now();
   try {
     const res = await fetch(`${base}${path}`, {

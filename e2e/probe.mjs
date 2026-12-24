@@ -106,10 +106,23 @@ export async function probes(flush) {
         x.control = css ? "min-width forced back to auto" : null;
         await q.page.waitForTimeout(300);
         x.layoutWidth = await q.page.evaluate(() => window.innerWidth);
-        await q.page.getByRole("button", { name: t("nav.tabs.logAria") }).click();
+        const opened = await q.page.getByRole("button", { name: t("nav.tabs.logAria") }).click({ timeout: 6000 }).then(() => true, (e) => e);
+        if (opened !== true) {
+          if (!css) throw opened;
+          x.notes.push("CONTROL: tap on Log is blocked, as expected");
+          break;
+        }
         await q.page.waitForTimeout(1500);
         if (key === four[0]) x.shot = await q.shot(`probe-taps-${name}`, false);
-        await tapQuick(q.page, t(key), x.notes);
+        if (!css) await tapQuick(q.page, t(key), x.notes);
+        else {
+          // Control: with the old overflow forced back, a tap must be blocked,
+          // which shows this measurement can still fail.
+          const button = q.page.getByRole("button", { name: new RegExp(`^${t(key)}`) });
+          const open = await button.isVisible().catch(() => false);
+          x.notes.push(open ? `${t(key)}: sheet opened` : "sheet did not open");
+          break;
+        }
       }
       await q.close();
     });
@@ -254,11 +267,13 @@ export async function probes(flush) {
     x.detail = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
     x.shot = await c.shot("probe-session-detail", false);
     await sheet.getByRole("button", { name: /^Present$/ }).first().click();
-    const saveRegister = sheet.getByRole("button", { name: /register|attendance/i }).last();
-    await saveRegister.click();
     await c.settle();
     Object.assign(x, c.since(mark));
     x.after = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
+    const all = await api(coach, "GET", "/api/trainings");
+    const made = (Array.isArray(all) ? all : all.items).find((r) => r.title === "UI made session");
+    x.stored = JSON.stringify(made.attendance ?? made.participants ?? made).slice(0, 300);
+    if (!/present/i.test(x.stored)) throw new Error(`register not stored: ${x.stored}`);
   });
   await probe("coach adds a calendar event", async (x) => {
     await c.goto("/calendar");

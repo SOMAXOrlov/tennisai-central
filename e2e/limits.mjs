@@ -100,6 +100,28 @@ await browser.close();
   h.forgot = await hammer("/api/auth/forgot-password", { email: DEMO.player }, 14, "10.250.0.5");
   h.resendSharesTheMailBucket = (await call("POST", "/api/auth/resend-verification", { body: { email: DEMO.player }, ip: "10.250.0.5" })).status;
   h.resetPassword = await hammer("/api/auth/reset-password", {}, 35, "10.250.0.6");
+  // Doubled slashes and other spellings must give no extra guesses once
+  // 10.250.0.2 is used up: neither 200 (right password) nor 401 (a guess).
+  h.spellings = {};
+  for (const path of ["/api/auth//login", "/api//auth/login", "//api/auth/login", "/api/auth/LOGIN", "/api/auth/login/", "/api/auth/%6Cogin", "/api/auth/./login"]) {
+    h.spellings[path] = {
+      right: (await call("POST", path, { body: good, ip: "10.250.0.2" })).status,
+      wrong: (await call("POST", path, { body: { ...good, password: "wrong-password" }, ip: "10.250.0.2" })).status,
+    };
+  }
+  h.doubledSlashHammer = await hammer("/api/auth//login", { ...good, password: "wrong-password" }, 35, "10.250.0.7");
+  h.doubledSlashThroughWebProxy = (await call("POST", "/api/auth//login", { base: WEB, body: good, ip: "10.250.0.2" })).status;
+  // IPv6: many addresses in one /64 are one client; the next /64 is another.
+  const v6 = [];
+  for (let i = 1; i <= 35; i++) v6.push((await call("POST", "/api/auth/login", { body: { ...good, password: "wrong-password" }, ip: `2001:db8:1:1::${i.toString(16)}` })).status);
+  h.ipv6SameSlash64 = { first429AtAttempt: v6.indexOf(429) + 1 || null };
+  h.ipv6NextSlash64 = (await call("POST", "/api/auth/login", { body: { ...good, password: "wrong-password" }, ip: "2001:db8:1:2::1" })).status;
+  // Profile changes: 60 per address across users, 20 per user.
+  const tokens = [];
+  for (const email of Object.values(DEMO)) tokens.push((await call("POST", "/api/auth/login", { body: { email, password: PASSWORD } })).json.data.tokens.accessToken);
+  const patched = [];
+  for (let i = 0; i < 70; i++) patched.push((await call("PATCH", "/api/me/profile", { token: tokens[i % 4], body: {}, ip: "10.250.0.8" })).status);
+  h.profilePerAddress = { first429AtAttempt: patched.indexOf(429) + 1 || null, statuses: [...new Set(patched)] };
   // One signed-in person spending the general allowance.
   const r = await call("POST", "/api/auth/login", { body: { email: DEMO.coach, password: PASSWORD } });
   const token = r.json.data.tokens.accessToken;

@@ -40,7 +40,13 @@ export async function person(label, viewport, opts = {}) {
     if (m.type() === "error" || (m.type() === "warning" && /Warning:/.test(m.text()))) log.console.push(m.text().slice(0, 400));
   });
   page.on("pageerror", (e) => log.console.push(`UNCAUGHT ${String(e).slice(0, 400)}`));
-  page.on("request", (r) => r.url().includes("/api/") && (apiCount++, inflight.set(r, Date.now())));
+  page.on("request", (r) => {
+    if (!r.url().includes("/api/")) return;
+    apiCount++;
+    inflight.set(r, Date.now());
+    // The API now refuses a doubled slash; a client that builds one is broken.
+    if (new URL(r.url()).pathname.includes("//")) log.console.push(`DOUBLED SLASH ${r.url()}`);
+  });
   page.on("requestfinished", (r) => inflight.delete(r));
   page.on("requestfailed", (r) => {
     inflight.delete(r);
