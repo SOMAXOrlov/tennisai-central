@@ -394,9 +394,12 @@ export async function flows(vp, steps) {
   const anon = await person("anonymous", vp);
   await step("g-forgot", "request-reset", anon, async (page) => {
     await anon.goto("/forgot-password");
-    await page.fill("#email", who.player.email);
-    await btn(page, t("auth.forgot.submit")).click();
-    await anon.settle();
+    // With no mail the page says so at once and shows no form.
+    if (await page.locator("#email").isVisible().catch(() => false)) {
+      await page.fill("#email", who.player.email);
+      await btn(page, t("auth.forgot.submit")).click();
+      await anon.settle();
+    }
     return (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
   });
   await anon.close();

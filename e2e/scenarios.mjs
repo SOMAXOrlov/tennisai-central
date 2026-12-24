@@ -346,7 +346,7 @@ async function trainingsAndConnections() {
     }
     const got = await api(coach2, "GET", "/api/training-requests");
     const list = Array.isArray(got) ? got : got.items;
-    check("C11", `player with two coaches can send to the second ${viewport}`, offered && list.length >= 1, { offered, received: list.length, shot: await p.shot(`request-second-coach-${viewport}`) });
+    check("C11", `player with two coaches can send to the second ${viewport}`, offered && list.length >= (viewport === "mobile" ? 1 : 2), { offered, received: list.length, shot: await p.shot(`request-second-coach-${viewport}`) });
     await p.close();
   }
 }
@@ -458,7 +458,8 @@ async function sharedTablet() {
     }
     // Leave a half-made session behind (the Session Builder keeps a draft).
     await goTo("/session-builder");
-    await page.locator("#session-players").fill("3");
+    await page.locator("#session-duration").click();
+    await page.locator('[role="option"][aria-selected="false"]').first().click();
     await page.waitForTimeout(1500);
     const draftKeys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tennisai:draft:")));
     const before = await draftKeys();
