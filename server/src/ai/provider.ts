@@ -97,16 +97,19 @@ export async function completeText(args: {
         : await callOpenAi(cfg, args.system, args.user, maxTokens);
   } catch (err) {
     // Network failure, DNS, or the abort timeout above — all worth retrying.
-    const reason = err instanceof Error ? err.message : String(err);
+    // `fetch` quotes a header value it rejects, and one of them is the key.
+    const reason = (err instanceof Error ? err.message : String(err)).split(cfg.apiKey).join("[key]");
     throw new AiProviderError(`Could not reach the ${cfg.provider} API: ${reason}`, true);
   }
 
   if (!res.ok) {
-    // The body can contain the key back in an echoed request on some gateways,
-    // so only the status and a short, truncated reason are surfaced upward.
-    const body = await res.text().catch(() => "");
+    // The body can echo the key or the prompt, and this message is stored with
+    // the attempt. Only the status and the vendor's error type go further.
+    const body = (await res.json().catch(() => null)) as { error?: { type?: unknown } } | null;
+    const type = body?.error?.type;
+    const reason = typeof type === "string" && /^[a-z_]{1,60}$/.test(type) ? `: ${type}` : "";
     throw new AiProviderError(
-      `${cfg.provider} API returned ${res.status}: ${body.slice(0, 200)}`,
+      `${cfg.provider} API returned ${res.status}${reason}`,
       res.status === 429 || res.status >= 500,
     );
   }
