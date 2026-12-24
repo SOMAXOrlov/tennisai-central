@@ -206,11 +206,11 @@ async function access() {
       await o.page.locator("main").getByText(re).first().waitFor({ timeout: 20000 }).catch(() => {});
       return Date.now() - t0;
     };
-    let mark = o.mark();
+    const om = o.mark();
     await o.goto("/finance");
     let ms = await waitFor(/can share this/i);
     let text = await main(o);
-    check("C7", `parent Finance before access ${viewport}: says what to ask, no dead-end select prompt`, /Only Acc\w* can share this/i.test(text) && !/Select a connected player/.test(text), { ms, text: text.slice(0, 500), console: o.since(mark).console.length, shot: await o.shot(`parent-finance-no-access-${viewport}`) });
+    check("C7", `parent Finance before access ${viewport}: says what to ask, no dead-end select prompt`, /Only Acc\w* can share this/i.test(text) && !/Select a connected player/.test(text), { ms, text: text.slice(0, 500), console: o.since(om).console.length, shot: await o.shot(`parent-finance-no-access-${viewport}`) });
     await o.goto("/dashboard");
     ms = await waitFor(/can share this/i);
     text = await main(o);
