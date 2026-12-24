@@ -113,10 +113,11 @@ means tests, a code reading, or an executed drill — not a third-party audit.
 
 ### Rate limits
 
-- `/api/auth/*`: 30 requests per 15 minutes per address.
+- Sign-in: 30 failed attempts; sign-up: 30; reset and resend requests: 10; one-time links: 30; all per 15
+  minutes per address. Session restore: 600 per signed-in person. The table is in `server/src/rateLimits.ts`.
 - `/api/me/photo`: 20 requests per 15 minutes per address — each upload costs a
   decode, a re-encode and two disk operations.
-- All other `/api/*`: 300 requests per 15 minutes per address.
+- All other `/api/*`: 300 requests per 15 minutes per signed-in person, or per address if signed out.
 - `/api/health`: outside the general limiter so uptime monitors are never
   throttled into a false alarm, with its own ceiling of 120 requests per
   minute per address (`server/src/health.ts`, tested).
