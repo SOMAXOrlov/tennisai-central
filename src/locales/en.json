@@ -337,12 +337,38 @@
   },
   "nav": {
     "trainings": {
-      "unreviewedBadge": "{count}",
       "unreviewedAria": "{count, plural, one {# session needs review} other {# sessions need review}}"
     },
     "notifications": {
-      "unreadBadge": "{count}",
       "unreadAria": "{count, plural, one {# unread notification} other {# unread notifications}}"
+    },
+    "tabs": {
+      "aria": "Main",
+      "sectionAria": "Related pages",
+      "home": "Home",
+      "training": "Training",
+      "matches": "Matches",
+      "gear": "Gear",
+      "players": "Players",
+      "calendar": "Calendar",
+      "child": "My child",
+      "tournaments": "Events",
+      "academy": "Academy",
+      "connections": "Connect",
+      "more": "More",
+      "log": "Log",
+      "logAria": "Log something (quick actions)"
+    },
+    "groups": {
+      "matches": "Matches",
+      "training": "Training",
+      "season": "Season",
+      "people": "People",
+      "players": "Players",
+      "child": "Family",
+      "academy": "Academy",
+      "system": "System",
+      "account": "Account"
     }
   },
   "tournaments": {
@@ -1193,7 +1219,6 @@
       "academy": "Academy",
       "adminAlerts": "System Alerts",
       "collapse": "Hide menu",
-      "close": "Close menu",
       "expand": "Show menu",
       "menu": "Menu"
     },
@@ -1765,6 +1790,18 @@
       "relationshipNotFound": "Relationship not found.",
       "notActive": "Only active relationships can be revoked.",
       "notYours": "You are not part of this relationship."
+    },
+    "myId": {
+      "title": "Your ID",
+      "copy": "Copy ID",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Press and hold the ID to select it.",
+      "hint": {
+        "player": "Give this to your coach or parent so they can send you a connection request.",
+        "coach": "Give this to a player so they can send you a connection request.",
+        "observer": "Give this to your child so they can send you a connection request.",
+        "admin": "This identifies your account."
+      }
     }
   },
   "admin": {
