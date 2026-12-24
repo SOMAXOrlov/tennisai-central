@@ -337,12 +337,38 @@
   },
   "nav": {
     "trainings": {
-      "unreviewedBadge": "{count}",
       "unreviewedAria": "{count, plural, one {# sesión pendiente de revisión} other {# sesiones pendientes de revisión}}"
     },
     "notifications": {
-      "unreadBadge": "{count}",
       "unreadAria": "{count, plural, one {# notificación sin leer} other {# notificaciones sin leer}}"
+    },
+    "tabs": {
+      "aria": "Principal",
+      "sectionAria": "Páginas relacionadas",
+      "home": "Inicio",
+      "training": "Entrenos",
+      "matches": "Partidos",
+      "gear": "Material",
+      "players": "Jugadores",
+      "calendar": "Agenda",
+      "child": "Mi hijo",
+      "tournaments": "Torneos",
+      "academy": "Academia",
+      "connections": "Contactos",
+      "more": "Más",
+      "log": "Anotar",
+      "logAria": "Anotar algo (acciones rápidas)"
+    },
+    "groups": {
+      "matches": "Partidos",
+      "training": "Entrenamiento",
+      "season": "Temporada",
+      "people": "Personas",
+      "players": "Jugadores",
+      "child": "Familia",
+      "academy": "Academia",
+      "system": "Sistema",
+      "account": "Cuenta"
     }
   },
   "tournaments": {
@@ -1212,7 +1238,6 @@
       "academy": "Academia",
       "adminAlerts": "Alertas del sistema",
       "collapse": "Ocultar menú",
-      "close": "Cerrar menú",
       "expand": "Mostrar menú",
       "menu": "Menú"
     },
@@ -1790,6 +1815,18 @@
       "relationshipNotFound": "No encontramos la conexión.",
       "notActive": "Solo se pueden revocar las conexiones activas.",
       "notYours": "No formas parte de esta conexión."
+    },
+    "myId": {
+      "title": "Tu ID",
+      "copy": "Copiar ID",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Mantén pulsado el ID para seleccionarlo.",
+      "hint": {
+        "player": "Dáselo a tu entrenador o a tu familia para que te envíen una solicitud de conexión.",
+        "coach": "Dáselo a un jugador para que te envíe una solicitud de conexión.",
+        "observer": "Dáselo a tu hijo o hija para que te envíe una solicitud de conexión.",
+        "admin": "Identifica tu cuenta."
+      }
     }
   },
   "admin": {
