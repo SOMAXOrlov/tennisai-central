@@ -41,6 +41,8 @@ jobs:
       REQUIRE_EMAIL_VERIFICATION: "false"
       # What deploy/hetzner/docker-compose.yml passes.
       MINOR_AGE_THRESHOLD: "14"
+      # A commit message containing [probe] runs only the targeted probes.
+      E2E_ONLY: ${{ contains(github.event.head_commit.message, '[probe]') && 'probe' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -91,10 +93,7 @@ jobs:
           cd server
           npx prisma migrate reset --force --skip-seed --skip-generate
           npx tsx prisma/seed.ts
-          pkill -f "tsx src/index.ts" || true
-          sleep 2
-          (nohup npx tsx src/index.ts >> ../e2e/out/api.log 2>&1 &)
-          for i in $(seq 1 30); do curl -fsS http://localhost:4000/api/health >/dev/null && break; sleep 1; done
+          bash ../e2e/restart-api.sh
       - name: Browser pass
         id: browser
         if: always() && steps.start.outcome == 'success'
@@ -105,11 +104,10 @@ jobs:
         if: always() && steps.start.outcome == 'success'
         timeout-minutes: 8
         run: |
-          restart='pkill -f "tsx src/index.ts"; sleep 2; cd server && (nohup npx tsx src/index.ts >> ../e2e/out/api.log 2>&1 &); for i in $(seq 1 30); do curl -fsS http://localhost:4000/api/health >/dev/null && break; sleep 1; done'
-          bash -c "$restart"
+          bash e2e/restart-api.sh
           (cd server && PORT=4001 NODE_ENV=production REQUIRE_EMAIL_VERIFICATION=true nohup npx tsx src/index.ts > ../e2e/out/api-production.log 2>&1 &)
           sleep 8
-          E2E_IP_BASE=200000 E2E_PROD_API=http://localhost:4001 E2E_RESTART_API="$restart" node e2e/limits.mjs
+          E2E_IP_BASE=200000 E2E_PROD_API=http://localhost:4001 E2E_RESTART_API="bash e2e/restart-api.sh" node e2e/limits.mjs
       - name: Summarise
         if: always()
         run: |

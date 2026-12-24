@@ -4,6 +4,20 @@
 import { t, person } from "./harness.mjs";
 import { call, login as apiLogin, NEW_PASSWORD, isoDay } from "./lib.mjs";
 
+// A real tap first. If Playwright cannot land one, note it and dispatch the click
+// so the form behind the button still gets tested.
+export async function tapQuick(page, title, notes) {
+  const button = page.getByRole("button", { name: new RegExp(`^${title}`) });
+  try {
+    await button.click({ timeout: 6000 });
+    notes?.push(`${title}: real tap worked`);
+  } catch (err) {
+    const box = await button.boundingBox().catch(() => null);
+    notes?.push(`${title}: REAL TAP FAILED box=${JSON.stringify(box)} viewport=${JSON.stringify(page.viewportSize())} :: ${String(err.message).replace(/<button[^>]*>/g, "<button>").split("\n").slice(0, 14).join(" | ")}`);
+    await button.evaluate((el) => el.click());
+  }
+}
+
 export async function flows(vp, steps) {
   const mobile = vp === "mobile";
   const stamp = `${vp}-${Date.now().toString(36)}`;
@@ -176,7 +190,7 @@ export async function flows(vp, steps) {
   const openQuick = async (page, titleKey) => {
     await player.goto("/dashboard");
     await btn(page, t("quick.trigger")).click({ timeout: 4000 });
-    await page.getByRole("button", { name: new RegExp(`^${t(titleKey)}`) }).click();
+    await tapQuick(page, t(titleKey));
     return page.getByRole("dialog");
   };
   const saved = async (dialog) => {

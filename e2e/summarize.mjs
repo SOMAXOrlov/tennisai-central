@@ -54,5 +54,9 @@ if (br) {
   md.push("", "## Distinct console messages", ...[...consoleAll].map(([c, w]) => `- (${w}) ${short(c, 300)}`));
   if (br.fatal.length) md.push("", "## Harness sections that died", ...br.fatal.map((f) => `- ${f.what}: ${short(f.error, 500)}`));
 }
+if (br?.probes) {
+  md.push("", "## Targeted probes");
+  for (const x of br.probes) md.push(`### ${x.ok ? "ok" : "FAIL"} ${x.name}`, "```json", JSON.stringify(x, null, 2).slice(0, 4000), "```");
+}
 if (limits) md.push("", "## Limits and production defaults", "```json", JSON.stringify(limits, null, 2), "```");
 writeFileSync(OUT + "summary.md", md.join("\n") + "\n");

@@ -111,7 +111,7 @@ async function writes() {
     await w("coach", "PATCH", `/api/trainings/${tr.id}`, { title: "E2E session edited" }, "edit training");
     await w("coach", "PATCH", `/api/trainings/${tr.id}/attendance`, { marks: [{ playerId: "p1", status: "present" }] }, "attendance");
     await w("player", "PATCH", `/api/trainings/${tr.id}/feedback`, { feeling: "good", energyLevel: 4, tags: [] }, "player check-in");
-    await w("coach", "PATCH", `/api/trainings/${tr.id}/analysis`, { summary: "ok" }, "analysis");
+    await w("coach", "POST", `/api/trainings/${tr.id}/analysis`, { summary: "ok" }, "analysis");
     await w("coach", "POST", `/api/trainings/${tr.id}/duplicate`, { startDate: isoAt(48) }, "duplicate training");
     await w("coach", "DELETE", `/api/trainings/${tr.id}`, undefined, "delete training");
   }
@@ -188,7 +188,7 @@ async function writes() {
     await w("player", "POST", "/api/hidden-tournaments", { tournamentId: tid }, "hide tournament");
     await w("player", "DELETE", `/api/hidden-tournaments/${tid}`, undefined, "unhide tournament");
   }
-  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "clay" }, "coach adds a tournament");
+  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "Clay", indoorOutdoor: "Outdoor" }, "coach adds a tournament");
   await w("player", "PATCH", "/api/me/profile", { firstName: "Alex" }, "edit profile");
   await w("player", "PUT", "/api/me/onboarding", { answers: { playingLevel: "advanced" } }, "save onboarding");
   await w("player", "PUT", "/api/me/calendar-preferences", { federations: [] }, "calendar preferences");

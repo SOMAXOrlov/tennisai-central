@@ -3,6 +3,7 @@ import { start, stop, person } from "./harness.mjs";
 import { navPass } from "./nav.mjs";
 import { flows } from "./flows.mjs";
 import { save, DEMO } from "./lib.mjs";
+import { probes } from "./probe.mjs";
 
 const only = process.env.E2E_ONLY;
 const viewports = (process.env.E2E_VIEWPORTS || "mobile,desktop").split(",");
@@ -21,7 +22,12 @@ const guard = async (what, fn) => {
 };
 
 await start();
-if (only !== "flows") {
+if (only === "probe" || !only) {
+  await guard("probes", async () => {
+    out.probes = await probes(flush);
+  });
+}
+if (only !== "flows" && only !== "probe") {
   for (const viewport of viewports) {
     for (const role of roles) {
       await guard(`nav ${role} ${viewport}`, async () => {
@@ -35,7 +41,7 @@ if (only !== "flows") {
     }
   }
 }
-if (only !== "nav") {
+if (only !== "nav" && only !== "probe") {
   for (const viewport of viewports) {
     let made;
     await guard(`flows ${viewport}`, async () => {
