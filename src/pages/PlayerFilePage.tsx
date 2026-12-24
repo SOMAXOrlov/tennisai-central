@@ -20,6 +20,7 @@ import { LastLogged } from "@/components/players/LastLogged";
 import { FileGlance } from "@/components/players/file/FileGlance";
 import { BagSection, MatchesSection, SessionsSection, SpendingSection, StringsSection } from "@/components/players/file/sections";
 import { ProgressSection } from "@/components/players/file/ProgressSection";
+import { BriefingSection } from "@/components/focus/BriefingSection";
 import { StatsTrend } from "@/components/stats";
 import { useCoachPlayers } from "@/hooks/api/coach";
 import { mergeRoster } from "@/lib/roster/playerFile";
@@ -70,6 +71,8 @@ export default function PlayerFilePage() {
       </div>
 
       <FileGlance player={player} now={now} />
+
+      <BriefingSection playerId={player.id} playerName={player.firstName} />
 
       <ProgressSection player={player} now={now} />
       {/* Stats over time, the same component the player sees on their own

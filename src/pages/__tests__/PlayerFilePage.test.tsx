@@ -50,6 +50,7 @@ vi.mock("@/hooks/api/queries", () => ({
   useUpdateStringSetup: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 // Have their own suites and their own queries.
+vi.mock("@/components/focus/BriefingSection", () => ({ BriefingSection: ({ playerId }: { playerId: string }) => <div data-testid="briefing">{playerId}</div> }));
 vi.mock("@/components/matches/IssueSummaryCard", () => ({ IssueSummaryCard: ({ playerId }: { playerId: string }) => <div data-testid="issues">{playerId}</div> }));
 vi.mock("@/components/stats/MatchDetailPanel", () => ({ MatchDetailPanel: () => null }));
 vi.mock("@/components/equipment/RestringDialog", () => ({ RestringDialog: () => null }));
