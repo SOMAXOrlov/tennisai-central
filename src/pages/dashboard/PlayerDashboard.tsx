@@ -8,6 +8,7 @@ import { IncomingRequestsCard } from "@/components/dashboard/IncomingRequestsCar
 import { SeasonCosts } from "@/components/finance/SeasonCosts";
 import { StatisticsSummaryCard } from "@/components/dashboard/StatisticsSummaryCard";
 import { SessionCheckInNudge } from "@/components/dashboard/SessionCheckInNudge";
+import { FocusCard } from "@/components/focus/FocusCard";
 import { NextTournamentCard } from "@/components/tournaments/NextTournamentCard";
 import { statCardClass, statLinkClass } from "@/components/dashboard/statLinkStyles";
 import { StatusBadge, ErrorState } from "@/components/ui/shared";
@@ -149,6 +150,9 @@ export default function PlayerDashboard() {
       </div>
 
       {/* Calendar + Tournaments row */}
+      {/* What to work on: worked out by rules from what the player logged. */}
+      <FocusCard playerId={uid} />
+
       <div className="grid gap-6 lg:grid-cols-2">
         <DashboardCard
           title={t("dashboard.player.schedule.title")}

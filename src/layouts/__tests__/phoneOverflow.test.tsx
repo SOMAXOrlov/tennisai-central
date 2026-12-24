@@ -41,6 +41,7 @@ vi.mock("@/components/dashboard/IncomingRequestsCard", () => ({ IncomingRequests
 vi.mock("@/components/dashboard/SessionCheckInNudge", () => ({ SessionCheckInNudge: () => null }));
 vi.mock("@/components/dashboard/GetStartedCard", () => ({ GetStartedCard: () => null }));
 vi.mock("@/components/dashboard/StatisticsSummaryCard", () => ({ StatisticsSummaryCard: () => null }));
+vi.mock("@/components/focus/FocusCard", () => ({ FocusCard: () => null }));
 vi.mock("@/components/tournaments/NextTournamentCard", () => ({ NextTournamentCard: () => <div /> }));
 
 import PlayerDashboard from "@/pages/dashboard/PlayerDashboard";
