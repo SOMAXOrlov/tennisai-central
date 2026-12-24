@@ -17,7 +17,7 @@ import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "..
 import { assertIsPlayerOrCoach, getRole, requireRole } from "../authz";
 import { aiConfig, completeText, AiProviderError } from "../ai/provider";
 import { parseModelJson } from "../ai/trainingAdvice";
-import { MONTHLY_LIMIT } from "../ai/routes";
+import { MONTHLY_LIMIT, generating } from "../ai/routes";
 import { computeFocus } from "./engine";
 import { loadFocusInput } from "./load";
 import { sinceLastSession } from "./changes";
@@ -37,9 +37,6 @@ export const DAILY_WRITEUP_LIMIT = 20;
 export const PLAYER_COOLDOWN_MINUTES = 10;
 
 const REPORT_TYPE = "player_briefing";
-
-/** Coaches with a write-up in flight, so parallel requests cannot pass a cap together. */
-const inFlight = new Set<string>();
 
 async function assertLinkedCoach(coachId: string, playerId: string): Promise<void> {
   if (coachId === playerId) throw new HttpError(403, "Only the player's coach can see this");
@@ -126,8 +123,9 @@ focusRouter.post(
     const cfg = aiConfig();
     if (!cfg) throw new HttpError(503, "AI write-ups are not switched on for this server.");
 
-    if (inFlight.has(coachId)) throw new HttpError(429, "A briefing is already being written. Wait for it.");
-    inFlight.add(coachId);
+    // Shared with the other AI features: they spend the same monthly cap.
+    if (generating.has(coachId)) throw new HttpError(429, "A briefing is already being written. Wait for it.");
+    generating.add(coachId);
     try {
       const now = new Date();
       const limits = await allowance(coachId, playerId, now);
@@ -207,7 +205,7 @@ focusRouter.post(
         monthlyLimit: MONTHLY_LIMIT,
       });
     } finally {
-      inFlight.delete(coachId);
+      generating.delete(coachId);
     }
   }),
 );

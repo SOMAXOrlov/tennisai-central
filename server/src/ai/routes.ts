@@ -10,7 +10,7 @@
 // fact rather than invisible.
 // ============================================================
 
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { z } from "zod";
 import { prisma } from "../db";
 import { asyncHandler, requireAuth, ok, HttpError, type AuthedRequest } from "../http";
@@ -56,6 +56,27 @@ async function mayReadModelText(userId: string): Promise<boolean> {
   if (user?.role !== "player") return true;
   const age = ageYearsAt(user.dateOfBirth, new Date().toISOString());
   return age !== undefined && age >= 18;
+}
+
+/** People with a generation running, whichever feature it is for. */
+export const generating = new Set<string>();
+
+/**
+ * One generation at a time per person. The caps are read before the call and
+ * counted after it, so parallel requests would all pass the same check. Held
+ * until the handler ends, not until the client hangs up.
+ */
+function oneAtATime(handler: (req: AuthedRequest, res: Response) => Promise<unknown>) {
+  return asyncHandler(async (req: AuthedRequest, res) => {
+    const userId = req.userId!;
+    if (generating.has(userId)) throw new HttpError(429, "Something is already being written for you. Wait for it.");
+    generating.add(userId);
+    try {
+      await handler(req, res);
+    } finally {
+      generating.delete(userId);
+    }
+  });
 }
 
 /** Calendar month the counter table is keyed on: "yyyy-MM". */
@@ -120,7 +141,7 @@ aiRouter.get(
 aiRouter.post(
   "/training-advice",
   requireRole("coach", "admin"),
-  asyncHandler(async (req: AuthedRequest, res) => {
+  oneAtATime(async (req: AuthedRequest, res) => {
     const coachId = req.userId!;
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -313,7 +334,7 @@ const matchPrepRequestSchema = z.object({
  */
 aiRouter.post(
   "/match-prep",
-  asyncHandler(async (req: AuthedRequest, res) => {
+  oneAtATime(async (req: AuthedRequest, res) => {
     const actorId = req.userId!;
     const parsed = matchPrepRequestSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "A tournament is required.");

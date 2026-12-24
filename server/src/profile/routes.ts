@@ -75,7 +75,7 @@ profileRouter.patch(
 
     // Awaited: if the link does not leave, the old address is put back, or the
     // person could not sign in again.
-    if (mustVerify && !(await sendVerificationEmail(user.email, user.firstName, verifyUrlFor(user.id))).sent) {
+    if (mustVerify && !(await sendVerificationEmail(user.email, user.firstName, verifyUrlFor(user.id, user.email))).sent) {
       await prisma.user.update({
         where: { id: req.userId! },
         data: { email: current.email, emailVerified: current.emailVerified },
