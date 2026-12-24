@@ -421,6 +421,7 @@
         "working": "Analysing…",
         "playerLabel": "Prepare for",
         "reason": {
+          "coachOnly": "AI-written preparation goes to your coach first. Ask your coach to run it.",
           "aiOff": "AI analysis is not enabled on this server. The conditions above are unaffected.",
           "noWeather": "Needs weather data before there is anything to analyse.",
           "noPlayer": "Add a player to this tournament first — the preparation is written for one player.",
@@ -4164,6 +4165,148 @@
   "sessionFeedback": {
     "unsigned": "Not signed",
     "unnamedPlayer": "A player"
+  },
+  "focus": {
+    "card": {
+      "title": "What to work on",
+      "error": "Could not load this.",
+      "tooLittle": "Not enough logged yet to say anything true.",
+      "nothing": "Nothing stands out in what you have logged.",
+      "logNext": "Log next",
+      "early": "Early sign, from little data.",
+      "how": "Worked out by fixed rules from what you and your coach logged. It is not AI."
+    },
+    "racket": "Your racket",
+    "tournamentIn": "Next tournament in {days, plural, one {# day} other {# days}}.",
+    "confidence": {
+      "low": "Confidence: low",
+      "medium": "Confidence: medium",
+      "high": "Confidence: high"
+    },
+    "player": {
+      "items": {
+        "repeated_issue": {
+          "title": "{tag} keeps coming up",
+          "evidence": "{tag} was tagged after {tagged} of your last {of} losses.",
+          "next": "Worth asking your coach how to work on it."
+        },
+        "deciding_sets_lost": {
+          "title": "Deciding sets",
+          "evidence": "You lost {lost} of your last {of} matches that went to a deciding set.",
+          "next": "You could ask to play some deciding-set situations in practice."
+        },
+        "low_energy": {
+          "title": "Tired lately",
+          "evidence": "After {low} of your last {of} check-ins you reported low energy, 'Felt tired' or 'Too hard'.",
+          "next": "Tell your coach, so sessions can be planned around it."
+        },
+        "session_unclear": {
+          "title": "Something to go over",
+          "evidence": "After {count} of your last {of} check-ins you picked 'Felt confused' or 'Need more practice'.",
+          "next": "It is fine to ask your coach to go over it again."
+        },
+        "missed_sessions": {
+          "title": "Sessions",
+          "evidence": "{absent} of {of} marked sessions.",
+          "next": ""
+        },
+        "restring_due": {
+          "title": "Check your strings",
+          "evidence": "{racket}: {hours} h played. Your earlier sets lasted about {dueAt} h.",
+          "next": "Look at them and decide whether to restring."
+        },
+        "session_gap": {
+          "title": "Last session",
+          "evidence": "{days, plural, one {# day} other {# days}} since the last session on record.",
+          "next": "If you have trained since, your coach can add it."
+        }
+      },
+      "missing": {
+        "match_results": "Match results. There {have, plural, one {is # so far} other {are # so far}}; three are needed to spot a pattern.",
+        "loss_tags": "What went wrong: {untagged} of your last {of} losses have no tag.",
+        "checkins": "How sessions went: you answered {done} of the last {of}.",
+        "sessions": "No session on record yet.",
+        "string_hours": "Hours on your strings, and when a set broke or went dead.",
+        "tournament": "Your next tournament."
+      }
+    },
+    "coach": {
+      "items": {
+        "repeated_issue": {
+          "title": "{tag} recurring",
+          "evidence": "{tag} tagged after {tagged} of the last {of} losses."
+        },
+        "deciding_sets_lost": {
+          "title": "Deciding sets",
+          "evidence": "Lost {lost} of the last {of} matches that went to a deciding set."
+        },
+        "low_energy": {
+          "title": "Low energy",
+          "evidence": "Low energy, 'Felt tired' or 'Too hard' in {low} of the last {of} check-ins from your sessions."
+        },
+        "session_unclear": {
+          "title": "Asked for another go",
+          "evidence": "'Felt confused' or 'Need more practice' in {count} of the last {of} check-ins from your sessions."
+        },
+        "missed_sessions": {
+          "title": "Missed sessions",
+          "evidence": "Marked absent from {absent} of the last {of} sessions you took the register for (excused ones left out)."
+        },
+        "restring_due": {
+          "title": "Restring due",
+          "evidence": "{racket}: {hours} h on the set, {over} h past the {dueAt} h earlier sets lasted (from {jobs} finished sets)."
+        },
+        "session_gap": {
+          "title": "No recent session",
+          "evidence": "{days, plural, one {# day} other {# days}} since the last session on record."
+        }
+      },
+      "missing": {
+        "match_results": "Match results: {have} in the last 180 days; three are needed.",
+        "loss_tags": "{untagged} of the last {of} losses have no issue tag.",
+        "checkins": "Check-ins: {done} of your last {of} sessions.",
+        "sessions": "No session on record in the last 120 days.",
+        "string_hours": "String hours or finished sets, so no restring date can be worked out.",
+        "tournament": "No upcoming tournament entered."
+      }
+    },
+    "briefing": {
+      "title": "Briefing",
+      "description": "What to work on, from fixed rules over the logged data.",
+      "error": "Could not load the briefing.",
+      "tooLittle": "Not enough logged by or about {name} to say anything yet.",
+      "nothing": "Nothing stands out in {name}'s recent data.",
+      "totals": "Last 180 days: {wins} won, {losses} lost.",
+      "how": "Rules, not AI.",
+      "since": "Since your last session",
+      "noSession": "No session of yours with this player in the last 120 days.",
+      "sinceDate": "Session on {date}.",
+      "sinceMatches": "Matches logged since: {logged} ({wins} won, {losses} lost).",
+      "sinceTags": "Tagged since: {tags}",
+      "sinceCheckIn": "Check-in for that session",
+      "sinceNoCheckIn": "No check-in for that session.",
+      "sinceRestrings": "Restrung since: {count}",
+      "notLogged": "Not being logged"
+    },
+    "ai": {
+      "off": "Written briefings are not switched on for this server. Everything here works without them.",
+      "write": "Write it up with AI",
+      "writing": "Writing…",
+      "used": "{used} of {limit} used today.",
+      "tooLittle": "Too little data to write from.",
+      "monthly": "This month's AI allowance is used up.",
+      "daily": "Today's limit is reached.",
+      "cooldown": "Available again for this player in {minutes} min.",
+      "refused": "The limit was reached. Try again later.",
+      "unreadable": "The AI returned an answer that could not be read. Nothing was written.",
+      "failed": "Could not write the briefing. Nothing was written.",
+      "label": "AI-written — check it against the evidence",
+      "copyOne": "Copy suggestion {n}",
+      "copyAll": "Copy all",
+      "copied": "Copied.",
+      "copyFailed": "Could not copy. Select the text instead.",
+      "notSaved": "Not saved and not sent to the player. Copy what you agree with into your session notes before leaving this page."
+    }
   },
   "statsRecord": {
     "title": "Your record",

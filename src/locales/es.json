@@ -421,6 +421,7 @@
         "working": "Analizando…",
         "playerLabel": "Preparar a",
         "reason": {
+          "coachOnly": "La preparación redactada por IA pasa primero por tu entrenador. Pídele que la genere.",
           "aiOff": "El análisis con IA no está activado en este servidor. Las condiciones de arriba no se ven afectadas.",
           "noWeather": "Hacen falta datos meteorológicos antes de poder analizar nada.",
           "noPlayer": "Añade primero un jugador a este torneo: la preparación se escribe para un jugador concreto.",
@@ -4164,6 +4165,148 @@
   "sessionFeedback": {
     "unsigned": "Sin firmar",
     "unnamedPlayer": "Un jugador"
+  },
+  "focus": {
+    "card": {
+      "title": "En qué trabajar",
+      "error": "No se pudo cargar.",
+      "tooLittle": "Aún no hay suficientes datos para decir algo fiable.",
+      "nothing": "No destaca nada en lo que has registrado.",
+      "logNext": "Registra a continuación",
+      "early": "Indicio temprano, con pocos datos.",
+      "how": "Calculado con reglas fijas a partir de lo que tú y tu entrenador registrasteis. No es IA."
+    },
+    "racket": "Raqueta",
+    "tournamentIn": "Próximo torneo en {days, plural, one {# día} other {# días}}.",
+    "confidence": {
+      "low": "Fiabilidad: baja",
+      "medium": "Fiabilidad: media",
+      "high": "Fiabilidad: alta"
+    },
+    "player": {
+      "items": {
+        "repeated_issue": {
+          "title": "{tag} se repite",
+          "evidence": "{tag} se marcó en {tagged} de tus últimas {of} derrotas.",
+          "next": "Puedes preguntar a tu entrenador cómo trabajarlo."
+        },
+        "deciding_sets_lost": {
+          "title": "Sets decisivos",
+          "evidence": "Perdiste {lost} de tus últimos {of} partidos que llegaron a un set decisivo.",
+          "next": "Puedes pedir practicar situaciones de set decisivo."
+        },
+        "low_energy": {
+          "title": "Cansancio últimamente",
+          "evidence": "En {low} de tus últimas {of} valoraciones indicaste poca energía, «Acabé sin energía» o «Demasiado difícil».",
+          "next": "Díselo a tu entrenador para que pueda tenerlo en cuenta."
+        },
+        "session_unclear": {
+          "title": "Algo que repasar",
+          "evidence": "En {count} de tus últimas {of} valoraciones elegiste «No lo tenía claro» o «Necesito practicar más».",
+          "next": "Está bien pedir a tu entrenador que lo explique otra vez."
+        },
+        "missed_sessions": {
+          "title": "Sesiones",
+          "evidence": "{absent} de {of} sesiones registradas.",
+          "next": ""
+        },
+        "restring_due": {
+          "title": "Revisa tu cordaje",
+          "evidence": "{racket}: {hours} h jugadas. Tus cordajes anteriores duraron unas {dueAt} h.",
+          "next": "Míralo y decide si toca encordar."
+        },
+        "session_gap": {
+          "title": "Última sesión",
+          "evidence": "{days, plural, one {# día} other {# días}} desde la última sesión registrada.",
+          "next": "Si has entrenado desde entonces, tu entrenador puede añadirlo."
+        }
+      },
+      "missing": {
+        "match_results": "Resultados de partidos. Llevas {have}; hacen falta tres para ver un patrón.",
+        "loss_tags": "Qué falló: {untagged} de tus últimas {of} derrotas no tienen etiqueta.",
+        "checkins": "Cómo fueron las sesiones: respondiste {done} de las últimas {of}.",
+        "sessions": "Todavía no hay ninguna sesión registrada.",
+        "string_hours": "Horas de uso del cordaje y cuándo se rompió o perdió tensión.",
+        "tournament": "Tu próximo torneo."
+      }
+    },
+    "coach": {
+      "items": {
+        "repeated_issue": {
+          "title": "{tag}: se repite",
+          "evidence": "{tag} marcado en {tagged} de las últimas {of} derrotas."
+        },
+        "deciding_sets_lost": {
+          "title": "Sets decisivos",
+          "evidence": "Perdidos {lost} de los últimos {of} partidos con set decisivo."
+        },
+        "low_energy": {
+          "title": "Poca energía",
+          "evidence": "Poca energía, «Acabé sin energía» o «Demasiado difícil» en {low} de las últimas {of} valoraciones de tus sesiones."
+        },
+        "session_unclear": {
+          "title": "Pide repasar",
+          "evidence": "«No lo tenía claro» o «Necesito practicar más» en {count} de las últimas {of} valoraciones de tus sesiones."
+        },
+        "missed_sessions": {
+          "title": "Sesiones perdidas",
+          "evidence": "Ausente en {absent} de las últimas {of} sesiones en las que pasaste lista (sin contar las justificadas)."
+        },
+        "restring_due": {
+          "title": "Toca encordar",
+          "evidence": "{racket}: {hours} h de uso, {over} h más de las {dueAt} h que duraron los anteriores (según {jobs} cordajes terminados)."
+        },
+        "session_gap": {
+          "title": "Sin sesiones recientes",
+          "evidence": "{days, plural, one {# día} other {# días}} desde la última sesión registrada."
+        }
+      },
+      "missing": {
+        "match_results": "Resultados: {have} en los últimos 180 días; hacen falta tres.",
+        "loss_tags": "{untagged} de las últimas {of} derrotas no tienen etiqueta.",
+        "checkins": "Valoraciones: {done} de tus últimas {of} sesiones.",
+        "sessions": "Ninguna sesión registrada en los últimos 120 días.",
+        "string_hours": "Faltan horas o cordajes terminados para calcular cuándo encordar.",
+        "tournament": "No hay ningún torneo próximo."
+      }
+    },
+    "briefing": {
+      "title": "Informe",
+      "description": "En qué trabajar, según reglas fijas sobre los datos registrados.",
+      "error": "No se pudo cargar el informe.",
+      "tooLittle": "Aún no hay datos suficientes de {name}.",
+      "nothing": "No destaca nada en los datos recientes de {name}.",
+      "totals": "Últimos 180 días: {wins} ganados, {losses} perdidos.",
+      "how": "Reglas, no IA.",
+      "since": "Desde tu última sesión",
+      "noSession": "No has tenido sesiones con este jugador en los últimos 120 días.",
+      "sinceDate": "Sesión del {date}.",
+      "sinceMatches": "Partidos registrados desde entonces: {logged} ({wins} ganados, {losses} perdidos).",
+      "sinceTags": "Etiquetas desde entonces: {tags}",
+      "sinceCheckIn": "Valoración de esa sesión",
+      "sinceNoCheckIn": "Sin valoración de esa sesión.",
+      "sinceRestrings": "Encordados desde entonces: {count}",
+      "notLogged": "Sin registrar"
+    },
+    "ai": {
+      "off": "Los informes redactados no están activados en este servidor. Todo lo demás funciona sin ellos.",
+      "write": "Redactar con IA",
+      "writing": "Redactando…",
+      "used": "{used} de {limit} usados hoy.",
+      "tooLittle": "Muy pocos datos para redactar.",
+      "monthly": "Se agotó el cupo de IA de este mes.",
+      "daily": "Se alcanzó el límite de hoy.",
+      "cooldown": "Disponible de nuevo para este jugador en {minutes} min.",
+      "refused": "Se alcanzó el límite. Inténtalo más tarde.",
+      "unreadable": "La IA devolvió una respuesta ilegible. No se ha redactado nada.",
+      "failed": "No se pudo redactar el informe.",
+      "label": "Redactado por IA: compruébalo con los datos",
+      "copyOne": "Copiar sugerencia {n}",
+      "copyAll": "Copiar todo",
+      "copied": "Copiado.",
+      "copyFailed": "No se pudo copiar. Selecciona el texto.",
+      "notSaved": "No se guarda ni se envía al jugador. Copia lo que apruebes en tus notas de sesión antes de salir de esta página."
+    }
   },
   "statsRecord": {
     "title": "Tu balance",

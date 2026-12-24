@@ -402,7 +402,7 @@ describe("POST /api/ai/training-advice — quota", () => {
 
 describe("POST /api/ai/match-prep — notifications", () => {
   it("tells every coach — assigned or connected — when a player prepares for their own event", async () => {
-    db.user.findUnique.mockResolvedValue({ role: "player", firstName: "Ana" });
+    db.user.findUnique.mockResolvedValue({ role: "player", firstName: "Ana", dateOfBirth: "1999-05-01" });
     db.coachAssignment.findMany.mockResolvedValue([{ coachId: COACH }]);
     // One connected coach, one connected observer: only the coach counts.
     db.connectionRequest.findMany.mockResolvedValue([
@@ -456,8 +456,25 @@ describe("POST /api/ai/match-prep — notifications", () => {
     expect(db.notification.create).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["a teenager", "2012-05-01"],
+    ["a player of unknown age", null],
+  ])("refuses %s, who only gets model text through a coach, and calls no provider", async (_who, dateOfBirth) => {
+    db.user.findUnique.mockResolvedValue({ role: "player", firstName: "Ana", dateOfBirth });
+
+    const res = await request(app)
+      .post("/api/ai/match-prep")
+      .set("Authorization", bearer(PLAYER))
+      .send({ tournamentId: "t-1" });
+    const status = await request(app).get("/api/ai/status").set("Authorization", bearer(PLAYER));
+
+    expect(res.status).toBe(403);
+    expect(provider.lastPrompt).toBeNull();
+    expect(status.body.data).toMatchObject({ configured: true, coachOnly: true });
+  });
+
   it("still returns the report when the coach notification fails", async () => {
-    db.user.findUnique.mockResolvedValue({ role: "player", firstName: "Ana" });
+    db.user.findUnique.mockResolvedValue({ role: "player", firstName: "Ana", dateOfBirth: "1999-05-01" });
     db.coachAssignment.findMany.mockRejectedValue(new Error("db down"));
     provider.text = VALID_PREP;
 

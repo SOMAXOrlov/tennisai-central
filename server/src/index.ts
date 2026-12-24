@@ -35,6 +35,7 @@ import { matchIssuesRouter } from "./matches/issues.routes";
 import { academiesRouter } from "./academies/routes";
 import { opponentsRouter } from "./opponents/routes";
 import { aiRouter } from "./ai/routes";
+import { focusRouter } from "./focus/routes";
 import { conditionsRouter } from "./conditions/routes";
 import { feedRouter } from "./tournaments/feedRoutes";
 import { startTournamentSchedule } from "./tournaments/schedule";
@@ -138,6 +139,7 @@ app.use("/api", recommendRouter);
 app.use("/api", homeCountryRouter);
 app.use("/api", notificationsRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api", focusRouter);
 // Mounted alongside tournamentsRouter — adds the per-tournament conditions and
 // ball endpoints without enlarging the catalog router.
 app.use("/api/tournaments", conditionsRouter);
