@@ -6,12 +6,14 @@ import { render, screen, cleanup, act, fireEvent } from "@testing-library/react"
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import en from "@/locales/en.json";
 import { ApiError } from "@/api/client";
-import { AuthProvider } from "@/auth/AuthContext";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider, useAuth } from "@/auth/AuthContext";
 import { RouteGuard, GuestGuard } from "@/auth/RouteGuard";
 
 const getMe = vi.fn();
+const serverLogout = vi.fn(async () => ({ data: null }));
 vi.mock("@/api/endpoints/auth", () => ({
-  authApi: { getMe: () => getMe(), logout: vi.fn(async () => ({ data: null })) },
+  authApi: { getMe: () => getMe(), logout: () => serverLogout() },
 }));
 
 const R = en.accountStatus.restore;
@@ -97,5 +99,31 @@ describe("restoring a stored session", () => {
     expect(localStorage.getItem("tennisai_token")).toBeNull();
     await wait(120);
     expect(getMe).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("signing out on a shared device", () => {
+  it("forgets everything fetched and drafted, at once, even if the server never answers", async () => {
+    getMe.mockResolvedValue(me);
+    serverLogout.mockReturnValueOnce(new Promise(() => {}));
+    localStorage.setItem("tennisai:draft:match-form:create", "a match note");
+    localStorage.setItem("unrelated", "kept");
+    const client = new QueryClient();
+    client.setQueryData(["trainings"], [{ notes: "the last person's" }]);
+    const Probe = () => {
+      const { isAuthenticated, logout } = useAuth();
+      return <button onClick={() => void logout()}>{isAuthenticated ? "in" : "signed out"}</button>;
+    };
+    render(<QueryClientProvider client={client}><AuthProvider><Probe /></AuthProvider></QueryClientProvider>);
+    await act(async () => {});
+    expect(screen.getByText("in")).toBeInTheDocument();
+
+    await act(async () => void fireEvent.click(screen.getByText("in")));
+
+    expect(screen.getByText("signed out")).toBeInTheDocument();
+    expect(client.getQueryData(["trainings"])).toBeUndefined();
+    expect(localStorage.getItem("tennisai_token")).toBeNull();
+    expect(localStorage.getItem("tennisai:draft:match-form:create")).toBeNull();
+    expect(localStorage.getItem("unrelated")).toBe("kept");
   });
 });
