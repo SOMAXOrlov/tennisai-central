@@ -22,6 +22,7 @@ import { BagSection, MatchesSection, SessionsSection, SpendingSection, StringsSe
 import { ProgressSection } from "@/components/players/file/ProgressSection";
 import { BriefingSection } from "@/components/focus/BriefingSection";
 import { StatsTrend } from "@/components/stats";
+import { PlayerMatchResults } from "@/components/matches/PlayerMatchResults";
 import { useCoachPlayers } from "@/hooks/api/coach";
 import { mergeRoster } from "@/lib/roster/playerFile";
 import { useConnections } from "@/store/ConnectionStore";
@@ -78,6 +79,9 @@ export default function PlayerFilePage() {
       {/* Stats over time, the same component the player sees on their own
           Stats page. The server decides whether this coach may read it. */}
       <StatsTrend playerId={player.id} />
+
+      {/* The record in plain counts, from the first match. */}
+      <PlayerMatchResults key={player.id} player={player} />
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <SessionsSection player={player} now={now} />

@@ -39,6 +39,10 @@ vi.mock("@/components/stats", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/stats")>()),
   StatsTrend: ({ playerId }: { playerId: string }) => <div data-testid="trend">{playerId}</div>,
 }));
+// Has its own suite.
+vi.mock("@/components/matches/PlayerMatchResults", () => ({
+  PlayerMatchResults: () => <div data-testid="match-results" />,
+}));
 vi.mock("@/hooks/api/queries", () => ({
   useTrainings: () => trainings,
   usePlayerTournaments: () => loaded([]),

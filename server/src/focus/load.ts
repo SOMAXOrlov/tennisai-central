@@ -12,6 +12,7 @@
 // ============================================================================
 
 import type { PrismaClient } from "@prisma/client";
+import { effectiveResult, type SetScore } from "../stats/setRules";
 import { checkInOf } from "../trainings/sessionFeedback";
 import {
   MATCH_WINDOW_DAYS,
@@ -47,7 +48,11 @@ export async function loadMatchFacts(prisma: PrismaClient, playerId: string, now
   return (rows ?? []).map((m) => ({
     date: m.date,
     createdAt: m.createdAt,
-    result: m.result,
+    // The same rule the stats use: what was recorded, else what a finished score says.
+    result: effectiveResult({
+      result: m.result,
+      scoreSets: Array.isArray(m.scoreSets) ? (m.scoreSets as unknown as SetScore[]) : [],
+    }).result,
     format: m.format,
     sets: Array.isArray(m.scoreSets) ? m.scoreSets.length : 0,
     issues: (m.issues ?? []).map((i) => ({ tag: i.tag, createdAt: i.createdAt })),
