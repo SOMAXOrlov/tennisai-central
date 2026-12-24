@@ -172,7 +172,27 @@
     @apply border-border;
   }
 
+  /* ── Nothing wider than the phone ──────────────────────────────────────
+     A grid or flex child defaults to `min-width: auto`, so one line of
+     `truncate` text inside it sets the width of the column, then of the page:
+     a player with a few notifications got a 516px page on a 390px phone and
+     could not tap the quick actions. Let those children shrink, here, once.
+     `:where` has no specificity, so any `min-w-*` class still wins.
+     Guarded by src/layouts/__tests__/phoneOverflow.test.tsx. */
+  :where(.grid, .inline-grid) > *,
+  :where(.flex, .inline-flex) > :where(.flex-1) {
+    min-width: 0;
+  }
+
+  /* Toasts sit above the phone's bottom bar, not on it. */
+  @media (max-width: 767px) {
+    body:has([data-testid="bottom-nav"]) [data-sonner-toaster][data-y-position="bottom"] {
+      bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
   body {
+    overflow-wrap: break-word;
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv11", "ss01";
