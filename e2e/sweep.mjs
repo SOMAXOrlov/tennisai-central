@@ -14,7 +14,7 @@ async function hit(role, method, path, { body, expect = "2xx", label } = {}) {
     (r.json === null || (ok2xx && !/^\/api\/(health|feed)/.test(path) && !/\/photo$/.test(path) && !("data" in r.json)));
   let verdict = "ok";
   if (r.status === 0) verdict = "hang-or-network";
-  else if (r.status >= 500) verdict = "5xx";
+  else if (r.status >= 500 && !(r.status === 503 && /briefing\/writeup$/.test(path) && /not switched on/.test(r.text))) verdict = "5xx";
   else if (malformed) verdict = "malformed";
   else if (!ok2xx && expect === "2xx") verdict = "unexpected-4xx";
   results.push({ role, method, path, status: r.status, ms: r.ms, verdict, label, expect, body, response: verdict === "ok" ? undefined : r.text.slice(0, 500) });
@@ -81,6 +81,17 @@ async function reads(role) {
   await g("/api/parent/children/p1/trainings", a);
 
   const players = role === "admin" ? ["p1"] : ["p1"];
+  // New in round 2: every new GET route, for every role, own and other ids.
+  for (const pid of new Set(["p1", me.id])) {
+    const mine = (role === "player" && pid === me.id) || (role === "coach" && pid === "p1");
+    await g(`/api/players/${pid}/focus`, { expect: role === "player" && pid === me.id ? "2xx" : "any" });
+    await g(`/api/players/${pid}/briefing`, { expect: role === "coach" && pid === "p1" ? "2xx" : "any" });
+    await g(`/api/players/${pid}/match-facts`, { expect: mine ? "2xx" : "any" });
+  }
+  for (const q of ["matches=1", "matches=20", "matches=0", "matches=abc", "matches=100000"]) await g(`/api/players/p1/match-facts?${q}`, a);
+  for (const p of ["focus", "briefing", "match-facts"]) await g(`/api/players/no-such-player/${p}`, a);
+  await hit(role, "POST", "/api/players/p1/briefing/writeup", { body: { language: "en" }, expect: "any", label: "AI write-up" });
+
   const matches = await g("/api/matches", a);
   await g("/api/matches?playerId=p1&limit=5", a);
   await g("/api/matches/stats?playerId=p1&recent=5", a);
@@ -188,7 +199,7 @@ async function writes() {
     await w("player", "POST", "/api/hidden-tournaments", { tournamentId: tid }, "hide tournament");
     await w("player", "DELETE", `/api/hidden-tournaments/${tid}`, undefined, "unhide tournament");
   }
-  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "Clay", indoorOutdoor: "outdoor" }, "coach adds a tournament");
+  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "Clay", indoorOutdoor: "outdoor", level: "local", category: "U18" }, "coach adds a tournament");
   await w("player", "PATCH", "/api/me/profile", { firstName: "Alex" }, "edit profile");
   await w("player", "PUT", "/api/me/onboarding", { answers: { playingLevel: "advanced" } }, "save onboarding");
   await w("player", "PUT", "/api/me/calendar-preferences", { federations: [] }, "calendar preferences");
@@ -207,6 +218,22 @@ for (const role of Object.keys(DEMO)) await reads(role);
 await writes();
 // Reads again: rows created above now flow through every serialiser.
 for (const role of Object.keys(DEMO)) await reads(role);
+
+// Who may read the new routes. A wrong status here is a finding.
+const access = [];
+for (const role of Object.keys(DEMO)) {
+  if (!tokens[role]) continue;
+  for (const [method, p] of [["GET", "focus"], ["GET", "briefing"], ["GET", "match-facts"], ["POST", "briefing/writeup"]]) {
+    const r = await call(method, `/api/players/p1/${p}`, { token: tokens[role].token, body: method === "POST" ? {} : undefined });
+    access.push({ role, route: `${method} /players/p1/${p}`, status: r.status, message: r.json?.message });
+  }
+}
+for (const p of ["focus", "briefing", "match-facts"]) {
+  const r = await call("GET", `/api/players/p1/${p}`, {});
+  access.push({ role: "signed-out", route: `GET /players/p1/${p}`, status: r.status, message: r.json?.message });
+}
+save("access.json", access);
+console.log(access.map((x) => `${x.role} ${x.route} ${x.status}`).join("\n"));
 
 const bad = results.filter((r) => r.verdict !== "ok");
 save("api.json", { total: results.length, bad: bad.length, results });

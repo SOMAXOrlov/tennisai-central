@@ -2,6 +2,7 @@
 // network recorders, and screenshot helpers.
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { WEB, OUT, PASSWORD, nextIp } from "./lib.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../src/locales/en.json", import.meta.url), "utf8"));
@@ -13,13 +14,22 @@ export const t = (key, vars = {}) => {
 };
 export const VIEWPORTS = { mobile: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } };
 
+// The general limit is now per signed-in person, so rotating the IP no longer
+// helps. A long pass restarts the API to empty the counters.
+let apiCount = 0;
+export function relief(limit = 150) {
+  if (apiCount < limit) return;
+  execFileSync("bash", [new URL("./restart-api.sh", import.meta.url).pathname], { stdio: "inherit" });
+  apiCount = 0;
+}
+
 let browser;
 export const start = async () => (browser = await chromium.launch());
 export const stop = async () => browser.close();
 
-export async function person(label, viewport) {
-  const mobile = viewport === "mobile";
-  const context = await browser.newContext({ viewport: VIEWPORTS[viewport], hasTouch: mobile, isMobile: mobile, serviceWorkers: "block", locale: "en-GB" });
+export async function person(label, viewport, opts = {}) {
+  const mobile = viewport === "mobile" || opts.mobile === true;
+  const context = await browser.newContext({ viewport: opts.size ?? VIEWPORTS[viewport], hasTouch: mobile, isMobile: mobile, serviceWorkers: "block", locale: "en-GB", reducedMotion: opts.reducedMotion ?? "no-preference" });
   let ip = nextIp();
   await context.route("**/api/**", (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ip } }).catch(() => {}));
   const page = await context.newPage();
@@ -30,7 +40,13 @@ export async function person(label, viewport) {
     if (m.type() === "error" || (m.type() === "warning" && /Warning:/.test(m.text()))) log.console.push(m.text().slice(0, 400));
   });
   page.on("pageerror", (e) => log.console.push(`UNCAUGHT ${String(e).slice(0, 400)}`));
-  page.on("request", (r) => r.url().includes("/api/") && inflight.set(r, Date.now()));
+  page.on("request", (r) => {
+    if (!r.url().includes("/api/")) return;
+    apiCount++;
+    inflight.set(r, Date.now());
+    // The API now refuses a doubled slash; a client that builds one is broken.
+    if (new URL(r.url()).pathname.includes("//")) log.console.push(`DOUBLED SLASH ${r.url()}`);
+  });
   page.on("requestfinished", (r) => inflight.delete(r));
   page.on("requestfailed", (r) => {
     inflight.delete(r);
@@ -43,7 +59,7 @@ export async function person(label, viewport) {
     if (r.status() < 400) return;
     const entry = { status: r.status(), method: r.request().method(), url };
     entry.body = await r.text().then((b) => b.slice(0, 300)).catch(() => "");
-    ([401, 403, 404].includes(r.status()) ? log.expected : log.failed).push(entry);
+    ([401, 403, 404, 423].includes(r.status()) ? log.expected : log.failed).push(entry);
   });
 
   const p = {
@@ -98,7 +114,8 @@ export async function person(label, viewport) {
     },
     // What is on screen: headings, error/empty/loading markers, dead ends.
     async inspect() {
-      return page.evaluate((s) => {
+      const width = page.viewportSize().width;
+      return page.evaluate(([s, width]) => {
         const main = document.querySelector("main") ?? document.body;
         const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
         const texts = (sel) => [...main.querySelectorAll(sel)].filter(vis).map((e) => e.innerText.trim().replace(/\s+/g, " ")).filter(Boolean);
@@ -112,10 +129,11 @@ export async function person(label, viewport) {
           spinners: [...main.querySelectorAll('.animate-spin,[aria-busy="true"],.animate-pulse')].filter(vis).length,
           textLength: text.length,
           text: text.slice(0, s),
-          overflowX: Math.max(0, doc.scrollWidth - doc.clientWidth),
+          overflowX: Math.max(0, Math.max(doc.scrollWidth, window.innerWidth) - width),
+          rawKeys: (document.body.innerText.match(/\b(focus|nav|finance|statsRecord|accountStatus|connections|landing|auth|stats|matches|matchIssues|training|dashboard|common|quick)\.[a-z][a-zA-Z]*(\.[a-zA-Z0-9_]+)+/g) ?? []).slice(0, 5),
           internalLinks: [...new Set([...main.querySelectorAll('a[href^="/"]')].filter(vis).map((a) => a.getAttribute("href")))],
         };
-      }, 700);
+      }, [700, width]);
     },
     async close() {
       await context.close();

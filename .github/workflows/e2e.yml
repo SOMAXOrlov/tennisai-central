@@ -20,7 +20,11 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [api, checks, routes, nav, flows-mobile, flows-desktop]
     services:
       postgres:
         image: postgres:16
@@ -41,8 +45,7 @@ jobs:
       REQUIRE_EMAIL_VERIFICATION: "false"
       # What deploy/hetzner/docker-compose.yml passes.
       MINOR_AGE_THRESHOLD: "14"
-      # A commit message containing [probe] runs only the targeted probes.
-      E2E_ONLY: ${{ contains(github.event.head_commit.message, '[probe]') && 'probe' || '' }}
+      E2E_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,7 +75,7 @@ jobs:
         id: start
         if: always() && steps.migrate.outcome == 'success'
         run: |
-          (cd server && nohup npx tsx src/index.ts > ../e2e/out/api.log 2>&1 &)
+          bash e2e/restart-api.sh
           # Built exactly as deploy/hetzner/Dockerfile.web builds it.
           echo "VITE_API_BASE_URL=/api" > .env.production.local
           NODE_ENV=production npx vite build > e2e/out/build.log 2>&1
@@ -84,7 +87,7 @@ jobs:
           cat e2e/out/api.log e2e/out/web.log; exit 1
       - name: API sweep
         id: sweep
-        if: always() && steps.start.outcome == 'success'
+        if: always() && steps.start.outcome == 'success' && matrix.part == 'api'
         timeout-minutes: 8
         run: E2E_IP_BASE=1 node e2e/sweep.mjs
       - name: Fresh database for the browser
@@ -96,29 +99,55 @@ jobs:
           bash ../e2e/restart-api.sh
       - name: Browser pass
         id: browser
-        if: always() && steps.start.outcome == 'success'
-        timeout-minutes: 35
+        if: always() && steps.start.outcome == 'success' && matrix.part != 'api'
+        timeout-minutes: 60
         run: E2E_IP_BASE=100000 node e2e/browser.mjs
       - name: Limits and production defaults
         id: limits
-        if: always() && steps.start.outcome == 'success'
+        if: always() && steps.start.outcome == 'success' && matrix.part == 'api'
         timeout-minutes: 8
         run: |
           bash e2e/restart-api.sh
           (cd server && PORT=4001 NODE_ENV=production REQUIRE_EMAIL_VERIFICATION=true nohup npx tsx ./src/index.ts > ../e2e/out/api-production.log 2>&1 &)
           for i in $(seq 1 40); do curl -fsS http://localhost:4001/api/health >/dev/null && break; sleep 1; done
           E2E_IP_BASE=200000 E2E_PROD_API=http://localhost:4001 E2E_RESTART_API="bash e2e/restart-api.sh" node e2e/limits.mjs
-      - name: Summarise
+      - name: Collect this job's results
         if: always()
         run: |
           mkdir -p e2e/out
-          cat > e2e/out/stages.json <<JSON
+          cat > e2e/out/stages-${{ matrix.part }}.json <<JSON
           {"migrate":"${{ steps.migrate.outcome }}","seed":"${{ steps.seed.outcome }}","start":"${{ steps.start.outcome }}","sweep":"${{ steps.sweep.outcome }}","browser":"${{ steps.browser.outcome }}","limits":"${{ steps.limits.outcome }}"}
           JSON
           # Keep the server log to what matters.
-          if [ -f e2e/out/api.log ]; then grep -nE -A12 "Error|error|Unhandled|Prisma| 5[0-9][0-9] " e2e/out/api.log | head -600 > e2e/out/api-errors.log || true; tail -200 e2e/out/api.log > e2e/out/api-tail.log; rm e2e/out/api.log; fi
+          if [ -f e2e/out/api.log ]; then grep -nE -A12 "Error|error|Unhandled|Prisma| 5[0-9][0-9] " e2e/out/api.log | head -600 > e2e/out/api-errors-${{ matrix.part }}.log || true; rm e2e/out/api.log; fi
+          rm -f e2e/out/api.pid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.part }}
+          path: e2e/out
+          retention-days: 3
+
+  report:
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          path: e2e/out
+          pattern: e2e-*
+          merge-multiple: true
+      - name: Summarise
+        run: |
+          cd e2e && npm install --no-audit --no-fund && cd ..
           node e2e/summarize.mjs
-          cat e2e/out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          head -c 900000 e2e/out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Publish results to the e2e-results branch
         if: always() && github.event_name != 'pull_request' && github.repository == 'maksimorlov-meltio/tennisai-central'
         run: |

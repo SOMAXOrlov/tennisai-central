@@ -1,5 +1,5 @@
 // Targeted checks for things the broad pass flagged, plus journeys it did not cover.
-import { t, person } from "./harness.mjs";
+import { t, person, relief } from "./harness.mjs";
 import { call, login, NEW_PASSWORD, isoDay } from "./lib.mjs";
 import { tapQuick } from "./flows.mjs";
 
@@ -48,6 +48,7 @@ export async function probes(flush) {
   await api(coach, "POST", "/api/trainings", { title: "Probe session", trainingType: "individual", playerIds: [player.user.id], startDate: new Date(Date.now() - 7200000).toISOString(), endDate: new Date(Date.now() - 3600000).toISOString() });
 
   const probe = async (name, fn) => {
+    relief();
     const x = { name, ok: true, notes: [] };
     try {
       await fn(x);
@@ -79,7 +80,7 @@ export async function probes(flush) {
   for (const [name, who] of [["player-brand-new", fresh], ["player-with-activity", player]]) {
     await probe(`phone quick actions open: ${name}`, async (x) => {
       const p = await signIn(who, `probe-qa-${name}`);
-      await p.page.getByRole("button", { name: t("quick.trigger") }).click();
+      await p.page.getByRole("button", { name: t("nav.tabs.logAria") }).click();
       await p.page.waitForTimeout(1500);
       x.shot = await p.shot(`probe-quick-actions-${name}`, false);
       for (const key of ["checkIn.menu.title", "quick.menu.matchScore.title"]) {
@@ -96,18 +97,32 @@ export async function probes(flush) {
   // Can all four be tapped? Brand-new account, account with activity, and the
   // same account with the overflowing dashboard cards allowed to shrink.
   const four = ["checkIn.menu.title", "quick.menu.matchScore.title", "quickEntry.menu.string.title", "quickEntry.menu.expense.title"];
-  for (const [name, who, css] of [["brand-new", fresh, null], ["with-activity", player, null], ["with-activity-cards-allowed-to-shrink", player, "main .grid > * { min-width: 0 }"]]) {
+  for (const [name, who, css] of [["brand-new", fresh, null], ["with-activity", player, null], ["with-activity-old-overflow-forced-back", player, "main .grid > *, main .flex > * { min-width: auto !important }"]]) {
     await probe(`four real taps: ${name}`, async (x) => {
       const q = await signIn(who, `probe-taps-${name}`);
       for (const key of four) {
         await q.goto("/dashboard");
         if (css) await q.page.addStyleTag({ content: css });
+        x.control = css ? "min-width forced back to auto" : null;
         await q.page.waitForTimeout(300);
         x.layoutWidth = await q.page.evaluate(() => window.innerWidth);
-        await q.page.getByRole("button", { name: t("quick.trigger") }).click();
+        const opened = await q.page.getByRole("button", { name: t("nav.tabs.logAria") }).click({ timeout: 6000 }).then(() => true, (e) => e);
+        if (opened !== true) {
+          if (!css) throw opened;
+          x.notes.push("CONTROL: tap on Log is blocked, as expected");
+          break;
+        }
         await q.page.waitForTimeout(1500);
         if (key === four[0]) x.shot = await q.shot(`probe-taps-${name}`, false);
-        await tapQuick(q.page, t(key), x.notes);
+        if (!css) await tapQuick(q.page, t(key), x.notes);
+        else {
+          // Control: with the old overflow forced back, a tap must be blocked,
+          // which shows this measurement can still fail.
+          const button = q.page.getByRole("button", { name: new RegExp(`^${t(key)}`) });
+          const open = await button.isVisible().catch(() => false);
+          x.notes.push(open ? `${t(key)}: sheet opened` : "sheet did not open");
+          break;
+        }
       }
       await q.close();
     });
@@ -119,7 +134,7 @@ export async function probes(flush) {
   const action = async (title, fill) => {
     await probe(`quick action: ${title}`, async (x) => {
       await p.goto("/dashboard");
-      await p.page.getByRole("button", { name: t("quick.trigger") }).click();
+      await p.page.getByRole("button", { name: t("nav.tabs.logAria") }).click();
       await tapQuick(p.page, title, x.notes);
       const d = p.page.getByRole("dialog");
       const mark = p.mark();
@@ -252,11 +267,13 @@ export async function probes(flush) {
     x.detail = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
     x.shot = await c.shot("probe-session-detail", false);
     await sheet.getByRole("button", { name: /^Present$/ }).first().click();
-    const saveRegister = sheet.getByRole("button", { name: /register|attendance/i }).last();
-    await saveRegister.click();
     await c.settle();
     Object.assign(x, c.since(mark));
     x.after = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
+    const all = await api(coach, "GET", "/api/trainings");
+    const made = (Array.isArray(all) ? all : all.items).find((r) => r.title === "UI made session");
+    x.stored = JSON.stringify(made.attendance ?? made.participants ?? made).slice(0, 300);
+    if (!/present/i.test(x.stored)) throw new Error(`register not stored: ${x.stored}`);
   });
   await probe("coach adds a calendar event", async (x) => {
     await c.goto("/calendar");
@@ -264,7 +281,21 @@ export async function probes(flush) {
     await c.page.getByRole("button", { name: t("calendar.addEvent") }).click();
     const d = c.page.getByRole("dialog");
     x.form = (await d.innerText()).replace(/\s+/g, " ").slice(0, 500);
-    await d.locator("input").first().fill("UI event");
+    for (const input of await d.locator("input:visible").all()) {
+      const type = (await input.getAttribute("type")) ?? "text";
+      if (type === "datetime-local") await input.fill(`${isoDay(2)}T10:00`);
+      else if (type === "date") await input.fill(isoDay(2));
+      else if (type === "time") await input.fill("10:00");
+      else if (type === "text" && !(await input.inputValue())) await input.fill("UI event");
+    }
+    const ends = d.locator('input[type="datetime-local"]');
+    if ((await ends.count()) > 1) await ends.nth(1).fill(`${isoDay(2)}T11:00`);
+    for (const combo of await d.getByRole("combobox").all()) {
+      if (!/select|choose/i.test(await combo.innerText())) continue;
+      await combo.click();
+      await c.page.getByRole("option").first().click();
+    }
+    x.submitDisabled = await d.getByRole("button", { name: /save|create|add/i }).last().isDisabled();
     await d.getByRole("button", { name: /save|create|add/i }).last().click();
     await d.waitFor({ state: "hidden" });
     await c.settle();
