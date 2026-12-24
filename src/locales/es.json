@@ -125,7 +125,7 @@
           "description": "Una conexión le vincula con la cuenta de su hijo o hija para seguir su agenda y sus gastos. Envíe una solicitud con su ID público o apruebe la que le haya enviado."
         },
         "admin": {
-          "description": "Las relaciones activas entre jugadores, entrenadores y familias se listan aquí a medida que se aprueban."
+          "description": "Aquí aparecen las conexiones que apruebe o envíe."
         },
         "action": "Nueva solicitud"
       },
@@ -1245,10 +1245,6 @@
       "unreadCount": "{count} sin leer",
       "finance": "Finanzas",
       "financeDescription": "Desglose de gastos de la temporada",
-      "financeTraining": "Entrenamiento",
-      "financeTravel": "Viajes",
-      "financeTournaments": "Torneos",
-      "financeEquipment": "Material",
       "financeTotal": "Total",
       "playerTournamentsTitle": "Torneos del jugador"
     },
@@ -1357,9 +1353,7 @@
       "finance": {
         "title": "Finanzas del jugador",
         "emptyTitle": "Sin jugadores conectados",
-        "emptyDescription": "Conecte con un jugador para ver el desglose de gastos de su temporada.",
-        "selectPrompt": "Seleccione un jugador conectado en la página de Finanzas para ver su desglose de gastos.",
-        "open": "Abrir Finanzas"
+        "emptyDescription": "Conecte con un jugador para ver el desglose de gastos de su temporada."
       }
     },
     "admin": {
@@ -1699,12 +1693,12 @@
       "decline": "Si la rechazas, no podrá volver a pedírtelo durante al menos 90 días. Tú sí puedes enviarle una solicitud."
     },
     "title": "Conexiones y solicitudes",
-    "adminTitle": "Gestión de relaciones",
+    "adminTitle": "Sus conexiones",
     "subtitle": {
       "player": "Acepta o rechaza las solicitudes de conexión de entrenadores y familiares.",
       "coach": "Envía solicitudes a jugadores y gestiona tus conexiones activas.",
       "observer": "Solicite acceso para seguir el progreso de un jugador.",
-      "admin": "Consulte todos los registros de relaciones de la plataforma."
+      "admin": "Muestra las conexiones de su propia cuenta. Los vínculos de la academia entre entrenadores y jugadores están en la página Academia."
     },
     "newRequest": "Nueva solicitud",
     "searchPlaceholder": "Buscar por nombre…",
@@ -2283,8 +2277,7 @@
       "noneAction": "Ir a Conexiones"
     },
     "noAccess": {
-      "title": "Sin acceso a las finanzas de este jugador",
-      "description": "El jugador decide quién ve su dinero. Pídale que le dé acceso desde su página de Finanzas."
+      "title": "Sin acceso a las finanzas de este jugador"
     },
     "coach": {
       "subtitle": "Coste por torneo y por hora de entrenamiento de tus jugadores.",
@@ -3346,7 +3339,6 @@
       "done": {
         "waiting": "Esperando a tu madre, padre o tutor legal",
         "checkEmail": "Revisa tu correo",
-        "default": "¡Cuenta creada! Revisa tu correo para confirmarla.",
         "resend": "¿No te ha llegado? Envíalo otra vez"
       },
       "errors": {
@@ -3417,7 +3409,7 @@
       "errorTitle": "Este enlace no ha funcionado",
       "errorDefault": "Este enlace de aprobación no es válido o ha caducado.",
       "noToken": "Esta página necesita el enlace de aprobación del correo que le enviamos.",
-      "errorHelp": "Los enlaces de aprobación caducan a los 30 días y solo se pueden usar una vez. Si ya ha aprobado esta cuenta, no hace falta nada más. Si no, pida al entrenador de su hijo o hija —o a quien le haya configurado TennisAI— que le envíe un enlace nuevo.",
+      "errorHelp": "Los enlaces de aprobación caducan a los 30 días y solo se pueden usar una vez. Si ya ha aprobado esta cuenta, no hace falta nada más. Si no, todavía no se puede enviar un enlace nuevo desde la aplicación: pida al entrenador de su hijo o hija que contacte con quien gestiona TennisAI.",
       "title": "Apruebe la cuenta de su hijo o hija",
       "subtitle": "Su hijo o hija indicó su dirección como la de su madre, padre o tutor legal al registrarse en TennisAI. La cuenta está bloqueada hasta que usted la apruebe.",
       "agreeingTitle": "Qué está autorizando",
@@ -4219,5 +4211,55 @@
   "sessionFeedback": {
     "unsigned": "Sin firmar",
     "unnamedPlayer": "Un jugador"
+  },
+  "accountStatus": {
+    "restore": {
+      "title": "No hemos podido comprobar tu sesión",
+      "offline": "Parece que no hay conexión con el servidor.",
+      "busy": "El servidor está recibiendo muchas peticiones desde tu red.",
+      "server": "El servidor ha tenido un problema al responder.",
+      "kept": "Tu sesión no se ha cerrado. Seguiremos intentándolo.",
+      "retry": "Intentar ahora",
+      "signOut": "Cerrar sesión"
+    },
+    "error": {
+      "too_many_attempts": "Demasiados intentos desde esta red. Espera unos minutos y vuelve a probar.",
+      "signup_mail_unavailable": "Todavía no se pueden crear cuentas en este servidor, porque no puede enviar el correo de verificación. No se ha guardado nada. Pregunta a tu entrenador.",
+      "guardian_mail_unavailable": "¿Tienes menos de {age} años? En este servidor todavía no se pueden crear cuentas para menores de {age}, porque no puede enviar el correo de aprobación a la madre, el padre o el tutor legal. Pregunta a tu entrenador.",
+      "verification_send_failed": "No hemos podido enviar tu correo de verificación, así que no se ha creado la cuenta. Revisa tu dirección y vuelve a intentarlo en unos minutos, o pregunta a tu entrenador.",
+      "guardian_send_failed": "No hemos podido enviar el correo de aprobación a tu madre, padre o tutor legal, así que no se ha creado la cuenta. Revisa su dirección y vuelve a intentarlo en unos minutos, o pregunta a tu entrenador.",
+      "guardian_consent_pending": "Esta cuenta está esperando la aprobación de tu madre, padre o tutor legal. Les hemos enviado un enlace: podrás entrar en cuanto lo confirmen.",
+      "guardian_consent_not_sent": "Esta cuenta necesita la aprobación de tu madre, padre o tutor legal, pero no se les ha enviado ningún correo. No se puede aprobar desde la aplicación. Pide a tu entrenador que contacte con quien gestiona TennisAI.",
+      "guardian_consent_expired": "Esta cuenta sigue necesitando la aprobación de tu madre, padre o tutor legal, y el enlace que les enviamos ha caducado. No se puede enviar otro desde la aplicación. Pide a tu entrenador que contacte con quien gestiona TennisAI.",
+      "email_unverified_no_mail": "Tu correo no está verificado y este servidor no puede enviar correos para verificarlo. Pide a tu entrenador que contacte con quien gestiona TennisAI."
+    },
+    "login": {
+      "lockedTitle": "Esta cuenta todavía no se puede usar"
+    },
+    "signup": {
+      "createdTitle": "Cuenta creada",
+      "canSignIn": "Ya puedes iniciar sesión.",
+      "verifyEmailed": "Te hemos enviado un enlace por correo. Ábrelo para activar la cuenta.",
+      "guardianEmailed": "Cuenta creada. Hemos escrito a tu madre, padre o tutor legal para pedir su aprobación. Podrás entrar en cuanto la confirmen.",
+      "alsoVerify": "También te hemos enviado un enlace para confirmar tu propia dirección."
+    },
+    "forgot": {
+      "unavailableBody": "Este servidor no puede enviar correos, así que no puede mandarte un enlace. Tu entrenador tampoco puede cambiar tu contraseña desde la aplicación. Quien gestiona este servidor de TennisAI puede crearte un enlace: pide a tu entrenador que contacte con esa persona."
+    },
+    "verify": {
+      "noMailTitle": "El correo no está disponible",
+      "noMailBody": "Este servidor no puede enviar correos, así que no se ha enviado ningún enlace de verificación ni se puede enviar. Prueba a iniciar sesión; si no puedes, pide a tu entrenador que contacte con quien gestiona TennisAI."
+    },
+    "finance": {
+      "ask": "Solo {name} puede compartirlo. Pídale que inicie sesión, abra {page}, elija la pestaña {tab}, escoja «{level}» junto a su nombre y pulse {button}.",
+      "notGuardian": "Las finanzas de {name} no se pueden compartir con esta cuenta. Mientras no alcance la edad de consentimiento, solo puede recibir acceso la madre, el padre o el tutor legal que aprobó su cuenta, con ese correo verificado.",
+      "yourChild": "su hijo o hija",
+      "noCosts": "No hay gastos registrados en {season}.",
+      "totalIn": "Total en {currency}",
+      "alsoSpent": "También se ha gastado, fuera de ese total: {list}"
+    },
+    "requests": {
+      "coach": "Entrenador"
+    }
   }
 }

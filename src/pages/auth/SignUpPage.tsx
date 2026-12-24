@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ageFromIsoDate, todayUtc, toIsoDate } from "@/lib/age";
+import { accountErrorMessage } from "@/lib/accountErrors";
 import { FALLBACK_SIGNUP_POLICY, fetchSignupPolicy, type SignupPolicy } from "./signupPolicy";
 import type { UserRole } from "@/types";
 import { interleave, slot, useT } from "@/lib/i18n";
@@ -53,9 +54,8 @@ export default function SignUpPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState("");
-  /** Which "we're done" screen to show — the two outcomes need different words. */
-  const [awaitingGuardian, setAwaitingGuardian] = useState(false);
+  /** Set on success: the outcomes need different words. */
+  const [done, setDone] = useState<{ awaitingGuardian: boolean; needsEmailVerification: boolean } | null>(null);
 
   // The age of digital consent and the password minimum are the SERVER's, not
   // this form's. Rendering starts with the fallback and corrects itself, so the
@@ -90,6 +90,11 @@ export default function SignUpPage() {
   // A parent account has no guardian route in: it is refused instead.
   const isMinor = !isParent && age !== null && age < policy.minorAgeThreshold;
 
+  // Said before anyone fills the form in, not after they submit it.
+  const signupClosed = policy.signupOpen === false;
+  const noMinorAccounts = policy.emailAvailable === false;
+  const minorBlocked = isMinor && noMinorAccounts;
+
   const passwordLongEnough = form.password.length >= policy.passwordMinLength;
   const passwordsMatch = form.password.length > 0 && form.password === form.confirmPassword;
   const passwordTouched = form.password.length > 0 || form.confirmPassword.length > 0;
@@ -97,6 +102,7 @@ export default function SignUpPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (signupClosed || minorBlocked) return;
     if (!role) return setError(t("auth.signUp.errors.role"));
     if (!form.dateOfBirth) return setError(t("auth.signUp.errors.dateOfBirthMissing"));
     if (age === null) return setError(t("auth.signUp.errors.dateOfBirthInvalid"));
@@ -114,7 +120,7 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
-      const msg = await signUp({
+      const result = await signUp({
         email: form.email,
         password: form.password,
         confirmPassword: form.confirmPassword,
@@ -131,28 +137,41 @@ export default function SignUpPage() {
           ? { guardianName: form.guardianName.trim(), guardianEmail: form.guardianEmail.trim() }
           : {}),
       });
-      setAwaitingGuardian(isMinor);
-      setSuccessMsg(msg || t("auth.signUp.done.default"));
+      setDone({ awaitingGuardian: isMinor, needsEmailVerification: result.needsEmailVerification });
     } catch (err) {
-      setError(err?.message || t("auth.signUp.errors.failed"));
+      setError(accountErrorMessage(err, t("auth.signUp.errors.failed"), policy.minorAgeThreshold));
     } finally {
       setLoading(false);
     }
   };
 
-  if (successMsg) {
+  if (done) {
+    const { awaitingGuardian, needsEmailVerification } = done;
     return (
       <div className="space-y-4 text-center">
         <h2 className="text-xl font-semibold text-foreground">
-          {awaitingGuardian ? t("auth.signUp.done.waiting") : t("auth.signUp.done.checkEmail")}
+          {awaitingGuardian
+            ? t("auth.signUp.done.waiting")
+            : needsEmailVerification
+              ? t("auth.signUp.done.checkEmail")
+              : t("accountStatus.signup.createdTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">{successMsg}</p>
+        <p className="text-sm text-muted-foreground">
+          {awaitingGuardian
+            ? t("accountStatus.signup.guardianEmailed")
+            : needsEmailVerification
+              ? t("accountStatus.signup.verifyEmailed")
+              : t("accountStatus.signup.canSignIn")}
+        </p>
+        {awaitingGuardian && needsEmailVerification && (
+          <p className="text-sm text-muted-foreground">{t("accountStatus.signup.alsoVerify")}</p>
+        )}
         <div className="flex flex-col items-center gap-2">
           <Button variant="outline" onClick={() => navigate("/login")}>{t("auth.goToLogin")}</Button>
           {/* The resend link is about EMAIL VERIFICATION, which is not what a
               minor is waiting on — offering it here would send them chasing the
               wrong email. */}
-          {!awaitingGuardian && (
+          {!awaitingGuardian && needsEmailVerification && (
             <button
               type="button"
               onClick={() => navigate("/verify-email")}
@@ -172,6 +191,13 @@ export default function SignUpPage() {
         <h2 className="text-xl font-semibold text-foreground">{t("auth.signUp.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("auth.signUp.subtitle")}</p>
       </div>
+      {(signupClosed || (noMinorAccounts && !isParent)) && (
+        <p role="status" className="rounded-md border border-border bg-muted/50 p-3 text-sm text-foreground">
+          {signupClosed
+            ? t("accountStatus.error.signup_mail_unavailable")
+            : t("accountStatus.error.guardian_mail_unavailable", { age: policy.minorAgeThreshold })}
+        </p>
+      )}
       {error && <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {/* Role selector */}
       <div className="grid grid-cols-3 gap-2">
@@ -226,7 +252,9 @@ export default function SignUpPage() {
             ? t("auth.signUp.dateOfBirthInvalid")
             : isParent
               ? t("parent.signup.hint", { age: PARENT_MIN_AGE })
-              : t("auth.signUp.dateOfBirthHint", { age: policy.minorAgeThreshold })}
+              : noMinorAccounts
+                ? null
+                : t("auth.signUp.dateOfBirthHint", { age: policy.minorAgeThreshold })}
         </p>
       </div>
 
@@ -254,7 +282,7 @@ export default function SignUpPage() {
 
       {/* Shown only below the age of digital consent — which is the SERVER's
           number (GDPR leaves it to each member state: Spain 14, Germany 16). */}
-      {isMinor && (
+      {isMinor && !minorBlocked && (
         <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3">
           <div className="space-y-1">
             <h3 className="text-sm font-medium text-foreground">{t("auth.signUp.guardian.title")}</h3>
@@ -301,7 +329,7 @@ export default function SignUpPage() {
           ])}
         </Label>
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>{loading ? t("auth.signUp.submitting") : t("auth.signUp.submit")}</Button>
+      <Button type="submit" className="w-full" disabled={loading || signupClosed || minorBlocked}>{loading ? t("auth.signUp.submitting") : t("auth.signUp.submit")}</Button>
       <p className="text-center text-sm text-muted-foreground">
         {t("auth.signUp.haveAccount")}{" "}
         <Link to="/login" className="text-primary hover:underline">{t("auth.signIn")}</Link>
