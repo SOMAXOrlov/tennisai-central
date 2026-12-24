@@ -105,8 +105,8 @@ jobs:
         timeout-minutes: 8
         run: |
           bash e2e/restart-api.sh
-          (cd server && PORT=4001 NODE_ENV=production REQUIRE_EMAIL_VERIFICATION=true nohup npx tsx src/index.ts > ../e2e/out/api-production.log 2>&1 &)
-          sleep 8
+          (cd server && PORT=4001 NODE_ENV=production REQUIRE_EMAIL_VERIFICATION=true nohup npx tsx ./src/index.ts > ../e2e/out/api-production.log 2>&1 &)
+          for i in $(seq 1 40); do curl -fsS http://localhost:4001/api/health >/dev/null && break; sleep 1; done
           E2E_IP_BASE=200000 E2E_PROD_API=http://localhost:4001 E2E_RESTART_API="bash e2e/restart-api.sh" node e2e/limits.mjs
       - name: Summarise
         if: always()

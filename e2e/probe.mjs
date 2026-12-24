@@ -93,6 +93,26 @@ export async function probes(flush) {
     });
   }
 
+  // Can all four be tapped? Brand-new account, account with activity, and the
+  // same account with the overflowing dashboard cards allowed to shrink.
+  const four = ["checkIn.menu.title", "quick.menu.matchScore.title", "quickEntry.menu.string.title", "quickEntry.menu.expense.title"];
+  for (const [name, who, css] of [["brand-new", fresh, null], ["with-activity", player, null], ["with-activity-cards-allowed-to-shrink", player, "main .grid > * { min-width: 0 }"]]) {
+    await probe(`four real taps: ${name}`, async (x) => {
+      const q = await signIn(who, `probe-taps-${name}`);
+      for (const key of four) {
+        await q.goto("/dashboard");
+        if (css) await q.page.addStyleTag({ content: css });
+        await q.page.waitForTimeout(300);
+        x.layoutWidth = await q.page.evaluate(() => window.innerWidth);
+        await q.page.getByRole("button", { name: t("quick.trigger") }).click();
+        await q.page.waitForTimeout(1500);
+        if (key === four[0]) x.shot = await q.shot(`probe-taps-${name}`, false);
+        await tapQuick(q.page, t(key), x.notes);
+      }
+      await q.close();
+    });
+  }
+
   // Every player quick action, end to end.
   await api(player, "POST", `/api/players/${player.user.id}/equipment`, { category: "racket", name: "Probe Racket" });
   const p = await signIn(player, "probe-player");
@@ -204,6 +224,71 @@ export async function probes(flush) {
     await d.getByRole("button", { name: t("connections.dialog.send") }).click();
     await d.getByText(t("connections.dialog.sentTitle")).waitFor();
     x.notes.push("lower-case ID accepted");
+    await q.close();
+  });
+  await probe("coach creates a training on the Trainings page", async (x) => {
+    await c.goto("/trainings");
+    const mark = c.mark();
+    await c.page.getByRole("button", { name: t("training.create") }).first().click();
+    const d = c.page.getByRole("dialog");
+    await d.locator("#training-title").fill("UI made session");
+    const day = isoDay(-1);
+    await d.locator("#training-start").fill(`${day}T10:00`);
+    await d.locator("#training-end").fill(`${day}T11:00`);
+    await d.locator("label", { hasText: "Probeplayer" }).click();
+    await d.getByRole("button", { name: t("training.form.createTitle") }).click();
+    await d.waitFor({ state: "hidden" });
+    await c.settle();
+    Object.assign(x, c.since(mark));
+    x.screen = await text(c);
+    x.shot = await c.shot("probe-training-created");
+  });
+  await probe("coach opens the past session and takes the register", async (x) => {
+    await c.goto("/trainings");
+    const mark = c.mark();
+    await c.page.locator("main").getByText("UI made session").first().click();
+    await c.page.waitForTimeout(800);
+    const sheet = c.page.getByRole("dialog").last();
+    x.detail = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
+    x.shot = await c.shot("probe-session-detail", false);
+    await sheet.getByRole("button", { name: /^Present$/ }).first().click();
+    const saveRegister = sheet.getByRole("button", { name: /register|attendance/i }).last();
+    await saveRegister.click();
+    await c.settle();
+    Object.assign(x, c.since(mark));
+    x.after = (await sheet.innerText()).replace(/\s+/g, " ").slice(0, 900);
+  });
+  await probe("coach adds a calendar event", async (x) => {
+    await c.goto("/calendar");
+    const mark = c.mark();
+    await c.page.getByRole("button", { name: t("calendar.addEvent") }).click();
+    const d = c.page.getByRole("dialog");
+    x.form = (await d.innerText()).replace(/\s+/g, " ").slice(0, 500);
+    await d.locator("input").first().fill("UI event");
+    await d.getByRole("button", { name: /save|create|add/i }).last().click();
+    await d.waitFor({ state: "hidden" });
+    await c.settle();
+    Object.assign(x, c.since(mark));
+    x.screen = await text(c);
+  });
+  await probe("player adds a tournament from its page", async (x) => {
+    const q = await signIn(player, "probe-player-tournament");
+    const list = await api(player, "GET", "/api/tournaments");
+    const upcoming = (Array.isArray(list) ? list : list.items).filter((r) => r.startDate > isoDay(10)).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+    await q.goto(`/tournaments/${upcoming.id}`);
+    const mark = q.mark();
+    await q.page.getByRole("button", { name: t("tournaments.detail.addToCalendar") }).click();
+    await q.page.waitForTimeout(800);
+    const d = q.page.getByRole("dialog");
+    if (await d.isVisible().catch(() => false)) {
+      x.form = (await d.innerText()).replace(/\s+/g, " ").slice(0, 500);
+      await d.getByRole("button", { name: /add|save|confirm/i }).last().click();
+    }
+    await q.settle();
+    Object.assign(x, q.since(mark));
+    x.screen = await text(q);
+    x.entries = (await api(player, "GET", "/api/player-tournaments")).length;
+    x.shot = await q.shot("probe-player-tournament");
     await q.close();
   });
   await c.close();

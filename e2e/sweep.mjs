@@ -188,7 +188,7 @@ async function writes() {
     await w("player", "POST", "/api/hidden-tournaments", { tournamentId: tid }, "hide tournament");
     await w("player", "DELETE", `/api/hidden-tournaments/${tid}`, undefined, "unhide tournament");
   }
-  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "Clay", indoorOutdoor: "Outdoor" }, "coach adds a tournament");
+  await w("coach", "POST", "/api/tournaments", { name: "E2E Local Open", city: "Linares", country: "ES", startDate: isoDay(20), endDate: isoDay(22), surface: "Clay", indoorOutdoor: "outdoor" }, "coach adds a tournament");
   await w("player", "PATCH", "/api/me/profile", { firstName: "Alex" }, "edit profile");
   await w("player", "PUT", "/api/me/onboarding", { answers: { playingLevel: "advanced" } }, "save onboarding");
   await w("player", "PUT", "/api/me/calendar-preferences", { federations: [] }, "calendar preferences");
