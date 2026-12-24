@@ -64,6 +64,8 @@ export interface CompletionResult {
   model: string;
   provider: AiProviderName;
   latencyMs: number;
+  /** Tokens billed, when the vendor's response says. */
+  usage?: { inputTokens: number; outputTokens: number };
 }
 
 /** How long we wait on the provider before giving up. */
@@ -113,7 +115,8 @@ export async function completeText(args: {
   const text = extractText(cfg.provider, json);
   if (!text) throw new AiProviderError(`${cfg.provider} returned an empty response.`, true);
 
-  return { text, model: cfg.model, provider: cfg.provider, latencyMs: Date.now() - startedAt };
+  const usage = extractUsage(cfg.provider, json);
+  return { text, model: cfg.model, provider: cfg.provider, latencyMs: Date.now() - startedAt, ...(usage ? { usage } : {}) };
 }
 
 function callAnthropic(cfg: AiConfig, system: string, user: string, maxTokens: number) {
@@ -170,4 +173,11 @@ function extractText(provider: AiProviderName, json: unknown): string {
   }
   const choices = root.choices as Array<{ message?: { content?: string } }> | undefined;
   return (choices?.[0]?.message?.content ?? "").trim();
+}
+
+function extractUsage(provider: AiProviderName, json: unknown): CompletionResult["usage"] {
+  const u = (json as { usage?: Record<string, unknown> }).usage;
+  const input = u?.[provider === "anthropic" ? "input_tokens" : "prompt_tokens"];
+  const output = u?.[provider === "anthropic" ? "output_tokens" : "completion_tokens"];
+  return typeof input === "number" && typeof output === "number" ? { inputTokens: input, outputTokens: output } : undefined;
 }

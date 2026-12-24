@@ -37,6 +37,7 @@ import {
 } from "./matchPrep";
 import { loadConditions } from "../conditions/service";
 import { createAndDeliverNotification } from "../notifications/deliver";
+import { ageYearsAt } from "../recommend/profileFacts";
 
 export const aiRouter = Router();
 
@@ -44,6 +45,18 @@ aiRouter.use(requireAuth);
 
 /** Generations per user per calendar month. Deliberately conservative. */
 export const MONTHLY_LIMIT = 100;
+
+/**
+ * A teenager is never handed model-written advice directly: it goes to the
+ * coach, who passes on what they agree with. A player account under 18, or of
+ * unknown age, is refused. Coaches and others are unaffected.
+ */
+async function mayReadModelText(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, dateOfBirth: true } });
+  if (user?.role !== "player") return true;
+  const age = ageYearsAt(user.dateOfBirth, new Date().toISOString());
+  return age !== undefined && age >= 18;
+}
 
 /** Calendar month the counter table is keyed on: "yyyy-MM". */
 function currentPeriodKey(): string {
@@ -67,9 +80,11 @@ const requestSchema = z
  */
 aiRouter.get(
   "/status",
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req: AuthedRequest, res) => {
     const cfg = aiConfig();
-    ok(res, { configured: cfg !== null, provider: cfg?.provider ?? null });
+    // `coachOnly` lets the screen say why instead of offering a button that 403s.
+    const coachOnly = cfg !== null && !(await mayReadModelText(req.userId!));
+    ok(res, { configured: cfg !== null, provider: cfg?.provider ?? null, ...(coachOnly ? { coachOnly } : {}) });
   }),
 );
 
@@ -305,6 +320,9 @@ aiRouter.post(
 
     const playerId = parsed.data.playerId ?? actorId;
     await assertCanActOnPlayer(actorId, playerId);
+    if (!(await mayReadModelText(actorId))) {
+      throw new HttpError(403, "AI-written preparation goes to your coach first. Ask your coach to run it.");
+    }
 
     const cfg = aiConfig();
     if (!cfg) {
