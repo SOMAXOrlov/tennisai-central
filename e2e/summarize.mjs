@@ -1,5 +1,5 @@
 // Turns out/*.json into out/summary.md.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { OUT } from "./lib.mjs";
 
 const read = (f) => {
@@ -10,12 +10,20 @@ const read = (f) => {
   }
 };
 const api = read("api.json");
-const br = read("browser.json");
+// One browser-<part>.json per job: join them.
+let br = null;
+for (const file of readdirSync(OUT).filter((f) => /^browser-.*\.json$/.test(f)).sort()) {
+  const part = read(file);
+  if (!part) continue;
+  br ??= {};
+  for (const [k, v] of Object.entries(part)) br[k] = [...(br[k] ?? []), ...v];
+}
+if (br) writeFileSync(OUT + "browser.json", JSON.stringify(br, null, 2));
 const limits = read("limits.json");
 const md = [`# E2E run`, `commit ${process.env.GITHUB_SHA ?? "local"} · run ${process.env.GITHUB_RUN_ID ?? "-"} · ${new Date().toISOString()}`, ""];
 const short = (s, n = 220) => String(s ?? "").replace(/\s+/g, " ").slice(0, n);
-const stages = read("stages.json");
-if (stages) md.push("## Stages", ...Object.entries(stages).map(([k, v]) => `- ${k}: ${v}`), "");
+const stageFiles = readdirSync(OUT).filter((f) => /^stages-.*\.json$/.test(f)).sort();
+if (stageFiles.length) md.push("## Jobs", ...stageFiles.map((f) => `- ${f.slice(7, -5)}: ${JSON.stringify(read(f))}`), "");
 if (api) {
   md.push(`## API sweep: ${api.total} requests, ${api.bad} findings`);
   const seen = new Set();

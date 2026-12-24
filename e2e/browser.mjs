@@ -7,16 +7,19 @@ import { probes } from "./probe.mjs";
 import { scenarios } from "./scenarios.mjs";
 import { routePass } from "./routes.mjs";
 
-const only = process.env.E2E_ONLY;
-const viewports = (process.env.E2E_VIEWPORTS || "mobile,desktop").split(",");
+// E2E_PART splits the pass over parallel jobs: checks, routes, nav, flows-mobile,
+// flows-desktop. Without it everything runs.
+const part = process.env.E2E_PART;
+const runs = (name) => !part || part === name;
+const viewports = part?.startsWith("flows-") ? [part.slice(6)] : ["mobile", "desktop"];
 const roles = (process.env.E2E_ROLES || "player,coach,parent,admin").split(",");
 const out = { nav: [], menus: [], flows: [], logins: [], fatal: [], scenarios: [], routes: [] };
-const flush = () => save("browser.json", out);
-const guard = async (what, fn) => {
+const flush = () => save(`browser-${part ?? "all"}.json`, out);
+const guard = async (what, fn, minutes = 14) => {
   console.log(`— ${what}`);
   try {
     relief(1);
-    await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error("section timed out")), 14 * 60000).unref())]);
+    await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error("section timed out")), minutes * 60000).unref())]);
   } catch (err) {
     out.fatal.push({ what, error: String(err.stack ?? err).slice(0, 1000) });
     console.log(String(err).slice(0, 500));
@@ -25,14 +28,14 @@ const guard = async (what, fn) => {
 };
 
 await start();
-if (only === "probe" || !only) {
+if (runs("checks")) {
   await scenarios(out.scenarios, flush);
   await guard("probes", async () => {
     out.probes = await probes(flush);
   });
 }
-if (only !== "flows" && only !== "probe") {
-  await guard("routes", () => routePass(out.routes));
+if (runs("routes")) await guard("routes", () => routePass(out.routes), 40);
+if (runs("nav")) {
   for (const viewport of viewports) {
     for (const role of roles) {
       await guard(`nav ${role} ${viewport}`, async () => {
@@ -46,20 +49,18 @@ if (only !== "flows" && only !== "probe") {
     }
   }
 }
-if (only !== "nav" && only !== "probe") {
-  for (const viewport of viewports) {
-    let made;
-    await guard(`flows ${viewport}`, async () => {
-      made = await flows(viewport, out.flows);
-    });
-    // The same menus again for accounts that hold only what the flows created.
-    if (made && only !== "flows") {
-      for (const key of ["player", "coach", "parent"]) {
-        await guard(`nav new ${key} ${viewport}`, async () => {
-          await navPass(made.actors[key], out.nav, out.menus);
-          await made.actors[key].close();
-        });
-      }
+for (const viewport of viewports.filter((v) => runs(`flows-${v}`))) {
+  let made;
+  await guard(`flows ${viewport}`, async () => {
+    made = await flows(viewport, out.flows);
+  });
+  // The same menus again for accounts that hold only what the flows created.
+  if (made) {
+    for (const key of ["player", "coach", "parent"]) {
+      await guard(`nav new ${key} ${viewport}`, async () => {
+        await navPass(made.actors[key], out.nav, out.menus);
+        await made.actors[key].close();
+      });
     }
   }
 }
