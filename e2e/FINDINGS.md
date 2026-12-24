@@ -74,3 +74,72 @@ The 3 remaining "findings" in the API sweep are expected or harness-side: 409 de
 ## Re-running
 
 Pushing any commit to an `e2e/**` branch on the fork runs `.github/workflows/e2e.yml` (about 35 minutes) and force-pushes `e2e-results`. A commit message containing `[probe]` runs only the API sweep, `e2e/probe.mjs` and the limit checks.
+
+---
+
+# Round 2, 24 December 2026
+
+Tested commit `2ce2cf4` (run `51628616478`, all six jobs green). Its product code is identical to `7db7275` (`fix/round-2-security`), which is `release/round-2` (`14ce7d5`) plus three security commits. Same environment as round 1: fresh PostgreSQL 16, no mail, no AI key, Chromium only, phone 390x844 and desktop 1280x800. The live server was not contacted.
+
+## Before deploying
+
+**Deploy `7db7275`, not `release/round-2`.** At the time of writing `release/round-2` does not contain the security commits.
+
+## Headline
+
+- No 5xx, hang or malformed body in 712 API requests (the AI write-up answers 503 "not switched on", as intended).
+- No dead menu destination; no allowed page refused and no forbidden page shown in 272 direct visits.
+- Four of the five "broken" items are fixed outright; the fifth (under-14 signup) now refuses honestly, so under-14s cannot join until the server has mail.
+- Frontend 1286 of 1286 tests, backend 1870 of 1870, both type checks clean. No database schema change since the code tested in round 1.
+
+## Verdicts
+
+| Round 1 item | Verdict | Evidence |
+|---|---|---|
+| B1 phone quick actions blocked | Fixed | Dashboards 390px wide for four account types; 4 of 4 taps brand-new and with activity. Control: forcing the old overflow back gives 517px and blocks the tap. |
+| B2 30th load signs out | Fixed | 40 reloads stay signed in. Session check answering 429, 500 or offline keeps the session and recovers; 401 signs out. Still 429: 31st wrong password, 31st signup, 11th forgot-password, 31st reset-password. |
+| B3 under-14 locked out, false "emailed" | Fixed (join still impossible without mail) | Refused on the form and by the API (503), no database row; locked accounts are told no mail was sent, or the link expired. |
+| B4 wrong money on dashboard | Fixed | EUR 47 shows EUR 47; mixed account shows EUR 573 and names USD 1,660 separately; parent card the same; last-year-only says none for this season. |
+| B5 no Access tab without expenses | Fixed | Tab present, Grant creates the grant, parent opens the ledger, both sizes. |
+| 1 Trainings looks empty | Fixed | Opens on the tab holding the session, coach and player. |
+| 2 match result "Not recorded" | Fixed | 6-3 6-4 stored as a win without choosing. |
+| 3 stats mostly empty | Fixed | 1, 3 and 8 matches match hand counts (sets, games, tie-breaks, deciding sets). Percentages still need 5 matches and say so. |
+| 4 own ID not on Connections | Fixed | Shown; Copy puts it on the clipboard. |
+| 5 Session Builder ignores library | **Not fixed** | Generate makes no API call; `/api/sessions/propose` still 422 for 90 minutes. |
+| 6 sidebar scrolls away | Fixed | Stays at top on all 26 desktop pages that scrolled. |
+| 7 parent Finance dead end | Fixed | Page and card say exactly what to ask the child to press. |
+| 8 admin Alerts / Connections | Half fixed | Connections now says it lists your own. "System Alerts" is still a menu item for a page that is not built. |
+| 9 "Check your email" after signup | Fixed | "Account created. You can sign in now." |
+| 10 forgot password | Changed | Says so at once and who can help. Still no reset a coach can do in the app. |
+| 11 two coaches, first only | Fixed | Request reaches the second coach. |
+| 12 console errors | **Not fixed** | Missing-photo 404 on coach screens (24 page records); Leaflet `_leaflet_pos` uncaught error (this run: admin, desktop). |
+
+## Also verified
+
+- Security fixes: doubled-slash sign-in paths return 404 and give no extra guesses; IPv6 counted per /64; profile changes limited per address (61st refused); shared tablet at both sizes shows the next user nothing of the coach's, drafts and token cleared even when the server never answers sign-out; email change and signup still work without mail; AI status reports off.
+- "What to work on" and the coach briefing agree with the data in the real database; parent, unlinked coach and wrong role get 403, signed-out 401. No write-up button while AI is off.
+- Aces and double-fault steppers store what was tapped. Taking the register, adding a calendar event and adding a tournament now work in the UI.
+- Landing, sign-in and signup at 390, 320, 844x390 and 1280: ball animates, page stays responsive, every control clickable, still under reduced motion, no console errors.
+
+## New defects (ranked)
+
+No new blocker found in the product.
+
+1. **At the general limit the screen does not say why.** 300 API calls per person per 15 minutes; a full page load costs 7 to 11, so roughly 30 to 40 full reloads reach it. In-app browsing did not (120 page views, 67 calls). The person stays signed in but sees "Something went wrong. Couldn't load the dashboard", and here the coaching questionnaire opened over it. `shots/limit-general-exhausted.jpg`.
+2. **Spanish landing page at 320px overflows by 5px**; "Iniciar sesión" is clipped. `shots/public-es-small-landing.jpg`.
+3. **Parent without finance access gets a 403 in the console on every dashboard load.** The screen is correct.
+4. **Admin has no way to My Profile** from any menu (the same before this release).
+
+## Deployment prerequisite (not a regression)
+
+With the code's production defaults (email verification required) and no mail, **every** signup returns 503, and there is no password reset. `deploy/hetzner/docker-compose.yml` defaults verification to true. Which settings the live server has was not checked.
+
+## Coverage
+
+331 navigation records (157 menu destinations, 76 sibling strips, 28 in-page links, 70 account, search, theme and sign-out steps), 272 direct route visits plus Spanish and 320px passes, 88 journey steps (0 failed), 183 scenario checks (1 failed: item 2 above), 24 targeted probes, 712 API requests, 900+ screenshots.
+
+Menu reachability: every page is reachable from a menu or a link on a page, except admin My Profile. The rest without a menu entry are redirects or detail pages opened from lists.
+
+## Not exercised
+
+Anything needing mail (verification link and its binding to an address, guardian approval, reset link), AI switched on, photo upload, push, exports, Caddy/HTTPS (including client addresses behind the real proxy), a physical phone, Safari, Firefox, and an upgrade over the live database's existing data.
