@@ -7,6 +7,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import type { User, UserRole, LoginRequest, SignUpRequest } from "@/types";
 import { authApi } from "@/api/endpoints/auth";
 import { setAccessToken } from "@/api/client";
+import { QueryClientContext } from "@tanstack/react-query";
+import { clearPhotoRequestCache } from "@/components/PlayerAvatar";
+import { clearAllDrafts } from "@/lib/drafts/useFormDraft";
 
 /** Why a stored session could not be checked just now. It is still kept. */
 export type RestoreProblem = "offline" | "busy" | "server";
@@ -44,6 +47,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: false,
   });
 
+  // Everything already fetched belongs to whoever was signed in. Several cache
+  // keys carry no user id, so the next person on this device would be shown it.
+  const queryClient = useContext(QueryClientContext);
+  const forgetFetched = useCallback(() => {
+    queryClient?.clear();
+    clearPhotoRequestCache();
+  }, [queryClient]);
+
   // Bumped by every new check, sign-in and sign-out, so a late answer to an
   // older question is ignored.
   const generation = useRef(0);
@@ -63,13 +74,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (status === 401 || status === 423) {
         localStorage.removeItem("tennisai_token");
         setAccessToken(null);
+        forgetFetched();
         setState(SIGNED_OUT);
         return;
       }
       const restoreProblem: RestoreProblem = status === 429 ? "busy" : status ? "server" : "offline";
       setState((s) => ({ ...SIGNED_OUT, restoreProblem, failedRestores: (s.failedRestores ?? 0) + 1 }));
     }
-  }, []);
+  }, [forgetFetched]);
 
   // Try to restore session on mount
   useEffect(() => {
@@ -105,10 +117,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await authApi.login(data);
     const { user, tokens } = res.data;
     generation.current++;
+    forgetFetched();
     setAccessToken(tokens.accessToken);
     localStorage.setItem("tennisai_token", tokens.accessToken);
     setState({ user, isLoading: false, isAuthenticated: true });
-  }, []);
+  }, [forgetFetched]);
 
   const signUp = useCallback(async (data: SignUpRequest) => {
     const res = await authApi.signUp(data);
@@ -116,12 +129,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await authApi.logout().catch(() => {});
+    // Not awaited: the server keeps nothing to undo, and a server that does not
+    // answer must not keep anyone signed in on this device.
+    void authApi.logout().catch(() => {});
     generation.current++;
     setAccessToken(null);
     localStorage.removeItem("tennisai_token");
+    forgetFetched();
+    clearAllDrafts();
     setState({ user: null, isLoading: false, isAuthenticated: false });
-  }, []);
+  }, [forgetFetched]);
 
   const hasRole = useCallback(
     (role: UserRole) => state.user?.role === role,

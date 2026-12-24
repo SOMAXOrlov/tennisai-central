@@ -28,7 +28,7 @@ vi.mock("../env", async () => {
 import { prisma } from "../db";
 import { authRouter } from "../auth/routes";
 import { errorHandler } from "../http";
-import { LIMITS, mountRateLimits } from "../rateLimits";
+import { LIMITS, mountRateLimits, networkOf } from "../rateLimits";
 import { bearer, prismaMockFrom } from "./harness";
 
 const db = prismaMockFrom(prisma);
@@ -52,6 +52,7 @@ const userRow = (id: string) => ({
 /** Fresh counters each time, composed the way index.ts composes them. */
 function build() {
   const app = express();
+  app.set("trust proxy", 1); // as index.ts, behind Caddy
   app.use(express.json());
   mountRateLimits(app);
   app.use("/api/auth", authRouter);
@@ -123,6 +124,44 @@ describe("credential and mail endpoints are still throttled", () => {
     expect((await login(app, "wrong").set("Authorization", bearer("u-9"))).status).toBe(429);
   });
 
+  it.each(["/api/auth//login", "/api//auth/login", "//api/auth/login", "/api/auth///login"])(
+    "gives %s no guesses at all, let alone unlimited ones",
+    async (path) => {
+      const app = build();
+      expect((await login(app, "wrong", path)).status).toBe(404);
+      expect((await login(app, PASSWORD, path)).status).toBe(404);
+      expect(db.user.findUnique).not.toHaveBeenCalled();
+    },
+  );
+
+  it("is not reset by signing in to an account of one's own in between", async () => {
+    const app = build();
+    for (let i = 0; i < LIMITS.loginFailures; i++) {
+      expect((await login(app, "wrong")).status).toBe(401);
+      if (i % 5 === 0) expect((await login(app, PASSWORD)).status).toBe(200);
+    }
+    expect((await login(app, "wrong")).status).toBe(429);
+  });
+
+  it("counts the address the proxy saw, not one the client writes in X-Forwarded-For", async () => {
+    const app = build();
+    let i = 0;
+    const spoofed = () => login(app, "wrong").set("X-Forwarded-For", `198.51.100.${i++}, 203.0.113.7`);
+    await times(LIMITS.loginFailures, spoofed);
+    expect((await spoofed()).status).toBe(429);
+  });
+
+  it("counts one IPv6 network as one address", async () => {
+    const app = build();
+    let i = 1;
+    const from = (net: string) => login(app, "wrong").set("X-Forwarded-For", `${net}::${(i++).toString(16)}`);
+    await times(LIMITS.loginFailures, () => from("2001:db8:1:2"));
+    expect((await from("2001:db8:1:2")).status).toBe(429);
+    expect((await from("2001:db8:1:3")).status).toBe(401);
+    expect(networkOf("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(networkOf("2001:db8::1")).toBe("2001:db8:0:0::/64");
+  });
+
   it("does not count successful sign-ins against a shared network", async () => {
     const app = build();
     const ok = await times(LIMITS.loginFailures + 5, () => login(app, PASSWORD));
@@ -153,6 +192,14 @@ describe("credential and mail endpoints are still throttled", () => {
     const app = build();
     const patch = () => request(app).patch("/api/me/profile").set("Authorization", bearer("u-1")).send({});
     await times(LIMITS.profile, patch);
+    expect((await patch()).status).toBe(429);
+  });
+
+  it("does not let a stack of accounts multiply the mail one address can send", async () => {
+    const app = build();
+    let i = 0;
+    const patch = () => request(app).patch("/api/me/profile").set("Authorization", bearer(`sock-${i++}`)).send({});
+    expect(await times(LIMITS.profileNetwork, patch)).not.toContain(429);
     expect((await patch()).status).toBe(429);
   });
 });

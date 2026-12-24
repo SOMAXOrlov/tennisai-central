@@ -53,6 +53,9 @@ const ROLES: Record<string, string> = {
   "coach-unlinked": "coach",
   "coach-former": "coach",
   parent: "observer",
+  "academy-admin": "admin",
+  "coach-of-parent": "coach",
+  colleague: "coach",
 };
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
 
@@ -193,6 +196,29 @@ describe("briefing — the linked coach only", () => {
     const res = await get("/briefing", COACH);
     expect(res.body.data.focus.totals.checkIns).toBe(0);
     expect(res.body.data.changes).toBeNull();
+  });
+});
+
+describe("links that are not links to this player", () => {
+  const LINKS = [["coach-of-parent", "parent"], ["parent", PLAYER], [COACH, "colleague"], ["academy-admin", PLAYER]];
+  beforeEach(() => {
+    db.connectionRequest.findFirst.mockImplementation(async ({ where }: { where: { OR: { fromUserId: string; toUserId: string }[] } }) =>
+      LINKS.some(([a, b]) => where.OR.some((o) => o.fromUserId === a && o.toUserId === b)) ? { id: "link" } : null,
+    );
+  });
+
+  it.each(["coach-of-parent", "academy-admin", "parent"])("403s %s everywhere", async (who) => {
+    for (const path of ["/focus", "/briefing"]) expect((await get(path, who)).status).toBe(403);
+    expect((await write(who)).status).toBe(403);
+    expect(db.match.findMany).not.toHaveBeenCalled();
+    expect(provider.prompts).toHaveLength(0);
+  });
+
+  it.each(["colleague", "parent", "no-such-user", COACH])("403s a coach asking about %s, in the same words", async (target) => {
+    if (target !== COACH) db.coachAssignment.findUnique.mockResolvedValue(null);
+    const res = await request(app).get(`/api/players/${target}/briefing`).set("Authorization", bearer(COACH));
+    expect(res.status).toBe(403);
+    expect(db.match.findMany).not.toHaveBeenCalled();
   });
 });
 

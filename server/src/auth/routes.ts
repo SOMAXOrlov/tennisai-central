@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { User } from "@prisma/client";
 import { prisma } from "../db";
 import { env, emailEnabled } from "../env";
-import { signToken, signPurposeToken, verifyPurposeToken, signResetToken, verifyResetToken } from "./jwt";
+import { signToken, signVerifyToken, readVerifyToken, signResetToken, verifyResetToken } from "./jwt";
 import {
   sendWelcomeEmail,
   sendVerificationEmail,
@@ -32,9 +32,6 @@ import {
   GUARDIAN_CONSENT_INVALID_MESSAGE,
 } from "./guardianConsent";
 
-const VERIFY_PURPOSE = "verify_email";
-const VERIFY_TTL = "1d";
-
 /**
  * The one password rule, declared once. Both signup and reset validate against
  * it, and GET /signup-policy publishes it so the sign-up form can state the
@@ -45,8 +42,8 @@ const PASSWORD_TOO_SHORT = `Password must be at least ${PASSWORD_MIN_LENGTH} cha
 
 /** Build the front-end verification link a user clicks from their email. */
 /** Exported so the profile router can re-send verification on an email change. */
-export function verifyUrlFor(userId: string): string {
-  const token = signPurposeToken(userId, VERIFY_PURPOSE, VERIFY_TTL);
+export function verifyUrlFor(userId: string, email: string): string {
+  const token = signVerifyToken(userId, email);
   return `${env.appUrl}/verify-email?token=${encodeURIComponent(token)}`;
 }
 
@@ -367,7 +364,7 @@ authRouter.post(
     // open, and saying "we've emailed you" about it would be false. Verification
     // goes first, so a guardian is not written to about an account we then remove.
     let unsent: "verification" | "guardian" | null = null;
-    if (!autoVerified && !(await sendVerificationEmail(email, user.firstName, verifyUrlFor(user.id))).sent) {
+    if (!autoVerified && !(await sendVerificationEmail(email, user.firstName, verifyUrlFor(user.id, email))).sent) {
       unsent = "verification";
     } else if (
       consent &&
@@ -547,15 +544,21 @@ authRouter.post(
   "/verify-email",
   asyncHandler(async (req, res) => {
     const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
-    const userId = verifyPurposeToken(token, VERIFY_PURPOSE);
-    if (!userId) throw new HttpError(400, "This verification link is invalid or has expired.");
+    const claims = readVerifyToken(token);
+    if (!claims) throw new HttpError(400, "This verification link is invalid or has expired.");
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new HttpError(400, "This verification link is invalid or has expired.");
+    const user = await prisma.user.findUnique({ where: { id: claims.userId } });
+    // A link sent to an address the account no longer has proves nothing about the one it has now.
+    if (!user || !claims.isFor(user.email)) throw new HttpError(400, "This verification link is invalid or has expired.");
 
     // Idempotent: a second click on an already-verified account still succeeds.
     if (!user.emailVerified) {
-      await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+      // Only if the address is still the one just checked.
+      const { count } = await prisma.user.updateMany({
+        where: { id: user.id, email: user.email },
+        data: { emailVerified: true },
+      });
+      if (count === 0) throw new HttpError(400, "This verification link is invalid or has expired.");
       void sendWelcomeEmail(user.email, user.firstName, user.role);
     }
     return ok(res, null, "Email verified! You can now sign in.");
@@ -576,7 +579,7 @@ authRouter.post(
       const email = parsed.data.email.trim().toLowerCase();
       const user = await prisma.user.findUnique({ where: { email } });
       if (user && !user.emailVerified) {
-        void sendVerificationEmail(email, user.firstName, verifyUrlFor(user.id));
+        void sendVerificationEmail(email, user.firstName, verifyUrlFor(user.id, email));
       }
     }
     return ok(res, null, "If an unverified account exists for that email, a new verification link is on its way.");
