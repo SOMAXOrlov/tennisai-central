@@ -79,11 +79,11 @@ Pushing any commit to an `e2e/**` branch on the fork runs `.github/workflows/e2e
 
 # Round 2, 24 December 2026
 
-Tested commit `2ce2cf4` (run `51628616478`, all six jobs green). Its product code is identical to `7db7275` (`fix/round-2-security`), which is `release/round-2` (`14ce7d5`) plus three security commits. Same environment as round 1: fresh PostgreSQL 16, no mail, no AI key, Chromium only, phone 390x844 and desktop 1280x800. The live server was not contacted.
+Tested commit `2ce2cf4` (run `51628616478`, all six jobs green). Its product code is identical to `release/round-2` at `efcb8cf` (the release plus the security commits). Same environment as round 1: fresh PostgreSQL 16, no mail, no AI key, Chromium only, phone 390x844 and desktop 1280x800. The live server was not contacted.
 
 ## Before deploying
 
-**Deploy `7db7275`, not `release/round-2`.** At the time of writing `release/round-2` does not contain the security commits.
+Deploy `release/round-2` at `efcb8cf` or later with no further product change. `14ce7d5`, the earlier tip, does not have the security commits.
 
 ## Headline
 
