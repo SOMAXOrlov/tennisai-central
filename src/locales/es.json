@@ -748,100 +748,100 @@
   },
   "landing": {
     "hero": {
-      "title": "Lleva la temporada como un sistema.",
-      "subtitle": "Tennis AI reúne en un solo sitio la temporada entre entrenador y jugador: entrenamientos programados, sesiones planificadas, torneos elegidos y material registrado. Pensado para entrenadores, jugadores y los padres que conducen hasta el club.",
+      "eyebrow": "Para jugadores, entrenadores, padres y academias",
+      "title": "Toda la temporada, en una sola pista.",
+      "subtitle": "Registra un entrenamiento, un partido o un encordado en pocos toques. Entrenador, padres y academia ven cada uno lo que les corresponde.",
       "ctaPrimary": "Empezar",
-      "ctaSecondary": "Mira cómo funciona"
+      "ctaSecondary": "Iniciar sesión"
     },
-    "capabilities": {
+    "roles": {
+      "eyebrow": "Para quién es",
+      "title": "Cuatro personas, una temporada.",
+      "player": {
+        "title": "Jugador",
+        "desc": "Tu semana y tu propio historial.",
+        "point1": "Registro rápido de sesiones, partidos, encordados y gastos",
+        "point2": "Tus resultados a lo largo del tiempo, mes a mes",
+        "point3": "Consejo de tensión de cuerdas para el torneo que elijas"
+      },
+      "coach": {
+        "title": "Entrenador",
+        "desc": "Todos tus jugadores sin perseguir mensajes.",
+        "point1": "Una ficha por jugador: sesiones, partidos, raquetas y gastos",
+        "point2": "Equipos con asistencia y actividad de los últimos 28 días",
+        "point3": "Un creador de sesiones que parte del objetivo que marcas"
+      },
+      "parent": {
+        "title": "Padre o madre",
+        "desc": "La semana de tu hijo o hija, solo lectura.",
+        "point1": "Entrenamientos y los próximos siete días",
+        "point2": "Resultados de los partidos según se registran",
+        "point3": "Torneos en los que está inscrito"
+      },
+      "academy": {
+        "title": "Academia",
+        "desc": "Regístrate como entrenador y crea tu academia.",
+        "point1": "Invita a tus entrenadores y jugadores",
+        "point2": "Asigna cada jugador a un entrenador",
+        "point3": "Sesiones y horas de cada entrenador"
+      }
+    },
+    "features": {
+      "eyebrow": "Qué incluye",
+      "title": "Pensado para lo que haces cada semana.",
+      "log": {
+        "title": "Registrar en pocos toques",
+        "desc": "Valora una sesión, anota un resultado o un encordado. Cada vez que guardas, te dice qué ha cambiado."
+      },
       "calendar": {
-        "title": "Un calendario para toda la temporada",
-        "desc": "Entrenamientos, partidos e inscripciones en torneos en un único calendario por colores: la misma vista para entrenador, jugador y padre o madre."
-      },
-      "sessions": {
-        "title": "Constructor de sesiones",
-        "desc": "Define el foco y recibe una sesión de entrenamiento estructurada de la que partir: el entrenador la ajusta, nunca empieza de cero."
-      },
-      "kit": {
-        "title": "Registro de material",
-        "desc": "Cada jugador mantiene su lista de raquetas, cordajes y zapatillas: marca, modelo, estado y fecha de compra."
+        "title": "Un calendario de temporada",
+        "desc": "Entrenamientos, partidos e inscripciones a torneos juntos, con colores."
       },
       "tournaments": {
         "title": "Torneos",
-        "desc": "Busca torneos por superficie, nivel y ubicación, y mantén las inscripciones en el calendario compartido."
+        "desc": "Busca por superficie, nivel y lugar, y ten tus inscripciones en el calendario."
+      },
+      "strings": {
+        "title": "Cuerdas según la sede",
+        "desc": "Un consejo de tensión que tiene en cuenta la superficie y el aire de ese torneo."
       }
     },
     "how": {
       "eyebrow": "Cómo funciona",
       "step1": {
         "n": "01",
-        "lead": "Conecta al grupo.",
-        "desc": "Entrenadores, jugadores y padres entran en un mismo espacio y conectan sus cuentas."
+        "lead": "Regístrate.",
+        "desc": "Elige jugador, entrenador o padre."
       },
       "step2": {
         "n": "02",
-        "lead": "Deja que lo construya.",
-        "desc": "Define el foco de una sesión y el constructor arma un plan estructurado que el entrenador afina."
+        "lead": "Conecta.",
+        "desc": "Envía una solicitud y la otra parte la acepta. Nadie ve tus datos sin ese vínculo."
       },
       "step3": {
         "n": "03",
-        "lead": "Juega los torneos adecuados.",
-        "desc": "Las inscripciones en torneos y las sesiones de entrenamiento viven en un mismo calendario, así que toda la temporada se ve de una vez."
+        "lead": "Ve registrando.",
+        "desc": "El calendario, la ficha del jugador y la evolución se llenan con lo que anotas."
       }
     },
-    "differentiators": {
-      "eyebrow": "Tres cosas que hicimos distinto",
-      "intro": "Las capturas de abajo son de la aplicación en marcha con datos de demostración: no son maquetas.",
-      "feeds": {
-        "title": "Cada torneo dice de dónde salió",
-        "desc": "Cada fila importada de una fuente federativa lleva una etiqueta con el nombre de esa fuente y la fecha en que confirmó el evento por última vez: UTR events en los datos de la prueba, e ITF Juniors donde una instalación lo active. Si una fuente deja de actualizarse en silencio, se ve en la tarjeta en vez de quedar oculto.",
-        "alt": "El listado de torneos filtrado por España: tres tarjetas de eventos, cada una con una etiqueta que dice «via UTR · checked 7 minutes ago», sobre una línea que explica que cada etiqueta nombra la fuente que listó el evento."
-      },
-      "prep": {
-        "title": "Las condiciones antes que el cuadro",
-        "desc": "Superficie, altitud, pista cubierta o descubierta y el tiempo previsto aparecen junto al evento, y cada dato lleva escrito cómo se obtuvo: una media de cinco años nunca se disfraza de pronóstico. La preparación escrita del partido es un extra opcional que solo funciona si quien aloja el servidor configura un proveedor de IA; si no hay ninguno, la aplicación lo dice en lugar de inventar.",
-        "alt": "El panel de condiciones de un torneo: superficie, altitud y tiempo previsto, con una etiqueta en cada dato que indica cómo se obtuvo, y una sección de preparación del partido que informa de que no hay ningún proveedor de IA configurado."
-      },
-      "guardian": {
-        "title": "La cuenta de un menor espera a su tutor",
-        "desc": "El registro pide la fecha de nacimiento. Por debajo de la edad de consentimiento digital configurada en la instalación —16 años por defecto, ajustable porque el artículo 8 del RGPD deja la edad a cada Estado miembro— la cuenta se crea pero queda inactiva hasta que un padre, madre o tutor la aprueba desde un correo.",
-        "alt": "El formulario de registro de un menor: una fecha de nacimiento por debajo del umbral muestra un campo para el correo del tutor y un aviso de que la cuenta seguirá inactiva hasta que el tutor la apruebe."
-      }
-    },
-    "roles": {
-      "eyebrow": "Para quién es",
-      "player": {
-        "title": "Jugador",
-        "desc": "Consulta tu semana, registra un partido con los sets y lo que falló en él, y guarda cada raqueta, cordaje y par de zapatillas en una sola lista."
-      },
-      "coach": {
-        "title": "Entrenador",
-        "desc": "Construye una sesión a partir de un foco, revísala después con lo trabajado y lo siguiente, y filtra el calendario por un jugador o un equipo."
-      },
-      "parent": {
-        "title": "Padre o madre",
-        "desc": "Siga la semana, los entrenamientos, los resultados y los torneos de su hijo o hija, en modo de solo lectura, una vez vinculadas las dos cuentas."
-      }
+    "juniors": {
+      "eyebrow": "Juveniles",
+      "title": "Pensado para menores de 18.",
+      "consent": "Por debajo de la edad de consentimiento digital, 16 por defecto, la cuenta queda bloqueada hasta que un padre, madre o tutor la aprueba desde un correo.",
+      "money": "Un entrenador puede ver los gastos de un jugador. Los ingresos nunca se le muestran."
     },
     "access": {
       "eyebrow": "Acceso",
-      "title": "Por ahora, una prueba inicial gratuita.",
-      "desc": "Tennis AI se está probando con un grupo pequeño de entrenadores, jugadores y padres. Todavía no hay plan de pago: regístrate y te conectamos.",
-      "cta": "Empezar"
+      "title": "Una prueba inicial gratuita.",
+      "desc": "Tennis AI se está probando con un grupo pequeño. No hay plan de pago.",
+      "cta": "Crea tu cuenta"
     },
     "demo": {
-      "eyebrow": "Pide una demo",
-      "title": "¿Prefieres que te lo enseñemos?",
-      "desc": "Escríbenos y te enseñamos la aplicación en una llamada. Detrás de este botón no hay ningún formulario ni ninguna secuencia automática: abre tu programa de correo con el asunto ya puesto.",
+      "desc": "¿Prefieres que te lo enseñemos antes? El botón abre tu correo con el asunto ya escrito.",
       "cta": "Escríbenos para una demo",
       "subject": "Tennis AI — solicitud de demo",
       "addressLabel": "Dirección:",
-      "addressPending": "Esta versión de prueba no lleva configurada una dirección para demos, así que el botón de abajo es un marcador de posición hasta que se rellene."
-    },
-    "closing": {
-      "title": "Sal a la pista con la temporada ya resuelta.",
-      "cta": "Empezar",
-      "signIn": "¿Ya usas Tennis AI? Inicia sesión"
+      "addressPending": "Esta versión de prueba aún no tiene dirección para demos, así que el botón de demo es provisional."
     },
     "footer": {
       "copyright": "© {year} Tennis AI",

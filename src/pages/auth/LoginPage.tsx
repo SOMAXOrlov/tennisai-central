@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { AuthHeading } from "@/components/auth/AuthStatus";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -55,10 +56,7 @@ export default function LoginPage() {
         {t("auth.backHome")}
       </Link>
       <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2 text-center">
-        <h2 className="text-xl font-semibold text-foreground">{t("auth.login.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("auth.login.subtitle")}</p>
-      </div>
+      <AuthHeading title={t("auth.login.title")}>{t("auth.login.subtitle")}</AuthHeading>
       {/* Waiting on a guardian is not an error the person made — it gets its own
           neutral panel rather than the red "you got it wrong" one. */}
       {awaitingGuardian ? (
@@ -97,12 +95,12 @@ export default function LoginPage() {
         <Label htmlFor="password">{t("auth.password")}</Label>
         <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>
+      <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? t("auth.login.submitting") : t("auth.signIn")}
       </Button>
-      <div className="flex justify-between text-sm">
+      <div className="flex flex-wrap justify-between gap-x-4 text-sm">
         <Link to="/forgot-password" className="text-muted-foreground hover:text-foreground coarse:inline-flex coarse:min-h-11 coarse:items-center">{t("auth.login.forgot")}</Link>
-        <Link to="/signup" className="text-primary hover:underline coarse:inline-flex coarse:min-h-11 coarse:items-center">{t("auth.login.createAccount")}</Link>
+        <Link to="/signup" className="font-semibold text-primary hover:underline coarse:inline-flex coarse:min-h-11 coarse:items-center">{t("auth.login.createAccount")}</Link>
       </div>
     </form>
     </div>

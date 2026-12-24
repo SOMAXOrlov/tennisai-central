@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 import { interleave, slot, useT } from "@/lib/i18n";
+import { AuthHeading, AuthStatus } from "@/components/auth/AuthStatus";
 
 /**
  * Request a password-reset link.
@@ -54,24 +55,19 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <div className="flex flex-col items-center gap-4 py-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-          <MailCheck className="h-6 w-6 text-primary" />
-        </div>
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold text-foreground">
-            {mailUnavailable ? t("auth.forgot.unavailableTitle") : t("auth.forgot.sentTitle")}
-          </h2>
-          {mailUnavailable ? (
-            <p className="text-sm text-muted-foreground">{serverMessage}</p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {interleave(t("auth.forgot.sentBody", { email: slot(0) }), [
-                <span key="email" className="font-medium text-foreground">{sentTo}</span>,
-              ])}
-            </p>
-          )}
-        </div>
+      <AuthStatus
+        icon={MailCheck}
+        title={mailUnavailable ? t("auth.forgot.unavailableTitle") : t("auth.forgot.sentTitle")}
+      >
+        {mailUnavailable ? (
+          <p className="text-sm text-muted-foreground">{serverMessage}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {interleave(t("auth.forgot.sentBody", { email: slot(0) }), [
+              <span key="email" className="break-all font-medium text-foreground">{sentTo}</span>,
+            ])}
+          </p>
+        )}
         <div className="flex flex-col items-center gap-2">
           <Button asChild>
             <Link to="/login">{t("auth.backToLogin")}</Link>
@@ -87,7 +83,7 @@ export default function ForgotPasswordPage() {
             {t("auth.forgot.tryAgain")}
           </button>
         </div>
-      </div>
+      </AuthStatus>
     );
   }
 
@@ -101,10 +97,7 @@ export default function ForgotPasswordPage() {
         {t("auth.backToLogin")}
       </Link>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2 text-center">
-          <h2 className="text-xl font-semibold text-foreground">{t("auth.forgot.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("auth.forgot.subtitle")}</p>
-        </div>
+        <AuthHeading title={t("auth.forgot.title")}>{t("auth.forgot.subtitle")}</AuthHeading>
         {error && <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
         <div className="space-y-1">
           <Label htmlFor="email">{t("auth.email")}</Label>
@@ -118,7 +111,7 @@ export default function ForgotPasswordPage() {
             placeholder={t("auth.emailPlaceholder")}
           />
         </div>
-        <Button type="submit" className="w-full" disabled={loading || !email.trim()}>
+        <Button type="submit" size="lg" className="w-full" disabled={loading || !email.trim()}>
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

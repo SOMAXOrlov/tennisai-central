@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Check, MailCheck, X } from "lucide-react";
 import { useAuth } from "@/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { ageFromIsoDate, todayUtc, toIsoDate } from "@/lib/age";
 import { FALLBACK_SIGNUP_POLICY, fetchSignupPolicy, type SignupPolicy } from "./signupPolicy";
 import type { UserRole } from "@/types";
 import { interleave, slot, useT } from "@/lib/i18n";
+import { AuthHeading, AuthStatus } from "@/components/auth/AuthStatus";
 
 // Only the role keys live here; the label and blurb are looked up during render
 // so a language switch reaches them (a module constant would freeze to "en").
@@ -142,13 +143,15 @@ export default function SignUpPage() {
 
   if (successMsg) {
     return (
-      <div className="space-y-4 text-center">
-        <h2 className="text-xl font-semibold text-foreground">
-          {awaitingGuardian ? t("auth.signUp.done.waiting") : t("auth.signUp.done.checkEmail")}
-        </h2>
+      <AuthStatus
+        icon={MailCheck}
+        title={awaitingGuardian ? t("auth.signUp.done.waiting") : t("auth.signUp.done.checkEmail")}
+      >
         <p className="text-sm text-muted-foreground">{successMsg}</p>
         <div className="flex flex-col items-center gap-2">
-          <Button variant="outline" onClick={() => navigate("/login")}>{t("auth.goToLogin")}</Button>
+          <Button variant="outline" size="lg" className="w-full" onClick={() => navigate("/login")}>
+            {t("auth.goToLogin")}
+          </Button>
           {/* The resend link is about EMAIL VERIFICATION, which is not what a
               minor is waiting on — offering it here would send them chasing the
               wrong email. */}
@@ -156,38 +159,36 @@ export default function SignUpPage() {
             <button
               type="button"
               onClick={() => navigate("/verify-email")}
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline coarse:min-h-11"
             >
               {t("auth.signUp.done.resend")}
             </button>
           )}
         </div>
-      </div>
+      </AuthStatus>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2 text-center">
-        <h2 className="text-xl font-semibold text-foreground">{t("auth.signUp.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("auth.signUp.subtitle")}</p>
-      </div>
+      <AuthHeading title={t("auth.signUp.title")}>{t("auth.signUp.subtitle")}</AuthHeading>
       {error && <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {/* Role selector */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid gap-2 sm:grid-cols-3">
         {roles.map((r) => (
           <button
             key={r}
             type="button"
+            aria-pressed={role === r}
             onClick={() => setRole(r)}
-            className={`rounded-lg border p-3 text-center text-sm transition-colors ${
+            className={`min-h-14 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors sm:p-3 sm:text-center ${
               role === r
                 ? "border-primary bg-primary/10 text-foreground"
                 : "border-border text-muted-foreground hover:border-primary/50"
             }`}
           >
             <div className="font-medium">{t(`auth.signUp.roles.${r}.label`)}</div>
-            <div className="mt-1 text-xs leading-tight">{t(`auth.signUp.roles.${r}.description`)}</div>
+            <div className="mt-0.5 text-xs leading-tight sm:mt-1">{t(`auth.signUp.roles.${r}.description`)}</div>
           </button>
         ))}
       </div>
@@ -287,7 +288,7 @@ export default function SignUpPage() {
 
       <div className="flex items-center gap-2">
         <Checkbox id="terms" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(!!v)} />
-        <Label htmlFor="terms" className="text-sm text-muted-foreground">
+        <Label htmlFor="terms" className="text-sm leading-snug text-muted-foreground coarse:py-3.5">
           {/* One sentence with two links in it: the copy carries {terms} and
               {privacy} as slots so Spanish can order them its own way, and the
               filled slots are split back out to hang the <Link>s on. */}
@@ -301,10 +302,10 @@ export default function SignUpPage() {
           ])}
         </Label>
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>{loading ? t("auth.signUp.submitting") : t("auth.signUp.submit")}</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? t("auth.signUp.submitting") : t("auth.signUp.submit")}</Button>
       <p className="text-center text-sm text-muted-foreground">
         {t("auth.signUp.haveAccount")}{" "}
-        <Link to="/login" className="text-primary hover:underline">{t("auth.signIn")}</Link>
+        <Link to="/login" className="text-primary hover:underline coarse:inline-flex coarse:min-h-11 coarse:items-center">{t("auth.signIn")}</Link>
       </p>
     </form>
   );
