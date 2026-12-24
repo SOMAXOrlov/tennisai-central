@@ -1,7 +1,7 @@
 // The journeys the product exists for, with brand-new synthetic accounts.
 // A failing step is recorded and the run goes on. Where a later step depends on
 // a failed one, the state is created through the API and marked "fallback".
-import { t, person } from "./harness.mjs";
+import { t, person, relief } from "./harness.mjs";
 import { call, login as apiLogin, NEW_PASSWORD, isoDay } from "./lib.mjs";
 
 // A real tap first. If Playwright cannot land one, note it and dispatch the click
@@ -30,6 +30,7 @@ export async function flows(vp, steps) {
   const { coach, player, parent } = actors;
 
   async function step(flow, name, p, fn, fallback) {
+    relief();
     const mark = p.mark();
     const rec = { viewport: vp, flow, step: name, actor: p.label, ok: true };
     try {
@@ -169,7 +170,7 @@ export async function flows(vp, steps) {
   if (mobile) {
     await step("b-quick", "coach-quick-log-training", coach, async (page) => {
       await coach.goto("/dashboard");
-      await btn(page, t("quick.trigger")).click();
+      await btn(page, t("nav.tabs.logAria")).click();
       await page.getByRole("button", { name: new RegExp(t("quick.menu.logTraining.title")) }).click();
       await page.locator("#quick-training-who").click();
       await page.getByRole("option", { name: playerName }).click();
@@ -189,7 +190,7 @@ export async function flows(vp, steps) {
   // ── Player quick actions (b) ────────────────────────────────────────────
   const openQuick = async (page, titleKey) => {
     await player.goto("/dashboard");
-    await btn(page, t("quick.trigger")).click({ timeout: 4000 });
+    await btn(page, t("nav.tabs.logAria")).click({ timeout: 4000 });
     await tapQuick(page, t(titleKey));
     return page.getByRole("dialog");
   };
@@ -230,7 +231,7 @@ export async function flows(vp, steps) {
   } else {
     await step("b-quick", "desktop-has-no-quick-actions", player, async (page) => {
       await player.goto("/dashboard");
-      return `quick-action buttons visible at 1280px: ${await btn(page, t("quick.trigger")).isVisible().catch(() => false)}`;
+      return `quick-action buttons visible at 1280px: ${await btn(page, t("quick.trigger")).or(btn(page, t("nav.tabs.logAria"))).isVisible().catch(() => false)}`;
     });
     for (let i = 0; i < 3; i++) {
       await step("c-stats", `player-logs-match-on-matches-page-${i + 1}`, player, async (page) => {
@@ -395,30 +396,6 @@ export async function flows(vp, steps) {
     await anon.goto("/forgot-password");
     await page.fill("#email", who.player.email);
     await btn(page, t("auth.forgot.submit")).click();
-    await anon.settle();
-    return (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
-  });
-  await step("h-minor", "13-year-old-signs-up", anon, async (page) => {
-    await anon.goto("/signup");
-    await page.locator("form button", { hasText: t("auth.signUp.roles.player.description") }).click();
-    await page.fill("#firstName", "Junior");
-    await page.fill("#lastName", "Synthetic");
-    await page.fill("#email", `junior-${stamp}@e2e.test`);
-    await page.fill("#dateOfBirth", isoDay(-365 * 13 - 30));
-    await page.fill("#password", NEW_PASSWORD);
-    await page.fill("#confirmPassword", NEW_PASSWORD);
-    await page.fill("#guardianName", "Guardian Synthetic");
-    await page.fill("#guardianEmail", `guardian-${stamp}@e2e.test`);
-    await page.click("#terms");
-    await btn(page, t("auth.signUp.submit")).click();
-    await btn(page, t("auth.goToLogin")).waitFor();
-    return (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
-  });
-  await step("h-minor", "13-year-old-tries-to-sign-in", anon, async (page) => {
-    await anon.goto("/login");
-    await page.fill("#email", `junior-${stamp}@e2e.test`);
-    await page.fill("#password", NEW_PASSWORD);
-    await btn(page, t("auth.signIn")).click();
     await anon.settle();
     return (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
   });

@@ -80,6 +80,49 @@ try {
 }
 await browser.close();
 
+// 2b. Hammering one address: the endpoints that take a credential or send mail
+// must still say 429; successful sign-ins and session checks must not.
+{
+  const hammer = async (path, body, n, ip) => {
+    const statuses = [];
+    for (let i = 0; i < n; i++) statuses.push((await call("POST", path, { body, ip })).status);
+    const first = statuses.indexOf(429);
+    return { attempts: n, first429AtAttempt: first < 0 ? null : first + 1, statuses: [...new Set(statuses)] };
+  };
+  if (process.env.E2E_RESTART_API) await new Promise((res) => spawn("bash", ["-c", process.env.E2E_RESTART_API], { stdio: "inherit" }).on("exit", res));
+  const good = { email: DEMO.player, password: PASSWORD };
+  const h = {};
+  h.goodLogins40 = await hammer("/api/auth/login", good, 40, "10.250.0.1");
+  h.badLogins = await hammer("/api/auth/login", { email: DEMO.player, password: "wrong-password" }, 35, "10.250.0.2");
+  h.goodLoginSameAddressAfter = (await call("POST", "/api/auth/login", { body: good, ip: "10.250.0.2" })).status;
+  h.goodLoginOtherAddressAfter = (await call("POST", "/api/auth/login", { body: good, ip: "10.250.0.3" })).status;
+  h.signup = await hammer("/api/auth/signup", {}, 35, "10.250.0.4");
+  h.forgot = await hammer("/api/auth/forgot-password", { email: DEMO.player }, 14, "10.250.0.5");
+  h.resendSharesTheMailBucket = (await call("POST", "/api/auth/resend-verification", { body: { email: DEMO.player }, ip: "10.250.0.5" })).status;
+  h.resetPassword = await hammer("/api/auth/reset-password", {}, 35, "10.250.0.6");
+  // One signed-in person spending the general allowance.
+  const r = await call("POST", "/api/auth/login", { body: { email: DEMO.coach, password: PASSWORD } });
+  const token = r.json.data.tokens.accessToken;
+  const statuses = [];
+  for (let i = 0; i < 310; i++) statuses.push((await call("GET", "/api/notifications", { token })).status);
+  h.general = { first429AtRequest: statuses.indexOf(429) + 1 || null };
+  h.sessionCheckAfterGeneralExhausted = (await call("GET", "/api/auth/me", { token })).status;
+  h.otherPersonSameMoment = (await call("GET", "/api/notifications", { token: (await call("POST", "/api/auth/login", { body: good })).json.data.tokens.accessToken })).status;
+  out.hammer = h;
+
+  // What that exhausted person sees: still signed in, and told something.
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  await page.goto(`${WEB}/login`);
+  await page.evaluate((tk) => localStorage.setItem("tennisai_token", tk), token);
+  await page.goto(`${WEB}/dashboard`);
+  await page.waitForTimeout(12000);
+  await page.screenshot({ path: `${OUT}shots/limit-general-exhausted.jpg`, type: "jpeg", quality: 60, fullPage: true });
+  out.exhaustedInBrowser = { url: page.url(), text: (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 700) };
+  await b.close();
+}
+
 // 3. Production defaults on a second API: NODE_ENV=production, verification on, no mail.
 const prodBase = process.env.E2E_PROD_API;
 if (prodBase) {
@@ -87,7 +130,9 @@ if (prodBase) {
   const base = { password: NEW_PASSWORD, confirmPassword: NEW_PASSWORD, firstName: "Syn", lastName: "Probe", termsAccepted: true };
   const health = await call("GET", "/api/health", { base: prodBase });
   const adult = await signup({ ...base, email: "probe-adult@e2e.test", role: "player", dateOfBirth: isoDay(-365 * 25) });
-  out.productionDefaults = { health: health.json, adultSignup: { status: adult.status, body: adult.text.slice(0, 400) } };
+  const child = await signup({ ...base, email: "probe-child@e2e.test", role: "player", dateOfBirth: isoDay(-365 * 13 - 30), guardianName: "G", guardianEmail: "g@e2e.test" });
+  const policy = await call("GET", "/api/auth/signup-policy", { base: prodBase });
+  out.productionDefaults = { health: health.json, signupPolicy: policy.json?.data, adultSignup: { status: adult.status, body: adult.text.slice(0, 400) }, childSignup: { status: child.status, body: child.text.slice(0, 400) } };
 }
 save("limits.json", out);
 console.log(JSON.stringify(out, null, 2));
