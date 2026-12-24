@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { CourtBall } from "./CourtBall";
 
 // ============================================================================
 // The court behind the public pages: the landing hero, the closing band and the
@@ -10,7 +11,8 @@ import { cn } from "@/lib/utils";
 //   net posts 0.914 m outside the doubles sidelines.
 //
 // Nothing is loaded: inline SVG and CSS gradients, coloured by the --court-*
-// tokens in index.css. It is decoration (aria-hidden) and it does not move.
+// tokens in index.css. It is decoration (aria-hidden). The court is still; the
+// only thing that moves is the ball over it (CourtBall), not on the band.
 //
 // The court is never shown whole behind text. Each layout places one large,
 // turned crop of it, and a scrim in the apron colour keeps the text side clean.
@@ -78,17 +80,17 @@ const PLACEMENT: Record<CourtBackdropLayout, string> = {
   // Phone: the upper part of the screen is court, the headline sits below it.
   // Desktop: the right-hand half, running off three edges.
   hero:
-    "left-[calc(50%-150px)] top-[-205px] w-[400px] rotate-[34deg] " +
+    "left-[calc(50%-150px)] top-[-205px] w-[400px] rotate-[34deg] [--court-rot:34deg] " +
     "sm:left-[30%] sm:top-[-300px] sm:w-[520px] " +
-    "lg:left-[55%] lg:top-[calc(50%-800px)] lg:w-[880px] lg:rotate-[32deg]",
+    "lg:left-[55%] lg:top-[calc(50%-800px)] lg:w-[880px] lg:rotate-[32deg] lg:[--court-rot:32deg]",
   // Phone: a band of court above the form. Desktop: the court lies to the left
   // of the panel and runs under it.
   auth:
-    "left-[calc(50%-125px)] top-[-250px] w-[300px] rotate-[78deg] " +
-    "sm:left-[calc(50%-330px)] sm:top-[-260px] sm:w-[660px] sm:rotate-[36deg] " +
-    "lg:left-[14%] lg:top-[calc(50%-900px)] lg:w-[820px] lg:rotate-[36deg]",
+    "left-[calc(50%-125px)] top-[-250px] w-[300px] rotate-[78deg] [--court-rot:78deg] " +
+    "sm:left-[calc(50%-330px)] sm:top-[-260px] sm:w-[660px] sm:rotate-[36deg] sm:[--court-rot:36deg] " +
+    "lg:left-[14%] lg:top-[calc(50%-900px)] lg:w-[820px] lg:rotate-[36deg] lg:[--court-rot:36deg]",
   band:
-    "right-[-260px] top-[-500px] w-[520px] rotate-[62deg] " +
+    "right-[-260px] top-[-500px] w-[520px] rotate-[62deg] [--court-rot:62deg] " +
     "lg:right-[-60px] lg:top-[-720px] lg:w-[760px]",
 };
 
@@ -123,6 +125,9 @@ export function CourtBackdrop({
       className={cn("pointer-events-none absolute inset-0 overflow-hidden bg-court-apron", className)}
     >
       <CourtPlan className={cn("absolute h-auto max-w-none", PLACEMENT[layout])} />
+      {/* Under the light, grain and scrim: where the scrim is solid for text,
+          the ball is behind it. */}
+      {layout !== "band" && <CourtBall layout={layout} className={PLACEMENT[layout]} />}
       {/* Floodlight from the far corner, vignette, then surface grain. */}
       <div className="court-light absolute inset-0" />
       <div className={cn("absolute inset-0", SCRIM[layout])} />

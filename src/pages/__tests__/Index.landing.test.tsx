@@ -52,7 +52,7 @@ describe("landing page — English", () => {
     expect(container.textContent).not.toMatch(/\blanding\.[a-z]/i);
   });
 
-  it("puts the headline on a drawn court, with no image file and nothing moving", () => {
+  it("puts the headline on a drawn court, with a ball over it and no image file", () => {
     const { container } = renderLanding("en");
 
     const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
@@ -64,6 +64,9 @@ describe("landing page — English", () => {
     expect(hero).toHaveClass("on-court");
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector('[class*="animate-"] [data-court-plan]')).toBeNull();
+    // One ball, over the hero; the closing band has none.
+    expect(container.querySelectorAll("[data-court-ball]")).toHaveLength(1);
+    expect(hero.querySelector("[data-court-ball]")).not.toBeNull();
   });
 
   it("offers sign-up and sign-in from the hero", () => {

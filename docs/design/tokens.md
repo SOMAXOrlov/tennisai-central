@@ -130,6 +130,11 @@ dark in both themes. Put `on-court` on anything that sits on it: it re-points
 `--foreground`, `--ink`, `--ring` and the rest, so ordinary buttons and links
 need no special variants. Keep text on the scrimmed side.
 
+The ball (`CourtBall`, paths in `rally.ts`; `--tennis-ball`,
+`--tennis-ball-shade`) animates `transform` and `opacity` only, sits under the
+scrim so it never brightens the ground behind text, and lies still under
+`prefers-reduced-motion`.
+
 Measured 2026-12-24 as the worst backdrop pixel under each text box, at 360,
 390, 768, 1024 and 1440 px, both languages: lowest normal text 7.15:1 (light),
 8.50:1 (dark); lowest large text 9.38:1 (light), 8.38:1 (dark).

@@ -34,6 +34,14 @@ describe("the court backdrop stays on the signed-out pages", () => {
     expect(mounts).toEqual(["layouts/AuthLayout.tsx", "pages/Index.tsx"]);
   });
 
+  // So the ball can only ever be on the signed-out pages too.
+  it("is the only thing that mounts the ball", () => {
+    const mounts = componentFiles(SRC)
+      .filter((file) => /<CourtBall(?=[\s/>])/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(SRC, file).split(sep).join("/"));
+    expect(mounts).toEqual(["components/courts/CourtBackdrop.tsx"]);
+  });
+
   it("is drawn to the ITF court plan, in centimetres", () => {
     expect(COURT.halfLength * 2).toBe(2377);
     expect(COURT.halfDoubles * 2).toBe(1097);
