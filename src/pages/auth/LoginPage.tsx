@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { AuthHeading } from "@/components/auth/AuthStatus";
+import { accountErrorMessage } from "@/lib/accountErrors";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -23,19 +24,22 @@ export default function LoginPage() {
   // approved it yet. Nothing the person at the keyboard can do about it, so the
   // screen must not push them into the password-reset loop.
   const [awaitingGuardian, setAwaitingGuardian] = useState(false);
+  /** The server's name for the refusal, when it gives one. */
+  const [code, setCode] = useState<string>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setNeedsVerification(false);
     setAwaitingGuardian(false);
+    setCode(undefined);
     setLoading(true);
     try {
       await login({ email, password });
       navigate("/dashboard");
     } catch (err) {
-      const message = err?.message || t("auth.login.failed");
-      setError(message);
+      setError(accountErrorMessage(err, t("auth.login.failed")));
+      setCode(err?.code);
       // Three distinguishable outcomes, by status:
       //   401 — the uniform "invalid email or password" (could be either).
       //   403 — correct credentials, unverified email.
@@ -48,6 +52,9 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  // No approval link is sitting in anyone's inbox, so do not send them to look.
+  const linkNotWaiting = code === "guardian_consent_not_sent" || code === "guardian_consent_expired";
 
   return (
     <div className="space-y-4">
@@ -64,11 +71,11 @@ export default function LoginPage() {
           role="status"
           className="space-y-1 rounded-md border border-border bg-muted/50 p-3 text-sm text-muted-foreground"
         >
-          <p className="font-medium text-foreground">{t("auth.login.guardian.title")}</p>
-          <p>{error}</p>
-          <p className="text-xs">
-            {t("auth.login.guardian.hint")}
+          <p className="font-medium text-foreground">
+            {linkNotWaiting ? t("accountStatus.login.lockedTitle") : t("auth.login.guardian.title")}
           </p>
+          <p>{error}</p>
+          {!linkNotWaiting && <p className="text-xs">{t("auth.login.guardian.hint")}</p>}
         </div>
       ) : (
         error && (
@@ -76,7 +83,7 @@ export default function LoginPage() {
           {error}
           {/* Being told to check an inbox is useless without a way to make the
               email arrive again — the first one expires, or never came. */}
-          {needsVerification && (
+          {needsVerification && code !== "email_unverified_no_mail" && (
             <>
               {" "}
               <Link to="/verify-email" className="font-medium underline underline-offset-4">

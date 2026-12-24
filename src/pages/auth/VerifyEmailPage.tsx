@@ -7,6 +7,7 @@ import { CheckCircle2, AlertCircle, Loader2, MailCheck } from "lucide-react";
 import { authApi } from "@/api/endpoints/auth";
 import { useT } from "@/lib/i18n";
 import { AuthStatus } from "@/components/auth/AuthStatus";
+import { fetchSignupPolicy } from "./signupPolicy";
 
 type Status = "verifying" | "success" | "error" | "prompt";
 
@@ -20,6 +21,17 @@ export default function VerifyEmailPage() {
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
   const ran = useRef(false);
+  const [mailUnavailable, setMailUnavailable] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSignupPolicy().then((p) => {
+      if (!cancelled && p.emailAvailable === false) setMailUnavailable(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!token || ran.current) return;
@@ -74,6 +86,19 @@ export default function VerifyEmailPage() {
     );
   }
 
+  // With no mail, no link was sent and none can be.
+  if (mailUnavailable && status === "prompt") {
+    return (
+      <div className="flex flex-col items-center gap-4 py-6 text-center">
+        <h2 className="text-xl font-semibold text-foreground">{t("accountStatus.verify.noMailTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("accountStatus.verify.noMailBody")}</p>
+        <Button asChild>
+          <Link to="/login">{t("auth.goToLogin")}</Link>
+        </Button>
+      </div>
+    );
+  }
+
   // "error" (bad/expired token) and "prompt" (arrived without a token) both offer resend.
   return (
     <AuthStatus
@@ -85,7 +110,11 @@ export default function VerifyEmailPage() {
         {status === "error" ? message : t("auth.verify.promptBody")}
       </p>
 
-      {resent ? (
+      {mailUnavailable ? (
+        <p className="rounded-lg border border-border bg-muted/50 p-3 text-center text-sm text-muted-foreground">
+          {t("accountStatus.verify.noMailBody")}
+        </p>
+      ) : resent ? (
         <p className="rounded-lg border border-border bg-muted/50 p-3 text-center text-sm text-muted-foreground">
           {message}
         </p>

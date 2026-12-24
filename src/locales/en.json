@@ -125,7 +125,7 @@
           "description": "A connection links you to your child's account so you can follow their schedule and expenses. Send a request with their public ID, or approve the one they sent you."
         },
         "admin": {
-          "description": "Active relationships between players, coaches and families are listed here as they are approved."
+          "description": "Connections you approve or send appear here."
         },
         "action": "New request"
       },
@@ -1245,10 +1245,6 @@
       "unreadCount": "{count} unread",
       "finance": "Finance",
       "financeDescription": "Season cost breakdown",
-      "financeTraining": "Training",
-      "financeTravel": "Travel",
-      "financeTournaments": "Tournaments",
-      "financeEquipment": "Equipment",
       "financeTotal": "Total",
       "playerTournamentsTitle": "Player Tournaments"
     },
@@ -1357,9 +1353,7 @@
       "finance": {
         "title": "Player Finance",
         "emptyTitle": "No connected players",
-        "emptyDescription": "Connect with a player to view their season cost breakdown.",
-        "selectPrompt": "Select a connected player on the Finance page to view their cost breakdown.",
-        "open": "Open Finance"
+        "emptyDescription": "Connect with a player to view their season cost breakdown."
       }
     },
     "admin": {
@@ -1699,12 +1693,12 @@
       "decline": "If you decline, they cannot ask you again for at least 90 days. You can still send them a request yourself."
     },
     "title": "Connections & Requests",
-    "adminTitle": "Relationship Management",
+    "adminTitle": "Your connections",
     "subtitle": {
       "player": "Approve or reject connection requests from coaches and fans.",
       "coach": "Send requests to players and manage your active connections.",
       "observer": "Request access to follow a player's progress.",
-      "admin": "View all platform relationship records."
+      "admin": "Lists the connections of your own account. Academy links between coaches and players are on the Academy page."
     },
     "newRequest": "New Request",
     "searchPlaceholder": "Search by name…",
@@ -2283,8 +2277,7 @@
       "noneAction": "Go to Connections"
     },
     "noAccess": {
-      "title": "No access to this player's finances",
-      "description": "The player decides who sees their money. Ask them to grant you access from their Finance page."
+      "title": "No access to this player's finances"
     },
     "coach": {
       "subtitle": "Cost per tournament and per training hour for your players.",
@@ -3346,7 +3339,6 @@
       "done": {
         "waiting": "Waiting for your parent or guardian",
         "checkEmail": "Check your email",
-        "default": "Account created! Check your email to verify.",
         "resend": "Didn't get the email? Resend it"
       },
       "errors": {
@@ -3417,7 +3409,7 @@
       "errorTitle": "This link didn't work",
       "errorDefault": "This approval link is invalid or has expired.",
       "noToken": "This page needs the approval link from the email we sent you.",
-      "errorHelp": "Approval links stop working after 30 days, and each one can only be used once. If you have already approved this account, nothing more is needed. Otherwise ask your child's coach, or whoever set up TennisAI for them, to send a new approval link.",
+      "errorHelp": "Approval links stop working after 30 days, and each one can only be used once. If you have already approved this account, nothing more is needed. Otherwise a new link cannot be sent from inside the app yet: ask your child's coach to contact whoever runs TennisAI.",
       "title": "Approve your child's account",
       "subtitle": "Your child gave your address as their parent or guardian when they signed up for TennisAI. Their account is locked until you approve it.",
       "agreeingTitle": "What you're agreeing to",
@@ -4219,5 +4211,55 @@
   "sessionFeedback": {
     "unsigned": "Not signed",
     "unnamedPlayer": "A player"
+  },
+  "accountStatus": {
+    "restore": {
+      "title": "We couldn't check your sign-in",
+      "offline": "There seems to be no connection to the server.",
+      "busy": "The server is receiving a lot of requests from your network right now.",
+      "server": "The server had a problem answering.",
+      "kept": "You have not been signed out. We'll keep trying.",
+      "retry": "Try now",
+      "signOut": "Sign out"
+    },
+    "error": {
+      "too_many_attempts": "Too many attempts from this network. Please wait a few minutes and try again.",
+      "signup_mail_unavailable": "New accounts can't be opened on this server yet, because it cannot send the verification email. Nothing has been saved. Please ask your coach.",
+      "guardian_mail_unavailable": "Under {age}? Accounts for under-{age}s can't be opened on this server yet, because it cannot send the approval email to a parent or guardian. Please ask your coach.",
+      "verification_send_failed": "We couldn't send your verification email, so no account was created. Check your address and try again in a few minutes, or ask your coach.",
+      "guardian_send_failed": "We couldn't send the approval email to your parent or guardian, so no account was created. Check their address and try again in a few minutes, or ask your coach.",
+      "guardian_consent_pending": "This account is waiting for your parent or guardian to approve it. We've emailed them a link — you can sign in as soon as they confirm.",
+      "guardian_consent_not_sent": "This account needs a parent or guardian's approval, but no approval email has been sent to them. It cannot be approved from inside the app. Ask your coach to contact whoever runs TennisAI.",
+      "guardian_consent_expired": "This account still needs a parent or guardian's approval, and the link we emailed them has expired. A new one cannot be sent from inside the app. Ask your coach to contact whoever runs TennisAI.",
+      "email_unverified_no_mail": "Your email address is not verified, and this server cannot send email to verify it. Ask your coach to contact whoever runs TennisAI."
+    },
+    "login": {
+      "lockedTitle": "This account can't be used yet"
+    },
+    "signup": {
+      "createdTitle": "Account created",
+      "canSignIn": "You can sign in now.",
+      "verifyEmailed": "We've emailed you a link. Open it to activate your account.",
+      "guardianEmailed": "Account created. We've emailed your parent or guardian to ask for their approval. You can sign in as soon as they confirm.",
+      "alsoVerify": "We've also emailed you a link to confirm your own address."
+    },
+    "forgot": {
+      "unavailableBody": "This server cannot send email, so it can't send a reset link. Your coach can't reset your password in the app either. Whoever runs this TennisAI server can make you a reset link: ask your coach to contact them."
+    },
+    "verify": {
+      "noMailTitle": "Email isn't available",
+      "noMailBody": "This server cannot send email, so no verification link has been sent and none can be. Try signing in; if you can't, ask your coach to contact whoever runs TennisAI."
+    },
+    "finance": {
+      "ask": "Only {name} can share this. Ask them to sign in, open {page}, choose the {tab} tab, pick “{level}” next to your name and press {button}.",
+      "notGuardian": "{name}'s finances can't be shared with this account. While they are under the age of consent, only the parent or guardian who approved their account, signed in with that verified email address, can be given access.",
+      "yourChild": "your child",
+      "noCosts": "No expenses recorded for {season}.",
+      "totalIn": "Total in {currency}",
+      "alsoSpent": "Also spent, not included in that total: {list}"
+    },
+    "requests": {
+      "coach": "Coach"
+    }
   }
 }
